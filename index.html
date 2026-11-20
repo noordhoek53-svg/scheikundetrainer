@@ -327,17 +327,7 @@ const activityWindowMs = 90_000;
 const activityStorageKey = 'stoftrainer.activiteit.v1';
 let recentActivity;
 
-function sendActivity(body) {
-  if (location.protocol !== 'https:') return;
-  fetch('/api/activiteit', {
-    method: 'POST',
-    body,
-    credentials: 'omit',
-    keepalive: true,
-  }).catch(() => {});
-}
-
-function markActivity(correct) {
+function markActivity() {
   if (location.protocol !== 'https:' || !globalThis.crypto?.randomUUID) return;
   const now = Date.now();
   let saved;
@@ -351,7 +341,12 @@ function markActivity(correct) {
   try {
     localStorage.setItem(activityStorageKey, JSON.stringify(recentActivity));
   } catch {}
-  sendActivity(id + (correct ? ':goed' : ':fout'));
+  fetch('/api/activiteit', {
+    method: 'POST',
+    body: id,
+    credentials: 'omit',
+    keepalive: true,
+  }).catch(() => {});
 }
 
 let correctAnswers=0, wrongAnswers=0;
@@ -376,7 +371,7 @@ function steps(active){
 }
 function focusTitle(){app.querySelector('h1').focus();}
 function chooseGrade(){
-  app.innerHTML='<h1 tabindex="-1">In welke klas zit je?</h1><p class="muted">Je docent ziet hoeveel browsers nu actief zijn en de gezamenlijke aantallen bezoeken, goede en foute antwoorden.</p><p class="credit">Meneer Noordhoek &middot; Zaanlands Lyceum</p><div class="grid">'+
+  app.innerHTML='<h1 tabindex="-1">In welke klas zit je?</h1><p class="muted">Je docent ziet hoeveel browsers de afgelopen 90 seconden een antwoord hebben ingediend.</p><p class="credit">Meneer Noordhoek &middot; Zaanlands Lyceum</p><div class="grid">'+
     '<button class="card" data-grade="1"><b>Eerste klas</b><small>Elementnamen, symbolen en reactievergelijkingen</small></button>'+
     '<button class="card" data-grade="3"><b>Derde klas</b><small>Stoffen, systematische naamgeving en reactievergelijkingen</small></button></div>';
   app.querySelectorAll('[data-grade]').forEach(button=>button.onclick=()=>{
@@ -703,9 +698,10 @@ function question(){
   function submitAnswer(rawAnswer,selectedIndex){
     if(completed)return;
     const answer=rawAnswer.trim();
+    if(!answer)return;
+    markActivity();
     const normalized=typing&&way===0?answer.replace(/[₀-₉]/g,digit=>String(subs.indexOf(digit))):answer;
     const correct=typing&&way===1?answer.toLocaleLowerCase('nl')===correctAnswer:normalized===correctAnswer;
-    markActivity(correct);
     const first=firstAnswer===null;
     if(first){firstAnswer=answer;countAssignment(correct);}
     if(!challenge&&coached&&!correct&&first){
@@ -1050,10 +1046,10 @@ function reactionQuestion(){
   let checkedThisQuestion=false;
   check.onclick=()=>{
     if(locked)return;
+    markActivity();
     const balanced=countDifferences(left,right,coefficients).length===0;
     const factor=coefficients[0]/solution[0];
     const canSimplify=balanced&&factor>1&&coefficients.every((c,i)=>c===factor*solution[i]);
-    markActivity(balanced&&!canSimplify);
     if(!checkedThisQuestion){
       checkedThisQuestion=true;
       countAssignment(balanced&&!canSimplify);
@@ -1151,5 +1147,4 @@ function reactionMilestone(){
 }
 
 chooseGrade();
-sendActivity('bezoek');
 </script></html>
