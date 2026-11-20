@@ -16,6 +16,10 @@ input,button{font:inherit;padding:.6rem .75rem;border-radius:.55rem}
 input{width:100%;border:1px solid #68857a;margin:.4rem 0 .8rem}
 button{border:0;background:#123d34;color:#fff;font-weight:650;cursor:pointer}
 #count{display:block;font-size:4rem;line-height:1.05;font-weight:750;font-variant-numeric:tabular-nums}
+.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.totals div{background:#edf3ef;border-radius:.6rem;padding:.65rem .8rem}
+.totals dt{font-size:.9rem}
+.totals dd{margin:0;font-size:1.55rem;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #status{color:#36544b;font-size:.9rem}
 </style>
 <header>Stoftrainer · Docent</header>
@@ -30,6 +34,13 @@ button{border:0;background:#123d34;color:#fff;font-weight:650;cursor:pointer}
     </form>
     <div id="dashboard" hidden>
       <output id="count" aria-label="Actief aantal">–</output>
+      <h2>Totalen sinds de update</h2>
+      <dl class="totals">
+        <div><dt>Antwoorden</dt><dd id="total-answers">–</dd></div>
+        <div><dt>Bezoeken</dt><dd id="total-visits">–</dd></div>
+        <div><dt>Goede antwoorden</dt><dd id="total-correct">–</dd></div>
+        <div><dt>Foute antwoorden</dt><dd id="total-wrong">–</dd></div>
+      </dl>
       <button type="button" id="logout">Sluit overzicht</button>
     </div>
     <p id="status" role="status"></p>
@@ -40,12 +51,26 @@ const form = document.querySelector('#login');
 const input = document.querySelector('#code');
 const dashboard = document.querySelector('#dashboard');
 const count = document.querySelector('#count');
+const metrics = new Map([
+  ['actief', count],
+  ['antwoorden', document.querySelector('#total-answers')],
+  ['bezoeken', document.querySelector('#total-visits')],
+  ['goed', document.querySelector('#total-correct')],
+  ['fout', document.querySelector('#total-wrong')],
+]);
+const numberFormat = new Intl.NumberFormat('nl-NL');
 const status = document.querySelector('#status');
 let session;
 
+function showMetrics(data = {}) {
+  for (const [key, element] of metrics) {
+    const value = data[key];
+    element.textContent = Number.isFinite(value) ? numberFormat.format(value) : '–';
+  }
+}
 function closeDashboard() {
   session = undefined;
-  count.value = '–';
+  showMetrics();
   dashboard.hidden = true;
   form.hidden = false;
 }
@@ -66,13 +91,14 @@ async function refresh(current) {
     if (!response.ok) throw new Error('Teller onbereikbaar');
     const data = await response.json();
     if (current !== session) return;
-    count.value = data.actief;
-    status.textContent = '';
+    showMetrics(data);
+    status.textContent = Number.isFinite(data.antwoorden) && Number.isFinite(data.bezoeken)
+      ? '' : 'De server gebruikt nog een oudere teller. Controleer of api/activiteit.mjs uit het nieuwste pakket is gepubliceerd.';
     dashboard.hidden = false;
     form.hidden = true;
   } catch {
     if (current !== session) return;
-    count.value = '–';
+    showMetrics();
     status.textContent = 'De teller is tijdelijk niet beschikbaar of nog niet ingesteld.';
   } finally {
     current.loading = false;
