@@ -97,6 +97,8 @@ h1:focus,.prompt:focus{outline:none}
 .particle-model.cloud:before{content:"";position:absolute;inset:6% 9%;border-radius:50%;background:radial-gradient(ellipse,#e7e7ee,#dce6f3 65%,transparent 73%)}
 .particle-model .dot{position:absolute;transform:translate(-50%,-50%);padding:0;width:var(--dot-size);height:auto;aspect-ratio:1;border:2px solid #31584f;border-radius:50%;display:grid;place-items:center;color:white;background:#33665b;font-size:1.03rem;font-weight:750;z-index:1}
 .particle-model .light{color:#163d5a;background:#d9edf8;border-color:#416b89}
+.particle-model .electron{min-width:12px;font-size:.68rem;line-height:1;border-width:1px}
+.particle-model button.electron::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%}
 .particle-model .warm{color:#6a321f;background:#ffd8b7;border-color:#9c6345}
 .particle-model .neutral{color:#34404b;background:#e1e6ec;border-color:#617080}
 .particle-model .nucleus{grid-template:repeat(2,1fr)/repeat(2,1fr);border:0;background:transparent;border-radius:32%}
@@ -1220,7 +1222,7 @@ const recallModels={
   water:{caption:'Eén watermolecuul (H₂O).',dots:[
     ['oxygen','O',50,44,23,'warm','O'],['hydrogen','H',32,66,15,'light','H links'],['hydrogen','H',68,66,15,'light','H rechts']]},
   atom:{caption:'Een helium-4-atoom, schematisch en sterk uitvergroot. De elektronen zijn op twee voorbeeldplekken getekend.',cloud:true,dots:[
-    ['core','',50,50,24,'nucleus','Groep in het midden met twee oranje plusdeeltjes en twee grijze deeltjes zonder teken'],['electron','−',24,34,14,'light','Deel B, links buiten het midden'],['electron','−',76,66,14,'light','Deel C, rechts buiten het midden']]},
+    ['core','',50,50,24,'nucleus','Groep in het midden met twee oranje plusdeeltjes en twee grijze deeltjes zonder teken'],['electron','−',24,34,4,'light electron','Deel B, links buiten het midden'],['electron','−',76,66,4,'light electron','Deel C, rechts buiten het midden']]},
   core:{caption:'De kern van helium-4. De positief geladen deeltjes hebben een plusteken. De neutrale deeltjes zijn grijs en hebben geen teken.',dots:[
     ['proton','+',42,36,16,'warm','Positief deeltje linksboven'],['neutron','',58,36,16,'neutral','Ongeladen deeltje rechtsboven'],
     ['neutron','',42,67,16,'neutral','Ongeladen deeltje linksonder'],['proton','+',58,67,16,'warm','Positief deeltje rechtsonder']]},
@@ -1237,6 +1239,7 @@ const moleculeCards=[
 const atomCards=[
   recallCard('Wijs de atoomkern aan.','atoomkern','De kern zit in het midden van dit atoommodel.',{model:'atom',target:'core'}),
   recallCard('Wijs een elektron aan.','elektron','Elektronen bevinden zich buiten de kern en hebben een negatieve lading.',{model:'atom',target:'electron'}),
+  recallCard('Welk element zie je in deze tekening?','helium|He|helium-4','Je telt twee protonen in de kern. Het atoomnummer is dus 2. In het periodiek systeem hoort dat nummer bij helium (He).',{illustration:'atom',hint:'Tel de protonen in de kern. Hun aantal is het atoomnummer. Je kunt dit nummer opzoeken in het periodiek systeem.'}),
   recallCard('Hoe heten de negatief geladen deeltjes rond de atoomkern?','elektronen|elektron','Elektronen bevinden zich in de ruimte rond de kern.'),
   recallCard('Waar in een atoom bevinden de elektronen zich?','rond de kern|om de kern|rondom de kern|buiten de kern|rond de atoomkern|om de atoomkern|rondom de atoomkern|buiten de atoomkern|in de elektronenwolk|elektronenwolk','De elektronen bevinden zich in een elektronenwolk rond de kern.'),
   recallCard('Waaruit bestaat het grootste deel van het volume van een atoom?','lege ruimte|leegte','De atoomkern neemt maar een heel klein deel van het volume in.'),
@@ -1284,12 +1287,18 @@ function recallMenu(key){
   });
   focusTitle();
 }
-function recallModelMarkup(name){
+function recallModelMarkup(name, forIdentification=false){
   const model=recallModels[name];
   const nucleus='<span aria-hidden="true" class="warm">+</span><span aria-hidden="true" class="neutral"></span><span aria-hidden="true" class="neutral"></span><span aria-hidden="true" class="warm">+</span>';
-  const dots=model.dots.map(([target,label,x,y,size,style,spoken])=>
-    '<button type="button" class="dot '+style+'" data-target="'+target+'" aria-label="'+spoken+'" style="left:'+x+'%;top:'+y+'%;--dot-size:'+size+'%">'+(style==='nucleus'?nucleus:label)+'</button>').join('');
-  return '<figure class="recall-figure"><div class="particle-model '+(model.cloud?'cloud':'')+'">'+dots+'</div><figcaption>'+model.caption+'</figcaption></figure>';
+  const dots=model.dots.map(([target,label,x,y,size,style,spoken])=>{
+    const appearance='class="dot '+style+'" style="left:'+x+'%;top:'+y+'%;--dot-size:'+size+'%"';
+    const content=style==='nucleus'?nucleus:label;
+    if(forIdentification)return '<span '+appearance+'>'+content+'</span>';
+    return '<button type="button" '+appearance+' data-target="'+target+'" aria-label="'+spoken+'">'+content+'</button>';
+  }).join('');
+  const description=forIdentification?' role="img" aria-label="Een atoom met twee plusdeeltjes en twee neutrale deeltjes in de kern en twee elektronen eromheen."':'';
+  const caption=forIdentification?'Atoommodel, niet op schaal.':model.caption;
+  return '<figure class="recall-figure"><div class="particle-model '+(model.cloud?'cloud':'')+'"'+description+'>'+dots+'</div><figcaption>'+caption+'</figcaption></figure>';
 }
 function recallPhaseSelect(id,label){
   return '<div><label for="'+id+'">'+label+'</label><select id="'+id+'" required><option value="">Kies een fase</option><option>vast</option><option>vloeibaar</option><option>gas</option></select></div>';
@@ -1304,6 +1313,7 @@ function drawRecallQuestion(round){
   if(card.model)controls=recallModelMarkup(card.model);
   else if(card.pair)controls='<div class="phase-pair">'+recallPhaseSelect('from','Beginfase')+recallPhaseSelect('to','Eindfase')+'</div>';
   else controls='<label for="recall-answer">Jouw antwoord</label><input id="recall-answer" required autocomplete="off" aria-labelledby="recall-prompt">';
+  if(card.illustration)controls=recallModelMarkup(card.illustration,true)+controls;
   app.innerHTML='<button class="back" id="round-back">Terug naar de rondes</button><h1 tabindex="-1">'+recallTopics[round.key].title+'</h1><section class="panel recall-panel"><div class="recall-heading"><b>'+section.title+'</b><div class="recall-progress"><small class="credit">'+round.mastered+' van '+round.total+' beheerst</small><progress max="'+round.total+'" value="'+round.mastered+'" aria-label="Beheerste vragen"></progress></div></div>'+(retry?'<small class="recall-repeat">Herhalingsvraag</small>':'')+'<h2 class="prompt" tabindex="-1" id="recall-prompt">'+card.prompt+'</h2><form>'+controls+'<div class="actions">'+(card.model?'':'<button type="submit">Controleer</button>')+'<button class="secondary" type="button" id="reveal">Ik weet het nog niet</button></div></form><div aria-live="polite" id="recall-feedback"></div><button hidden id="recall-next">Volgende vraag</button><details style="margin-top:16px"><summary>Lees de uitleg over dit onderdeel</summary><p>'+section.guide+'</p></details></section>';
   if(card.hint){
     const prompt=app.querySelector('#recall-prompt');
