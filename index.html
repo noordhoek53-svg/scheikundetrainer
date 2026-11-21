@@ -82,6 +82,7 @@ h1:focus,.prompt:focus{outline:none}
 .recall-rounds button{text-align:left}
 .recall-rounds small{display:block;font-weight:500;margin-top:3px}
 .recall-panel .prompt{font-size:clamp(1.4rem,4vw,2.05rem);margin:16px 0}
+.recall-hint{display:block;color:#36544b;font-size:.92rem;line-height:1.45;margin:-7px 0 16px}
 .recall-panel select{font:inherit;color:inherit;background:white;border:1px solid #68857a;border-radius:9px;padding:10px;width:100%}
 .phase-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}
 .recall-figure{margin:16px 0 20px}
@@ -1247,7 +1248,7 @@ const quarkCards=[
   recallCard('Wijs in dit model van een proton de downquark aan.','downquark','Een proton heeft twee upquarks en één downquark.',{model:'proton',target:'down'}),
   recallCard('Welke drie valentiequarks heeft een proton? Typ drie letters met u en d.','uud|udu|duu','Een proton heeft twee upquarks en één downquark.'),
   recallCard('Welke drie valentiequarks heeft een neutron? Typ drie letters met u en d.','udd|dud|ddu','Een neutron heeft één upquark en twee downquarks.'),
-  recallCard('Welk deeltje is zelf elementair: het proton, het neutron of het elektron?','elektron','Bij een elektron kennen we geen kleinere bouwstenen. Protonen en neutronen bestaan uit quarks.')
+  recallCard('Welk deeltje is zelf elementair: het proton, het neutron of het elektron?','elektron','Bij een elektron kennen we geen kleinere bouwstenen. Protonen en neutronen bestaan uit quarks.',{hint:'Een deeltje is elementair als het, voor zover we weten, niet uit kleinere deeltjes bestaat.'})
 ];
 const recallTopics={
   phases:{title:'Fasen en faseovergangen',description:'Benoem de zes overgangen en kies de begin- en eindfase.',sections:[
@@ -1295,6 +1296,16 @@ function drawRecallQuestion(round){
   else if(card.pair)controls='<div class="phase-pair">'+recallPhaseSelect('from','Beginfase')+recallPhaseSelect('to','Eindfase')+'</div>';
   else controls='<label for="recall-answer">Jouw antwoord</label><input id="recall-answer" required autocomplete="off" aria-labelledby="recall-prompt">';
   app.innerHTML='<button class="back" id="round-back">Terug naar de rondes</button><h1 tabindex="-1">'+recallTopics[round.key].title+'</h1><section class="panel recall-panel"><b>'+section.title+'</b><small class="credit">'+(retry?'Herhalingsvraag':'Nieuwe vraag')+' · '+round.mastered+' van '+round.total+' beheerst</small><progress max="'+round.total+'" value="'+round.mastered+'" aria-label="Beheerste vragen"></progress><h2 class="prompt" tabindex="-1" id="recall-prompt">'+card.prompt+'</h2><form>'+controls+'<div class="actions">'+(card.model?'':'<button type="submit">Controleer</button>')+'<button class="secondary" type="button" id="reveal">Ik weet het nog niet</button></div></form><div aria-live="polite" id="recall-feedback"></div><button hidden id="recall-next">Volgende vraag</button><details style="margin-top:16px"><summary>Lees de uitleg over dit onderdeel</summary><p>'+section.guide+'</p></details></section>';
+  if(card.hint){
+    const prompt=app.querySelector('#recall-prompt');
+    const note=document.createElement('small');
+    note.id='recall-hint';
+    note.className='recall-hint';
+    note.textContent=card.hint;
+    prompt.after(note);
+    prompt.setAttribute('aria-describedby',note.id);
+    app.querySelector('#recall-answer')?.setAttribute('aria-describedby',note.id);
+  }
   app.querySelector('#round-back').onclick=()=>recallMenu(round.key);
   app.querySelector('#recall-prompt').focus();
   const form=app.querySelector('form');
