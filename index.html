@@ -99,6 +99,8 @@ h1:focus,.prompt:focus{outline:none}
 .particle-model .light{color:#163d5a;background:#d9edf8;border-color:#416b89}
 .particle-model .warm{color:#6a321f;background:#ffd8b7;border-color:#9c6345}
 .particle-model .neutral{color:#34404b;background:#e1e6ec;border-color:#617080}
+.particle-model .nucleus{grid-template:repeat(2,1fr)/repeat(2,1fr);border:0;background:transparent;border-radius:32%}
+.nucleus span{display:grid;place-items:center;width:100%;height:100%;border:2px solid;border-radius:50%;line-height:1}
 .particle-model .correct-dot{outline:4px solid #2b774b;outline-offset:2px}
 .recall-result{background:#edf3e9;border-inline-start:4px solid #457b56;border-radius:8px;padding:12px 15px;margin:16px 0}
 .recall-result.missed{background:#fff3e3;border-color:#a76012}
@@ -1217,11 +1219,11 @@ const waterCards=[
 const recallModels={
   water:{caption:'Eén watermolecuul (H₂O).',dots:[
     ['oxygen','O',50,44,23,'warm','O'],['hydrogen','H',32,66,15,'light','H links'],['hydrogen','H',68,66,15,'light','H rechts']]},
-  atom:{caption:'Een heliumatoom, schematisch en sterk uitvergroot. De elektronen zijn op twee voorbeeldplekken getekend.',cloud:true,dots:[
-    ['core','●',50,50,16,'warm','Deel A, in het midden'],['electron','−',24,34,14,'light','Deel B, links buiten het midden'],['electron','−',76,66,14,'light','Deel C, rechts buiten het midden']]},
-  core:{caption:'De kern van helium-4. De tekens geven de elektrische lading aan.',dots:[
-    ['proton','+',42,36,16,'warm','Positief deeltje linksboven'],['neutron','0',58,36,16,'neutral','Ongeladen deeltje rechtsboven'],
-    ['neutron','0',42,67,16,'neutral','Ongeladen deeltje linksonder'],['proton','+',58,67,16,'warm','Positief deeltje rechtsonder']]},
+  atom:{caption:'Een helium-4-atoom, schematisch en sterk uitvergroot. De elektronen zijn op twee voorbeeldplekken getekend.',cloud:true,dots:[
+    ['core','',50,50,24,'nucleus','Groep in het midden met twee oranje plusdeeltjes en twee grijze deeltjes zonder teken'],['electron','−',24,34,14,'light','Deel B, links buiten het midden'],['electron','−',76,66,14,'light','Deel C, rechts buiten het midden']]},
+  core:{caption:'De kern van helium-4. De positief geladen deeltjes hebben een plusteken. De neutrale deeltjes zijn grijs en hebben geen teken.',dots:[
+    ['proton','+',42,36,16,'warm','Positief deeltje linksboven'],['neutron','',58,36,16,'neutral','Ongeladen deeltje rechtsboven'],
+    ['neutron','',42,67,16,'neutral','Ongeladen deeltje linksonder'],['proton','+',58,67,16,'warm','Positief deeltje rechtsonder']]},
   proton:{caption:'Vereenvoudigd quarkmodel. De letters u en d staan voor up en down.',dots:[
     ['up','u',40,36,15,'warm','u links'],['up','u',60,36,15,'warm','u rechts'],['down','d',50,69,15,'light','d onderaan']]}
 };
@@ -1243,7 +1245,7 @@ const atomCards=[
 const coreCards=[
   recallCard('Welke twee soorten deeltjes zitten in de kern van helium-4?','protonen en neutronen|neutronen en protonen','De kern van helium-4 bevat twee protonen en twee neutronen.'),
   recallCard('Wijs een proton aan in deze atoomkern.','proton','Een proton heeft een positieve lading. Beide deeltjes met + zijn protonen.',{model:'core',target:'proton'}),
-  recallCard('Wijs een neutron aan in deze atoomkern.','neutron','Een neutron is elektrisch neutraal. Beide deeltjes met 0 zijn neutronen.',{model:'core',target:'neutron'}),
+  recallCard('Wijs een neutron aan in deze atoomkern.','neutron','Een neutron is elektrisch neutraal. De twee grijze deeltjes zonder teken zijn neutronen.',{model:'core',target:'neutron'}),
   recallCard('Welke elektrische lading heeft een proton?','positief|positieve lading|positief geladen|+|+1','Een proton heeft één positieve elementaire lading.'),
   recallCard('Welke elektrische lading heeft een neutron?','neutraal|ongeladen|geen|geen lading|0|nul','Een neutron heeft in totaal geen elektrische lading.'),
   recallCard('Welke elektrische lading heeft een elektron?','negatief|negatieve lading|negatief geladen|−|-|-1|−1','Een elektron heeft één negatieve elementaire lading.')
@@ -1284,8 +1286,9 @@ function recallMenu(key){
 }
 function recallModelMarkup(name){
   const model=recallModels[name];
+  const nucleus='<span aria-hidden="true" class="warm">+</span><span aria-hidden="true" class="neutral"></span><span aria-hidden="true" class="neutral"></span><span aria-hidden="true" class="warm">+</span>';
   const dots=model.dots.map(([target,label,x,y,size,style,spoken])=>
-    '<button type="button" class="dot '+style+'" data-target="'+target+'" aria-label="'+spoken+'" style="left:'+x+'%;top:'+y+'%;--dot-size:'+size+'%">'+label+'</button>').join('');
+    '<button type="button" class="dot '+style+'" data-target="'+target+'" aria-label="'+spoken+'" style="left:'+x+'%;top:'+y+'%;--dot-size:'+size+'%">'+(style==='nucleus'?nucleus:label)+'</button>').join('');
   return '<figure class="recall-figure"><div class="particle-model '+(model.cloud?'cloud':'')+'">'+dots+'</div><figcaption>'+model.caption+'</figcaption></figure>';
 }
 function recallPhaseSelect(id,label){
