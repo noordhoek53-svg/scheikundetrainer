@@ -78,6 +78,24 @@ h1:focus,.prompt:focus{outline:none}
 .answer-stats i{font-style:normal;font-weight:800;margin-right:4px}
 .answer-good{color:#22603e}.answer-wrong{color:#873b2e}
 @media(max-width:760px){.answer-stats{display:flex;gap:18px;margin:0;padding:4px 8px}.answer-stats>div{gap:5px}}
+.recall-rounds{display:grid;gap:10px;max-width:740px;margin:16px 0}
+.recall-rounds button{text-align:left}
+.recall-rounds small{display:block;font-weight:500;margin-top:3px}
+.recall-panel .prompt{font-size:clamp(1.4rem,4vw,2.05rem);margin:16px 0}
+.recall-panel select{font:inherit;color:inherit;background:white;border:1px solid #68857a;border-radius:9px;padding:10px;width:100%}
+.phase-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.recall-figure{margin:16px 0 20px}
+.recall-figure figcaption{font-size:.95rem;color:#36544b;margin-top:7px}
+.particle-model{position:relative;width:min(100%,360px);aspect-ratio:2/1;background:#f3f6ee;border:1px solid #c4d1c3;border-radius:14px;isolation:isolate}
+.particle-model.cloud:before{content:"";position:absolute;inset:6% 9%;border-radius:50%;background:radial-gradient(ellipse,#e7e7ee,#dce6f3 65%,transparent 73%)}
+.particle-model .dot{position:absolute;transform:translate(-50%,-50%);padding:0;width:var(--dot-size);height:auto;aspect-ratio:1;border:2px solid #31584f;border-radius:50%;display:grid;place-items:center;color:white;background:#33665b;font-size:1.03rem;font-weight:750;z-index:1}
+.particle-model .light{color:#163d5a;background:#d9edf8;border-color:#416b89}
+.particle-model .warm{color:#6a321f;background:#ffd8b7;border-color:#9c6345}
+.particle-model .neutral{color:#34404b;background:#e1e6ec;border-color:#617080}
+.particle-model .correct-dot{outline:4px solid #2b774b;outline-offset:2px}
+.recall-result{background:#edf3e9;border-inline-start:4px solid #457b56;border-radius:8px;padding:12px 15px;margin:16px 0}
+.recall-result.missed{background:#fff3e3;border-color:#a76012}
+.recall-result p{margin:3px 0}
 </style>
 <header><div class="brand"><span aria-hidden="true">Fe</span>Stoftrainer</div><small>Scheikunde oefenen</small></header><div class="app-shell"><aside class="session-stat" aria-label="Lesstatistiek"><span>Opdrachten gedaan</span><strong id="session-total">0</strong><small>Sinds het openen</small><dl class="answer-stats" aria-label="Eerste antwoorden" title="Het eerste antwoord op elke opgave telt."><div class="answer-good"><dt><i aria-hidden="true">✓</i>Goed</dt><dd id="session-good">0</dd></div><div class="answer-wrong"><dt><i aria-hidden="true">✗</i>Fout</dt><dd id="session-wrong">0</dd></div></dl></aside><main id="app"></main></div>
 <script>
@@ -381,7 +399,7 @@ function steps(active){
 function focusTitle(){app.querySelector('h1').focus();}
 function chooseGrade(){
   app.innerHTML='<h1 tabindex="-1">In welke klas zit je?</h1><p class="muted">Je docent ziet hoeveel browsers nu actief zijn en de gezamenlijke aantallen bezoeken, goede en foute antwoorden.</p><p class="credit">Meneer Noordhoek &middot; Zaanlands Lyceum</p><div class="grid">'+
-    '<button class="card" data-grade="1"><b>Eerste klas</b><small>Elementnamen, symbolen en reactievergelijkingen</small></button>'+
+    '<button class="card" data-grade="1"><b>Eerste klas</b><small>Elementen, reacties, faseovergangen en de bouw van een atoom</small></button>'+
     '<button class="card" data-grade="3"><b>Derde klas</b><small>Stoffen, systematische naamgeving en reactievergelijkingen</small></button></div>';
   app.querySelectorAll('[data-grade]').forEach(button=>button.onclick=()=>{
     grade=Number(button.dataset.grade);
@@ -393,6 +411,16 @@ function chooseGrade(){
 }
 function home(){
   app.innerHTML='<button class="back" id="grade-back">Andere klas kiezen</button><p class="muted">'+(grade===1?'Eerste klas':'Derde klas')+'</p><h1 tabindex="-1">Wat wil je oefenen?</h1><div class="grid">'+groups.map((item,i)=>'<button class="card" data-group="'+i+'"><b>'+item.title+'</b><small>'+learningGoal(i)+'</small><span class="tile" style="margin-top:12px">'+examples[i][0]+' · '+formulaWithPhase(examples[i])+'</span></button>').join('')+'<button class="card" type="button" id="reaction-tile"><span class="tile">Coëfficiënten</span><b>'+reactionTitle+'</b><small>'+availableReactionLevels().length+' niveaus</small></button></div>';
+  if(grade===1){
+    const grid=app.querySelector('.grid');
+    for(const [key,topic] of Object.entries(recallTopics)){
+      const tile=document.createElement('button');
+      tile.className='card';
+      tile.innerHTML='<b>'+topic.title+'</b><small>'+topic.description+'</small>';
+      tile.onclick=()=>recallMenu(key);
+      grid.append(tile);
+    }
+  }
   app.querySelectorAll('[data-group]').forEach(button=>button.onclick=()=>choose(Number(button.dataset.group)));
   app.querySelector('#grade-back').onclick=chooseGrade;
   app.querySelector('#reaction-tile').onclick=reactionMenu;
@@ -1151,6 +1179,167 @@ function reactionMilestone(){
     reactionQuestion();
   };
   app.querySelector('#reaction-menu').onclick=home;
+  focusTitle();
+}
+
+// Korte leerrondes voor hoofdstuk 1 van de brugklas.
+function recallCard(prompt, answers, explanation, extra={}){
+  return {prompt, answers:answers.split('|'), explanation, ...extra};
+}
+const phaseChanges=[
+  ['vast','vloeibaar','smelten','Een ijsblokje smelt en wordt vloeibaar water.'],
+  ['vloeibaar','vast','stollen','Vloeibare stof wordt vast. Bij water heet dit ook bevriezen.'],
+  ['vloeibaar','gas','verdampen','Bij verdampen gaat een vloeistof over in een gas.'],
+  ['gas','vloeibaar','condenseren','Waterdamp kan condenseren tot druppels op een koude spiegel.'],
+  ['vast','gas','sublimeren|vervluchtigen','De stof gaat rechtstreeks van vast naar gas.'],
+  ['gas','vast','rijpen|desublimeren|vervasten','Bij rijpen ontstaan vaste kristallen rechtstreeks uit een gas.']
+];
+const phaseNames=phaseChanges.map(([from,to,names,explanation])=>
+  recallCard('Een stof gaat rechtstreeks van '+from+' naar '+to+'. Hoe heet deze faseovergang?',names,explanation));
+const phaseDirections=phaseChanges.map(([from,to,names,explanation])=>
+  recallCard('Bij '+names.split('|')[0]+': wat zijn de beginfase en de eindfase?',from+' → '+to,explanation,{pair:[from,to]}));
+const waterCards=[
+  recallCard('Hoe heet water in de vaste fase?','ijs','IJs is de vaste vorm van water.'),
+  recallCard('Hoe heet H₂O in de vloeibare fase?','water|vloeibaar water','Tussen het smelten en het koken is water bij normale luchtdruk vloeibaar.'),
+  recallCard('Hoe heet water in de gasfase?','waterdamp','Waterdamp is water in gasvorm.'),
+  recallCard('Vloeibaar water verandert in ijs. Hoe heet deze overgang bij water?','bevriezen|stollen','Bevriezen is het stollen van water.'),
+  recallCard('Hoe heet de temperatuur waarbij een zuivere vaste stof smelt?','smeltpunt|smelttemperatuur','Op het smeltpunt kan de vaste stof overgaan in de vloeibare fase.'),
+  recallCard('Hoe heet de temperatuur waarbij een vloeistof bij een gegeven druk kookt?','kookpunt|kooktemperatuur','Op het kookpunt ontstaan ook binnen in de vloeistof dampbellen.')
+];
+// De posities en afmetingen zijn schematisch. Gelijke deeltjes hebben hetzelfde doel.
+const recallModels={
+  water:{caption:'Eén watermolecuul (H₂O).',dots:[
+    ['oxygen','O',50,44,23,'warm','O'],['hydrogen','H',32,66,15,'light','H links'],['hydrogen','H',68,66,15,'light','H rechts']]},
+  atom:{caption:'Een heliumatoom, schematisch en sterk uitvergroot. De elektronen zijn op twee voorbeeldplekken getekend.',cloud:true,dots:[
+    ['core','●',50,50,16,'warm','Deel A, in het midden'],['electron','−',24,34,14,'light','Deel B, links buiten het midden'],['electron','−',76,66,14,'light','Deel C, rechts buiten het midden']]},
+  core:{caption:'De kern van helium-4. De tekens geven de elektrische lading aan.',dots:[
+    ['proton','+',42,36,16,'warm','Positief deeltje linksboven'],['neutron','0',58,36,16,'neutral','Ongeladen deeltje rechtsboven'],
+    ['neutron','0',42,67,16,'neutral','Ongeladen deeltje linksonder'],['proton','+',58,67,16,'warm','Positief deeltje rechtsonder']]},
+  proton:{caption:'Vereenvoudigd quarkmodel. De letters u en d staan voor up en down.',dots:[
+    ['up','u',40,36,15,'warm','u links'],['up','u',60,36,15,'warm','u rechts'],['down','d',50,69,15,'light','d onderaan']]}
+};
+const moleculeCards=[
+  recallCard('Uit welke bouwstenen bestaat een molecuul?','atomen|atoom|gebonden atomen','Een molecuul bestaat uit twee of meer atomen die aan elkaar gebonden zijn.'),
+  recallCard('Wijs in het watermolecuul een waterstofatoom aan.','waterstofatoom','Beide H-bolletjes zijn waterstofatomen. Het symbool O staat voor zuurstof.',{model:'water',target:'hydrogen'}),
+  recallCard('Wijs in het watermolecuul het zuurstofatoom aan.','zuurstofatoom','Het bolletje met de O is het zuurstofatoom.',{model:'water',target:'oxygen'}),
+  recallCard('Hoeveel atomen zitten er in één watermolecuul, H₂O?','3|drie','Twee waterstofatomen en één zuurstofatoom vormen samen één watermolecuul.'),
+  recallCard('Hoe heet een groep van twee of meer aan elkaar gebonden atomen die samen één afzonderlijk deeltje vormen?','molecuul','Een watermolecuul is één zo’n groepje: H₂O.')
+];
+const atomCards=[
+  recallCard('Wijs de atoomkern aan.','atoomkern','De kern zit in het midden van dit atoommodel.',{model:'atom',target:'core'}),
+  recallCard('Wijs een elektron aan.','elektron','Elektronen bevinden zich buiten de kern en hebben een negatieve lading.',{model:'atom',target:'electron'}),
+  recallCard('Hoe heten de negatief geladen deeltjes rond de atoomkern?','elektronen|elektron','Elektronen bevinden zich in de ruimte rond de kern.'),
+  recallCard('Waar in een atoom bevinden de elektronen zich?','rond de kern|om de kern|rondom de kern|buiten de kern|rond de atoomkern|om de atoomkern|rondom de atoomkern|buiten de atoomkern|in de elektronenwolk|elektronenwolk','De elektronen bevinden zich in een elektronenwolk rond de kern.'),
+  recallCard('Waaruit bestaat het grootste deel van het volume van een atoom?','lege ruimte|leegte','De atoomkern neemt maar een heel klein deel van het volume in.'),
+  recallCard('Hoe heet een lichtdeeltje dat een atoom kan uitzenden?','foton|lichtkwantum','Een atoom kan energie afgeven door een foton uit te zenden.')
+];
+const coreCards=[
+  recallCard('Welke twee soorten deeltjes zitten in de kern van helium-4?','protonen en neutronen|neutronen en protonen','De kern van helium-4 bevat twee protonen en twee neutronen.'),
+  recallCard('Wijs een proton aan in deze atoomkern.','proton','Een proton heeft een positieve lading. Beide deeltjes met + zijn protonen.',{model:'core',target:'proton'}),
+  recallCard('Wijs een neutron aan in deze atoomkern.','neutron','Een neutron is elektrisch neutraal. Beide deeltjes met 0 zijn neutronen.',{model:'core',target:'neutron'}),
+  recallCard('Welke elektrische lading heeft een proton?','positief|positieve lading|positief geladen|+|+1','Een proton heeft één positieve elementaire lading.'),
+  recallCard('Welke elektrische lading heeft een neutron?','neutraal|ongeladen|geen|geen lading|0|nul','Een neutron heeft in totaal geen elektrische lading.'),
+  recallCard('Welke elektrische lading heeft een elektron?','negatief|negatieve lading|negatief geladen|−|-|-1|−1','Een elektron heeft één negatieve elementaire lading.')
+];
+const quarkCards=[
+  recallCard('Hoe heten de bouwstenen waaruit protonen en neutronen zijn opgebouwd?','quarks|quark','In het eenvoudige model heeft elk proton en elk neutron drie valentiequarks.'),
+  recallCard('Welke twee soorten quarks komen in het eenvoudige model van protonen en neutronen voor?','up en down|down en up|u en d|d en u|upquarks en downquarks|downquarks en upquarks','We korten up af als u en down als d.'),
+  recallCard('Wijs in dit model van een proton de downquark aan.','downquark','Een proton heeft twee upquarks en één downquark.',{model:'proton',target:'down'}),
+  recallCard('Welke drie valentiequarks heeft een proton? Typ drie letters met u en d.','uud|udu|duu','Een proton heeft twee upquarks en één downquark.'),
+  recallCard('Welke drie valentiequarks heeft een neutron? Typ drie letters met u en d.','udd|dud|ddu','Een neutron heeft één upquark en twee downquarks.'),
+  recallCard('Welk deeltje is zelf elementair: het proton, het neutron of het elektron?','elektron','Bij een elektron kennen we geen kleinere bouwstenen. Protonen en neutronen bestaan uit quarks.')
+];
+const recallTopics={
+  phases:{title:'Fasen en faseovergangen',description:'Benoem de zes overgangen en kies de begin- en eindfase.',sections:[
+    {title:'Benoem de overgang',guide:'Een fase is vast, vloeibaar of gasvormig. Bij een faseovergang verandert de fase van de stof.',cards:phaseNames},
+    {title:'Kies de twee fasen',guide:'Lees de naam van de faseovergang. Kies eerst de fase waarin de stof begint en daarna de fase waarin zij eindigt.',cards:phaseDirections},
+    {title:'Water, smeltpunt en kookpunt',guide:'Water kan voorkomen als ijs, vloeibaar water en waterdamp. Elke faseovergang heeft een eigen naam.',cards:waterCards}]},
+  atom:{title:'De bouw van een atoom',description:'Zoom in van een watermolecuul tot de quarks in de atoomkern.',sections:[
+    {title:'Van molecuul naar atoom',guide:'Water bestaat uit moleculen. In elk watermolecuul zitten twee waterstofatomen (H) vast aan één zuurstofatoom (O).',cards:moleculeCards},
+    {title:'Kern en elektronen',guide:'Een atoom heeft een kleine kern. Daaromheen bevinden zich negatief geladen elektronen. Het grootste deel van het atoom is lege ruimte.',cards:atomCards},
+    {title:'Protonen en neutronen',guide:'In de kern van helium-4 zitten twee soorten deeltjes. Protonen zijn positief geladen en neutronen zijn elektrisch neutraal.',cards:coreCards},
+    {title:'Verder inzoomen op quarks',guide:'In het eenvoudige quarkmodel bestaat een proton uit twee upquarks en één downquark (uud). Een neutron heeft één upquark en twee downquarks (udd). Het elektron is zelf een elementair deeltje.',cards:quarkCards}]}
+};
+
+function recallMenu(key){
+  const topic=recallTopics[key];
+  const sections=topic.sections.map((section,i)=>'<button class="choice" data-section="'+i+'">'+section.title+'<small>'+section.cards.length+' vragen</small></button>').join('');
+  app.innerHTML='<button class="back" id="topic-back">Terug naar eerste klas</button><h1 tabindex="-1">'+topic.title+'</h1><p>Kies een korte ronde of oefen alle onderdelen achter elkaar.</p><div class="recall-rounds">'+sections+'<button data-section="all">Alle onderdelen oefenen</button></div>';
+  app.querySelector('#topic-back').onclick=home;
+  app.querySelectorAll('[data-section]').forEach(button=>button.onclick=()=>{
+    const all=button.dataset.section==='all';
+    const selected=all?topic.sections:[topic.sections[Number(button.dataset.section)]];
+    const deck=selected.flatMap(section=>shuffled(section.cards).map(card=>({card,section,retry:false})));
+    const round={key,deck,total:deck.length,position:0,firstCorrect:0,mastered:0};
+    drawRecallQuestion(round);
+  });
+  focusTitle();
+}
+function recallModelMarkup(name){
+  const model=recallModels[name];
+  const dots=model.dots.map(([target,label,x,y,size,style,spoken])=>
+    '<button type="button" class="dot '+style+'" data-target="'+target+'" aria-label="'+spoken+'" style="left:'+x+'%;top:'+y+'%;--dot-size:'+size+'%">'+label+'</button>').join('');
+  return '<figure class="recall-figure"><div class="particle-model '+(model.cloud?'cloud':'')+'">'+dots+'</div><figcaption>'+model.caption+'</figcaption></figure>';
+}
+function recallPhaseSelect(id,label){
+  return '<div><label for="'+id+'">'+label+'</label><select id="'+id+'" required><option value="">Kies een fase</option><option>vast</option><option>vloeibaar</option><option>gas</option></select></div>';
+}
+function normalizeRecall(value){
+  return value.trim().toLocaleLowerCase('nl').replace(/[.!?]+$/,'').replace(/^(een|het|de)\s+/,'').replace(/\s+/g,' ').trim();
+}
+function drawRecallQuestion(round){
+  if(round.position>=round.deck.length){recallSummary(round);return;}
+  const {card,section,retry}=round.deck[round.position];
+  let controls;
+  if(card.model)controls=recallModelMarkup(card.model);
+  else if(card.pair)controls='<div class="phase-pair">'+recallPhaseSelect('from','Beginfase')+recallPhaseSelect('to','Eindfase')+'</div>';
+  else controls='<label for="recall-answer">Jouw antwoord</label><input id="recall-answer" required autocomplete="off" aria-labelledby="recall-prompt">';
+  app.innerHTML='<button class="back" id="round-back">Terug naar de rondes</button><h1 tabindex="-1">'+recallTopics[round.key].title+'</h1><section class="panel recall-panel"><b>'+section.title+'</b><small class="credit">'+(retry?'Herhalingsvraag':'Nieuwe vraag')+' · '+round.mastered+' van '+round.total+' beheerst</small><progress max="'+round.total+'" value="'+round.mastered+'" aria-label="Beheerste vragen"></progress><h2 class="prompt" tabindex="-1" id="recall-prompt">'+card.prompt+'</h2><form>'+controls+'<div class="actions">'+(card.model?'':'<button type="submit">Controleer</button>')+'<button class="secondary" type="button" id="reveal">Ik weet het nog niet</button></div></form><div aria-live="polite" id="recall-feedback"></div><button hidden id="recall-next">Volgende vraag</button><details style="margin-top:16px"><summary>Lees de uitleg over dit onderdeel</summary><p>'+section.guide+'</p></details></section>';
+  app.querySelector('#round-back').onclick=()=>recallMenu(round.key);
+  app.querySelector('#recall-prompt').focus();
+  const form=app.querySelector('form');
+  let answered=false;
+  function finish(correct){
+    if(answered)return;
+    answered=true;
+    if(!retry){
+      if(correct)round.firstCorrect++;
+      countAssignment(correct);
+      markActivity(correct);
+    }
+    if(correct)round.mastered++;
+    else{
+      // Na drie andere vragen, of eerder wanneer de ronde bijna klaar is.
+      round.deck.splice(Math.min(round.position+4,round.deck.length),0,{card,section,retry:true});
+    }
+    form.querySelectorAll('input,select,button').forEach(el=>{el.disabled=true;});
+    if(card.model)form.querySelectorAll('[data-target]').forEach(dot=>{
+      if(dot.dataset.target===card.target)dot.classList.add('correct-dot');
+    });
+    const reply=app.querySelector('#recall-feedback');
+    reply.className='recall-result'+(correct?'':' missed');
+    reply.innerHTML='<strong>'+(correct?'Goed!':'Het antwoord is '+card.answers[0]+'.')+'</strong><p>'+card.explanation+'</p>'+(correct?'':'<small>Deze vraag komt terug.</small>');
+    const next=app.querySelector('#recall-next');
+    next.hidden=false;
+    if(round.position===round.deck.length-1)next.textContent='Bekijk je resultaat';
+    next.onclick=()=>{round.position++;drawRecallQuestion(round);};
+    next.focus();
+  }
+  if(card.model)form.querySelectorAll('[data-target]').forEach(dot=>dot.onclick=()=>finish(dot.dataset.target===card.target));
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(card.model)return;
+    if(card.pair){finish(app.querySelector('#from').value===card.pair[0]&&app.querySelector('#to').value===card.pair[1]);return;}
+    const input=app.querySelector('#recall-answer');
+    if(!input.value.trim()){input.value='';input.reportValidity();return;}
+    finish(card.answers.some(answer=>normalizeRecall(answer)===normalizeRecall(input.value)));
+  };
+  app.querySelector('#reveal').onclick=()=>finish(false);
+}
+function recallSummary(round){
+  app.innerHTML='<h1 tabindex="-1">Ronde afgerond</h1><section class="panel"><b>'+recallTopics[round.key].title+'</b><p>'+round.firstCorrect+' van de '+round.total+' vragen in één keer goed.</p><p>Na het oefenen beheers je alle '+round.mastered+' vragen uit deze ronde.</p><div class="actions"><button id="another-round">Kies een ronde</button><button class="secondary" id="back-to-grade">Terug naar eerste klas</button></div></section>';
+  app.querySelector('#another-round').onclick=()=>recallMenu(round.key);
+  app.querySelector('#back-to-grade').onclick=home;
   focusTitle();
 }
 
