@@ -231,6 +231,16 @@ h2.vraag .f{font-size:1.25em;font-weight:700;color:var(--g800)}
 .phase-pair label{display:block;font-weight:700;margin-bottom:.3rem}
 .particle-model button.dot{cursor:pointer}
 @media(max-width:360px){.kaarten{grid-template-columns:minmax(0,1fr)}}
+.resetknop{border:1px solid #cfe5da;border-radius:8px;background:transparent;color:inherit;padding:.45rem .7rem;cursor:pointer}
+.resetknop:hover{background:var(--g700)}
+.leerstof{margin:1rem 0 1.4rem}
+.leerstof summary{cursor:pointer;font-weight:700;color:var(--g800);width:fit-content}
+.leerstof h3{margin:1rem 0 .45rem}
+.leerstof p{margin:.45rem 0 .7rem}
+.leerstof table{width:100%;border-collapse:collapse;font-size:.92rem;margin:.6rem 0 1rem}
+.leerstof th,.leerstof td{padding:.4rem .55rem;text-align:left;border-bottom:1px solid var(--rand);overflow-wrap:anywhere}
+.leerstof th{background:var(--g100);color:var(--g800)}
+@media(max-width:420px){.leerstof th,.leerstof td{padding:.35rem .3rem}}
 </style>
 </head>
 <body>
@@ -242,6 +252,7 @@ h2.vraag .f{font-size:1.25em;font-weight:700;color:var(--g800)}
       <span><h1>Stoftrainer</h1><span class="onder">Scheikunde oefenen</span></span>
     </button>
     <div class="school">Meneer Noordhoek · Zaanlands Lyceum</div>
+    <button type="button" class="resetknop" id="resetVoortgang">Voortgang resetten</button>
   </div>
 </header>
 <div class="indeling">
@@ -1048,6 +1059,44 @@ function instellingen(id) {
   if (!S.instellingen[id]) S.instellingen[id] = { richting: o.richtingen[0][0], vorm: "mc", stand: "oefen" };
   return S.instellingen[id];
 }
+function leerstoftabel(titel,kolommen,rijen){
+  return `<table aria-label="${esc(titel)}"><thead><tr>${kolommen.map(k=>`<th scope="col">${esc(k)}</th>`).join("")}</tr></thead>
+    <tbody>${rijen.map(rij=>`<tr>${rij.map(cel=>`<td>${cel}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function leerstofoverzicht(id){
+  const onderdeel=ONDERDELEN[id];
+  const tabel=leerstoftabel;
+  const fase=k=>esc(FASE_TEKST[k]);
+  let inhoud;
+  if(id==="nietontleedbaar"){
+    const volgorde=["H","O","F","Br","I","N","Cl"];
+    const normaal=NIET_ONTLEEDBAAR.filter(([,sym])=>!volgorde.includes(sym));
+    const diatomisch=volgorde.map(sym=>NIET_ONTLEEDBAAR.find(rij=>rij[1]===sym));
+    const kolommen=["Stof","Symbool","Formule","Fase"];
+    const rijen=lijst=>lijst.map(([naam,sym,formule,k])=>[esc(naam),F(sym),F(formule),fase(k)]);
+    inhoud=`<h3>Overige niet-ontleedbare stoffen</h3>${tabel("Overige niet-ontleedbare stoffen",kolommen,rijen(normaal))}
+      <h3>HOFBrINCl</h3>
+      <p>Deze zeven stoffen vormen in hun elementaire vorm moleculen van twee gelijke atomen. Daarom staat er een kleine 2 in de stofformule. O is bijvoorbeeld het symbool voor één zuurstofatoom en O₂ is de formule van zuurstofgas. De stof is niet-ontleedbaar omdat er maar één atoomsoort in zit.</p>
+      ${tabel("HOFBrINCl",kolommen,rijen(diatomisch))}`;
+  } else if(id==="ontleedbaar"){
+    inhoud=tabel(onderdeel.titel,["Stof","Formule","Fase bij kamertemperatuur"],
+      ONTLEEDBAAR.map(([naam,formule,k])=>[esc(naam),F(formule),fase(k)]));
+  } else if(id==="systematisch"){
+    inhoud=tabel(onderdeel.titel,["Stofnaam","Formule"],SYSTEMATISCH.map(([formule,naam])=>[esc(naam),F(formule)]));
+  } else if(id==="elementen39" || id==="uitdaging"){
+    const lijst=id==="elementen39"?ELEMENTEN_39:ALLE_ELEMENTEN.map(([sym,naam])=>[naam,sym]);
+    inhoud=tabel(onderdeel.titel,["Element","Symbool"],lijst.map(([naam,sym])=>[esc(naam),F(sym)]));
+  } else if(onderdeel.soort==="reacties"){
+    inhoud=NIVEAUS[onderdeel.klas].map(niveau=>{
+      const formules=[...new Set(REACTIES[niveau.lijst].flatMap(({r,p})=>r.concat(p)))].sort();
+      return `<h3>${esc(niveau.naam)}</h3>${tabel(niveau.naam,["Formules in de opgaven"],formules.map(formule=>[F(formule)]))}`;
+    }).join("");
+  } else {
+    inhoud=recallTopics[id].sections.map(deel=>`<h3>${esc(deel.title)}</h3>${tabel(deel.title,["Vraag","Antwoord"],deel.cards.map(kaart=>[esc(kaart.prompt),esc(kaart.answers[0])]))}`).join("");
+  }
+  return `<details class="leerstof"><summary>Overzicht oefenstof</summary>${inhoud}</details>`;
+}
+
 function toonInstellingen() {
   S.scherm = "instellingen";
   const id = S.onderdeel, o = ONDERDELEN[id], inst = instellingen(id);
@@ -1058,6 +1107,7 @@ function toonInstellingen() {
   <h2>${o.titel}</h2>
   <p class="intro">${o.doel}</p>
   ${o.extra || ""}
+  ${leerstofoverzicht(id)}
   <form class="instellingen" data-form="start">
     <fieldset><legend>Richting</legend>
       ${o.richtingen.map(([w, l, u]) => radio("richting", w, l, u, inst.richting === w)).join("")}
@@ -1222,6 +1272,7 @@ function toonUitdagingStart(bevestig) {
   <p class="intro">Alle 118 elementen komen in willekeurige volgorde voorbij, met vragen over namen én symbolen.
   Een goed antwoord haalt het element uit de rij. Bij een fout komt dezelfde vraag later terug, meestal na drie andere elementen.
   Je gaat door tot alle 118 goed zijn, of tot je meer fouten maakt dan je had gekozen.</p>
+  ${leerstofoverzicht("uitdaging")}
   ${beste ? `<p class="klein">Jouw beste score in deze browser: ${beste.goed} van 118${beste.gewonnen ? " (uitgespeeld!)" : ""}.</p>` : ""}
   ${bezig ? `
     <div class="infoblok">
@@ -1317,6 +1368,7 @@ function toonNiveaus() {
   <h2>Reactievergelijkingen kloppend maken</h2>
   <p class="intro">Zet getallen (coëfficiënten) vóór de formules, zodat links en rechts van de pijl van elk element evenveel atomen staan.
   De kleine getallen ín de formules (indices) liggen vast. Los vier vergelijkingen zelfstandig op om een niveau af te ronden.</p>
+  ${leerstofoverzicht(S.onderdeel)}
   <div class="kaarten">${niveaus.map((n, i) => {
     const vg = voortgangNiveau(n.id);
     return `<button type="button" class="kaart" data-actie="kiesNiveau" data-i="${i}">
@@ -1688,7 +1740,7 @@ function recallMenu(key){
   const topic = recallTopics[key];
   const sections = topic.sections.map((section,i) =>
     '<button class="kaart" type="button" data-section="'+i+'"><span class="kaarttitel">'+section.title+'</span><span class="kaartstand">'+section.cards.length+' vragen</span></button>').join('');
-  teken(kruimels([navMenu()])+'<h2>'+topic.title+'</h2><p class="intro">Kies een korte ronde of oefen alle onderdelen achter elkaar.</p><div class="kaarten">'+sections+'</div><div class="knoppenrij"><button type="button" class="knop hoofdknop" data-section="all">Alle onderdelen oefenen</button></div>');
+  teken(kruimels([navMenu()])+'<h2>'+topic.title+'</h2><p class="intro">Kies een korte ronde of oefen alle onderdelen achter elkaar.</p>'+leerstofoverzicht(key)+'<div class="kaarten">'+sections+'</div><div class="knoppenrij"><button type="button" class="knop hoofdknop" data-section="all">Alle onderdelen oefenen</button></div>');
   hoofd().querySelectorAll('[data-section]').forEach(button=>button.onclick=()=>{
     const selected=button.dataset.section==='all'?topic.sections:[topic.sections[Number(button.dataset.section)]];
     const deck=selected.flatMap(section=>schud(section.cards).map(card=>({card,section,retry:false})));
@@ -1789,7 +1841,15 @@ function recallSummary(round){
 }
 
 const HERVAT_SLEUTEL = "stoftrainer.proefversie.voortgang.v1";
+let resetGestart=false;
+function resetVoortgang(){
+  if(!window.confirm("Weet je zeker dat je opnieuw wilt beginnen? Al je antwoorden, scores en voortgang van de Stoftrainer in deze browser worden gewist. Dit kun je niet ongedaan maken."))return;
+  resetGestart=true;
+  for(const sleutel of [HERVAT_SLEUTEL,BEWAAR_UITDAGING,BEWAAR_BESTE])opslag.wis(sleutel);
+  window.location.reload();
+}
 function bewaarSessie(){
+  if(resetGestart)return;
   const {klas,scherm,onderdeel,teller,instellingen,reactieVoortgang} = S;
   const sessie = {klas,scherm,onderdeel,teller,instellingen,reactieVoortgang};
   if (scherm === "ronde" || scherm === "resultaat") {
@@ -1887,6 +1947,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!hervatSessie())toonStart();
   toonTeller();
   document.getElementById("naarStart").addEventListener("click", () => toonStart());
+  document.getElementById("resetVoortgang").addEventListener("click", resetVoortgang);
   for(const soort of ["click","change","input","submit","keydown","pointerup"]){
     window.addEventListener(soort,bewaarSessie);
   }
