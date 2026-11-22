@@ -1683,9 +1683,45 @@ const recallModels={
   proton:{caption:'Vereenvoudigd quarkmodel. De letters u en d staan voor up en down.',dots:[
     ['up','u',40,36,15,'warm','u links'],['up','u',60,36,15,'warm','u rechts'],['down','d',50,69,15,'light','d onderaan']]}
 };
+const aanwijsAtomen={
+  H:["waterstof","light",14], O:["zuurstof","warm",20],
+  C:["koolstof","",18], N:["stikstof","neutral",21],
+  S:["zwavel","neutral",22], Cl:["chloor","neutral",22]
+};
+const aanwijsMoleculen={
+  H2O:[["O",50,37],["H",34,68],["H",66,68]],
+  CO2:[["O",25,50],["C",50,50],["O",75,50]],
+  NH3:[["N",50,43],["H",33,70],["H",67,70],["H",50,14]],
+  CH4:[["C",50,50],["H",30,50],["H",70,50],["H",50,16],["H",50,84]],
+  HCl:[["H",40,50],["Cl",59,50]],
+  SO2:[["S",50,34],["O",31,67],["O",69,67]]
+};
+const molecuulVarianten={};
+for(const [formule,posities] of Object.entries(aanwijsMoleculen)){
+  const [stof]=ONTLEEDBAAR.find(rij=>rij[1]===formule);
+  const model="molecuul-"+formule;
+  recallModels[model]={
+    caption:hoofdletter(stof)+" ("+formuleTekst(formule)+"). Schematisch molecuulmodel.",
+    dots:posities.map(([sym,x,y],i)=>{
+      const [naam,kleur,grootte]=aanwijsAtomen[sym];
+      return [sym,sym,x,y,grootte,kleur,"Atoom "+(i+1)+": "+sym];
+    })
+  };
+  for(const sym of new Set(posities.map(([sym])=>sym))){
+    const [naam]=aanwijsAtomen[sym];
+    const aantal=posities.filter(([s])=>s===sym).length;
+    const atoom=naam+"atoom";
+    molecuulVarianten[formule+":"+sym]=recallCard(
+      "Wijs "+(aantal===1?"het ":"een ")+atoom+" aan.",atoom,
+      "Het symbool "+sym+" staat voor "+naam+". "+(aantal===1?"Het bolletje met "+sym+" is goed.":"Elk bolletje met "+sym+" is goed."),
+      {model,target:sym}
+    );
+  }
+}
+
 const moleculeCards=[
   recallCard('Uit welke bouwstenen bestaat een molecuul?','atomen|atoom|gebonden atomen','Een molecuul bestaat uit twee of meer atomen die aan elkaar gebonden zijn.'),
-  recallCard('Wijs in het watermolecuul een waterstofatoom aan.','waterstofatoom','Beide H-bolletjes zijn waterstofatomen. Het symbool O staat voor zuurstof.',{model:'water',target:'hydrogen'}),
+  recallCard('Wijs een waterstofatoom aan.','waterstofatoom','Beide H-bolletjes zijn waterstofatomen. Het symbool O staat voor zuurstof.',{model:'water',target:'hydrogen'}),
   recallCard('Wijs het zuurstofatoom aan.','zuurstofatoom','Het bolletje met de O is het zuurstofatoom.',{model:'water',target:'oxygen'}),
   recallCard('Hoeveel atomen zitten er in één watermolecuul, H₂O?','3|drie','Twee waterstofatomen en één zuurstofatoom vormen samen één watermolecuul.'),
   recallCard('Hoe heet een groep van twee of meer aan elkaar gebonden atomen die samen één afzonderlijk deeltje vormen?','molecuul','Een watermolecuul is één zo’n groepje: H₂O.')
@@ -1735,7 +1771,17 @@ function recallMenu(key){
   teken(kruimels([navMenu()])+'<h2>'+topic.title+'</h2><p class="intro">Kies een korte ronde of oefen alle onderdelen achter elkaar.</p><div class="kaarten">'+sections+'</div><div class="knoppenrij"><button type="button" class="knop hoofdknop" data-section="all">Alle onderdelen oefenen</button></div>');
   hoofd().querySelectorAll('[data-section]').forEach(button=>button.onclick=()=>{
     const selected=button.dataset.section==='all'?topic.sections:[topic.sections[Number(button.dataset.section)]];
-    const deck=selected.flatMap(section=>schud(section.cards).map(card=>({card,section,retry:false})));
+    const deck=selected.flatMap(section=>{
+      let varianten=section.cards===moleculeCards?schud(Object.keys(molecuulVarianten)):[];
+      return schud(section.cards.map(card=>{
+        if(card.model!=="water")return {card,section,retry:false};
+        const variant=varianten.shift();
+        const [formule,sym]=variant.split(":");
+        // De twee aanwijsopgaven gebruiken verschillende moleculen en atoomsoorten.
+        varianten=varianten.filter(id=>!id.startsWith(formule+":")&&!id.endsWith(":"+sym));
+        return {card:molecuulVarianten[variant],section,retry:false,variant,kaartIndex:section.cards.indexOf(card)};
+      }));
+    });
     drawRecallQuestion({key,deck,total:deck.length,position:0,firstCorrect:0,mastered:0});
   });
 }
@@ -1794,7 +1840,7 @@ function drawRecallQuestion(round){
     if(correct)round.mastered++;
     else{
       // Na drie andere vragen, of eerder wanneer de ronde bijna klaar is.
-      round.deck.splice(Math.min(round.position+4,round.deck.length),0,{card,section,retry:true});
+      round.deck.splice(Math.min(round.position+4,round.deck.length),0,{...round.deck[round.position],retry:true,correct:undefined});
     }
     toonAntwoord(correct);
   }
@@ -1861,8 +1907,8 @@ function bewaarSessie(){
   if (scherm === "leervraag" || scherm === "leerresultaat") {
     const {deck,...ronde}=S.leerronde;
     const delen=recallTopics[ronde.key].sections;
-    sessie.leerronde={...ronde,deck:deck.map(({card,section,retry,correct,geteld})=>({
-      deel:delen.indexOf(section),kaart:section.cards.indexOf(card),retry,correct,geteld
+    sessie.leerronde={...ronde,deck:deck.map(({card,section,retry,correct,geteld,variant,kaartIndex})=>({
+      deel:delen.indexOf(section),kaart:kaartIndex??section.cards.indexOf(card),retry,correct,geteld,variant
     }))};
   }
   sessie.invoer=Array.from(hoofd().querySelectorAll("input,select"),el=>({
@@ -1896,8 +1942,8 @@ function hervatSessie(){
     }
     if(x.leerronde){
       const delen=recallTopics[x.leerronde.key].sections;
-      S.leerronde={...x.leerronde,deck:x.leerronde.deck.map(({deel,kaart,...rest})=>
-        ({...rest,section:delen[deel],card:delen[deel].cards[kaart]}))};
+      S.leerronde={...x.leerronde,deck:x.leerronde.deck.map(({deel,kaart,variant,...rest})=>
+        ({...rest,variant,kaartIndex:kaart,section:delen[deel],card:molecuulVarianten[variant]??delen[deel].cards[kaart]}))};
     }
     if(x.uitdaging)S.uitdaging=x.uitdaging;
     if(x.uitdagingVraag){
