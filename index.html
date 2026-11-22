@@ -1120,7 +1120,7 @@ function beantwoord(waarde) {
   if (q.status !== "open" && q.status !== "hint") return;
   const goed = v.type === "formule" ? normFormule(waarde) === v.juist : naamKlopt(waarde, v.juist);
   q.pogingen.push(waarde);
-  registreer(q, goed);
+  if (R.stand !== "test") registreer(q, goed);
   const fb = document.getElementById("feedback");
   const markeer = (w, klasse) => {
     document.querySelectorAll(".optie").forEach((b, i) => { if (q.opties && q.opties[i] === w) b.classList.add(klasse); });
