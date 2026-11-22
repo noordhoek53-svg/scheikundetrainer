@@ -7,6 +7,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "scheikundige-elementen-en-molecuulf.vercel.app"
+        }
+      ],
+      "destination": "https://zlnode.nl/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
