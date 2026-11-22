@@ -1,92 +1,209 @@
-<!doctype html>
-<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stoftrainer · Scheikunde oefenen</title><meta name="theme-color" content="#133f36">
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoftrainer · Scheikunde oefenen</title>
+<meta name="description" content="Stoftrainer: scheikunde oefenen voor de eerste en derde klas. Meneer Noordhoek · Zaanlands Lyceum.">
+<meta name="theme-color" content="#123f32">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2246%22%20height%3D%2246%22%20viewBox%3D%220%200%2048%2048%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%2324745b%22%2F%3E%3Cpath%20d%3D%22M19%209h10M21%209v11L12%2036a3%203%200%200%200%202.6%204.5h18.8A3%203%200%200%200%2036%2036L27%2020V9%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M15.5%2031h17l3%205.2a2%202%200%200%201-1.7%203H14.2a2%202%200%200%201-1.7-3z%22%20fill%3D%22%23cfe5da%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2234.5%22%20r%3D%221.7%22%20fill%3D%22%23123f32%22%2F%3E%3Ccircle%20cx%3D%2227.5%22%20cy%3D%2233%22%20r%3D%221.2%22%20fill%3D%22%23123f32%22%2F%3E%3C%2Fsvg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edf3ef;color:#122c27;font:1rem/1.5 system-ui,sans-serif}header{background:#123d34;color:#fff;padding:20px max(24px,calc((100% - 880px)/2));font-weight:800;letter-spacing:.025em}header span{display:inline-grid;place-items:center;background:#d9ff89;color:#123d34;border-radius:10px;width:37px;height:37px;margin-right:10px}main{max-width:928px;margin:auto;padding:clamp(36px,8vw,90px) 24px}h1{font-size:clamp(2.25rem,6vw,3.9rem);line-height:1.06;letter-spacing:-.05em;margin:14px 0}p{margin:0 0 24px}.steps{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:.9rem;font-weight:700;color:#49665c;margin-bottom:27px}.steps strong{color:#123d34;border-bottom:2px solid #278464}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:30px}button{font:inherit;font-weight:750;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:#123d34;color:white}button:hover{filter:brightness(1.1)}button:focus-visible,input:focus-visible{outline:3px solid #297862;outline-offset:4px}.card{text-align:left;background:white;color:#122c27;border:1px solid #becfc6;border-radius:20px;padding:24px;min-height:172px}.card:hover{background:#f7ffd9;border-color:#297862;filter:none}.card b,.card small{display:block}.card b{font-size:1.24rem;margin:12px 0 4px}.card small{font-size:.94rem;font-weight:550;color:#36544b}.tile{display:inline-block;background:#d9ff89;border-radius:8px;padding:4px 10px;font-weight:780}.back{background:transparent;color:#234b40;padding:8px 0;margin-bottom:10px;text-decoration:underline}.panel{background:#fff;border:1px solid #becfc6;border-radius:22px;padding:clamp(18px,5vw,36px);max-width:650px;margin-top:24px}.prompt{display:block;font-size:clamp(1.6rem,6vw,3rem);overflow-wrap:anywhere;line-height:1.15;margin:8px 0 23px}label{display:block;font-weight:720;margin:0 0 6px}input{width:100%;font:inherit;border:1px solid #68857a;border-radius:10px;padding:12px;margin-bottom:14px;color:inherit}progress{display:block;width:100%;margin-top:6px;accent-color:#287c61}.muted{color:#36544b}.feedback{margin:16px 0;font-weight:700}.correct{color:#1a6845}.wrong{color:#943d29}.secondary{background:#e0ecdf;color:#123d34}.actions{display:flex;flex-wrap:wrap;gap:10px}ul{padding-inline-start:22px}
-.setting{display:flex;align-items:center;gap:10px;margin-bottom:16px}.setting input{width:20px;height:20px;margin:0;accent-color:#287c61;flex:none}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px}.choice{background:#edf3ef;color:#122c27;text-align:left;border:1px solid #becfc6;overflow-wrap:anywhere}.choice:hover:not(:disabled){background:#d9ff89;filter:none}.choice:disabled{cursor:default;filter:none}.choice.right{background:#146335;color:#fff;border-color:#0e4926;font-weight:900;box-shadow:0 0 0 3px #9bdbac}.choice.incorrect{background:#fae8e2;border-color:#943d29}.credit{margin:0;color:#36544b;font-weight:650}.review li{margin-bottom:6px}.review strong{display:inline-block;margin-inline-start:6px;white-space:nowrap}
-.reaction-level{display:inline-block;background:#d9ff89;padding:4px 12px;border-radius:8px;font-weight:750;margin:0}
-.reaction-panel{max-width:none}
-.card .level-count{margin-top:10px;font-weight:750}
-.reaction-progress{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;color:#36544b;font-weight:700}
-.reaction-progress progress{margin:0;width:min(100%,180px)}
-.reaction-line{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 12px;margin:0 0 18px;background:#edf3ef;border:1px solid #d3e3d9;border-radius:14px}
-.reaction-side{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-.reaction-term{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:clamp(1.1rem,3vw,1.5rem)}
-.reaction-plus,.reaction-arrow{font-size:1.35rem;color:#36544b;font-weight:750}
-.coefficient-ghost,.coefficient,.number-chip{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:6px;border-radius:9px}
-.coefficient{background:#fff;color:#123d34;border:2px dashed #5b7d70}
-.coefficient.drop-target{border:2px solid #297862;background:#d9ff89;box-shadow:0 0 0 3px #a9d1b3}
-.number-tray{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.number-chip{background:#e0ecdf;color:#123d34;border:2px solid #a9c0af;cursor:grab;touch-action:none;user-select:none}
-.number-chip[aria-pressed="true"]{background:#d9ff89;border-color:#297862;box-shadow:0 0 0 2px #a9d1b3}
-.number-chip:disabled,.coefficient:disabled{cursor:default}
-#check-reaction:disabled{background:#e0ecdf;color:#49665c;cursor:default;filter:none}
-.coefficient-ghost{position:fixed;z-index:10;pointer-events:none;transform:translate(-50%,-50%);background:#d9ff89;color:#123d34;box-shadow:0 4px 16px #123d3455;font-weight:800}
-.reaction-feedback:not(:empty){padding:12px 14px;border-radius:10px;margin-top:16px;background:#edf3ef}
-.reaction-feedback.reaction-incorrect{background:#fff0e8;color:#743421}
-.reaction-feedback.reaction-correct{background:#e0f3e4;color:#1a6845;font-weight:750}
-.reaction-feedback ul{margin:6px 0}
-@media(max-width:600px){.reaction-line{flex-direction:column;gap:8px}.reaction-arrow{transform:rotate(90deg)}}
-.extra-game{background:#f1f8e9}
-.challenge-progress{margin:0 0 16px;font-weight:750}
+:root{
+  --g900:#0d3529;--g800:#123f32;--g700:#1a5a46;--g600:#24745b;--g200:#cfe5da;--g100:#e4f1ea;--g50:#f3f8f5;
+  --tekst:#14221c;--zacht:#4a5d55;--rand:#c9d8d0;--wit:#fff;
+  --goed:#1d7a4c;--goed-bg:#e2f4e9;--fout:#b3261e;--fout-bg:#fcebea;--hint:#7a5200;--hint-bg:#fff4d9;
+  --radius:12px;--schaduw:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(13,53,41,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tekst);background:var(--g50);line-height:1.5;font-size:17px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.overslaan{position:absolute;left:-999px;top:0;background:#fff;padding:.5rem 1rem;z-index:10}
+.overslaan:focus{left:.5rem}
 
-body{background:#f1f4ed;color:#17362f;font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px max(20px,calc((100% - 920px)/2));background:#153d35}
-.brand{display:flex;align-items:center;font-size:1.2rem;letter-spacing:-.025em}
-header small{font-weight:550;color:#dbe5d5;letter-spacing:0}
-main{max-width:968px;padding:clamp(24px,5vw,58px) 24px 60px}
-h1{font-size:clamp(1.85rem,4.6vw,3.05rem);margin:12px 0 18px;max-width:28ch;text-wrap:balance}
-h1:focus,.prompt:focus{outline:none}
-.grid{gap:14px;margin-top:22px}
-.card{min-height:142px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:22px;border-radius:15px}
-.card b{margin:7px 0 4px;line-height:1.25}
-.tile,.reaction-level{background:#deedb8}
-.steps{margin:0 0 12px;font-size:.84rem;gap:5px 12px}
-.panel{max-width:740px;border-radius:18px;margin-top:18px}
-.reaction-panel{max-width:100%}
-.options{grid-template-columns:repeat(2,minmax(0,1fr))}
-.choice{background:#f7f9f4;border:1px solid #acbfb1;min-height:50px;padding:11px 15px}
-.choice:disabled.incorrect{text-decoration:line-through;color:#713724}
-.prompt{font-weight:750;letter-spacing:-.025em;line-height:1.18;margin:18px 0 8px}
-#question{margin-bottom:14px}
-#feedback:not(:empty),.reaction-feedback:not(:empty){display:block;padding:14px 16px;border-radius:10px;margin:14px 0;border-inline-start:4px solid #53785d;background:#eff4e6;color:#284837;font-weight:550}
-#feedback.wrong,.reaction-feedback.reaction-incorrect{background:#fff3e0;border-color:#a76012;color:#613810}
-#feedback.correct,.reaction-feedback.reaction-correct{background:#e7f3e9;color:#184a32;border-color:#2d8051}
-.feedback b,.reaction-feedback strong{display:block}
-.feedback div+div{margin-top:4px}
-.reaction-feedback li strong{display:inline}
-.panel button[hidden]{display:none}
-.review-list{display:grid;gap:10px;list-style:none;padding:0}
-.review-list li{padding:10px 14px;border-inline-start:3px solid #b7c8ab;background:#f5f7f1;overflow-wrap:anywhere}
-.review-list li span,.review-list li small{display:block;margin-top:3px}
-.count-table{width:100%;margin:10px 0;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
-.count-table th,.count-table td{padding:6px;border-bottom:1px solid #c6d5c7;vertical-align:top}
-.count-table caption{text-align:left;font-weight:700}
-.actions button{min-height:44px}
-@media(max-width:540px){main{padding:22px 15px 40px}.options{grid-template-columns:1fr}.card{min-height:110px;padding:16px}.panel{padding:17px}.actions{align-items:stretch}.count-table{font-size:.88rem}header{padding:12px 15px}}
-.app-shell{display:grid;grid-template-columns:155px minmax(0,968px);gap:clamp(20px,4vw,56px);max-width:1220px;margin:0 auto;padding:0 24px;align-items:start}
-.app-shell main{width:100%;margin:0;padding-inline:0}
-.session-stat{position:sticky;top:20px;margin-top:clamp(24px,5vw,58px);padding:16px;background:#fff;border:1px solid #becfc6;border-radius:14px}
-.session-stat span,.session-stat small{display:block}.session-stat span{font-weight:700}.session-stat strong{display:block;font-size:2.4rem;line-height:1.2;font-variant-numeric:tabular-nums}.session-stat small{color:#36544b}
-.challenge-options{border:0;padding:0;margin:0 0 14px}.challenge-options legend{font-weight:750;margin-bottom:8px}
-.limit-options{display:flex;flex-wrap:wrap;gap:8px}.limit-options label{display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 13px;border:1px solid #acbfb1;border-radius:10px;cursor:pointer}.limit-options input{width:1rem;height:1rem;margin:0;accent-color:#287c61}
-.challenge-progress{margin:0}.challenge-errors{display:block;margin:4px 0 8px;color:#36544b;font-weight:650}.challenge-form details{margin-top:16px}details>summary{cursor:pointer}details form{margin-top:14px}
-@media(max-width:760px){.app-shell{display:block;padding:0 15px}.session-stat{position:static;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:7px 12px}.session-stat strong{font-size:1.35rem}.session-stat small{margin-left:auto}.app-shell main{padding-top:18px}}
-.answer-stats{margin:12px 0 0;padding:7px 9px;border:1px solid #c2d0c7;border-radius:9px;background:#f7f9f5;font-size:.9rem}
-.answer-stats>div{display:flex;align-items:baseline;gap:6px;justify-content:space-between}
-.answer-stats dt{font-weight:650}.answer-stats dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
-.answer-stats i{font-style:normal;font-weight:800;margin-right:4px}
-.answer-good{color:#22603e}.answer-wrong{color:#873b2e}
-@media(max-width:760px){.answer-stats{display:flex;gap:18px;margin:0;padding:4px 8px}.answer-stats>div{gap:5px}}
-.recall-rounds{display:grid;gap:10px;max-width:740px;margin:16px 0}
-.recall-rounds button{text-align:left}
-.recall-rounds small{display:block;font-weight:500;margin-top:3px}
-.recall-panel .prompt{font-size:clamp(1.4rem,4vw,2.05rem);margin:16px 0}
+/* Kop */
+.kop{background:var(--g800);color:#fff;border-bottom:4px solid var(--g600)}
+.kop-in{max-width:1180px;margin:0 auto;padding:.8rem 1rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.75rem;background:none;border:0;color:#fff;cursor:pointer;padding:.2rem;text-align:left;border-radius:8px}
+.logo svg{flex:none}
+.logo h1{margin:0;font-size:1.55rem;line-height:1.1;letter-spacing:.01em}
+.logo .onder{display:block;font-size:.92rem;opacity:.85;font-weight:500}
+.school{margin-left:auto;font-size:.9rem;opacity:.9}
+
+/* Indeling met leerlingteller links */
+.indeling{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 3rem;display:grid;grid-template-columns:230px 1fr;gap:1.5rem;align-items:start}
+.teller{position:sticky;top:1rem;background:var(--wit);border:2px solid var(--g700);border-radius:var(--radius);padding:1rem;box-shadow:var(--schaduw)}
+.teller h2{font-size:.95rem;margin:0 0 .5rem;color:var(--g800);line-height:1.3}
+.teller .totaal{font-size:2.6rem;font-weight:800;color:var(--g800);line-height:1;font-variant-numeric:tabular-nums}
+.teller .totaal-label{font-size:.85rem;color:var(--zacht);margin-bottom:.7rem}
+.teller .vakjes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.teller .vak{border-radius:8px;padding:.45rem .5rem;text-align:center;font-variant-numeric:tabular-nums}
+.teller .vak b{display:block;font-size:1.35rem;line-height:1.1}
+.teller .vak span{font-size:.8rem}
+.vak-goed{background:var(--goed-bg);color:var(--goed)}
+.vak-fout{background:var(--fout-bg);color:var(--fout)}
+main{min-width:0;background:var(--wit);border-radius:var(--radius);box-shadow:var(--schaduw);padding:1.4rem 1.6rem 2rem}
+main:focus,[tabindex="-1"]:focus{outline:none}
+
+@media (max-width:820px){
+  body{font-size:16px}
+  .indeling{grid-template-columns:1fr;gap:.8rem;padding:.6rem .6rem 2rem}
+  .teller{top:0;z-index:5;display:flex;align-items:center;gap:.6rem;padding:.5rem .7rem;border-width:2px;border-radius:0 0 10px 10px;margin:-.6rem -.6rem 0}
+  .teller h2{margin:0;font-size:.8rem;flex:1;min-width:0}
+  .teller .totaal{font-size:1.6rem}
+  .teller .totaal-label{display:none}
+  .teller .vakjes{display:flex;gap:.35rem}
+  .teller .vak{padding:.2rem .45rem;display:flex;align-items:center;gap:.25rem}
+  .teller .vak b{font-size:1.05rem;display:inline}
+  .teller .vak span{font-size:.75rem}
+  main{padding:1rem .9rem 1.6rem}
+  .school{margin-left:0;width:100%;font-size:.82rem}
+}
+
+/* Algemeen */
+h2{color:var(--g800);font-size:1.5rem;margin:.2rem 0 .6rem;line-height:1.25}
+h3{color:var(--g800);font-size:1.08rem;margin:0 0 .4rem}
+.intro{color:var(--zacht);margin-top:0;max-width:62ch}
+.klein{font-size:.88rem;color:var(--zacht)}
+.f{font-family:"Cambria Math","Cambria","STIX Two Text","Times New Roman",serif;font-size:1.12em;letter-spacing:.01em;white-space:nowrap}
+.f sub,sub{font-size:.68em;line-height:0;vertical-align:-.3em}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--g100);border:1px solid var(--rand);border-radius:5px;padding:0 .3em}
+.kruimels{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem}
+.kruimel{background:var(--g100);border:1px solid var(--g200);color:var(--g800);border-radius:999px;padding:.3rem .85rem;cursor:pointer;font-size:.9rem;font-weight:600;min-height:36px}
+.kruimel:hover{background:var(--g200)}
+
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:46px;padding:.6rem 1.15rem;border-radius:10px;border:2px solid var(--g700);background:var(--wit);color:var(--g800);font-weight:700;cursor:pointer;text-align:center}
+.knop:hover{background:var(--g100)}
+.knop.hoofdknop{background:var(--g700);color:#fff}
+.knop.hoofdknop:hover{background:var(--g800)}
+.knop.licht{border-color:var(--rand);color:var(--zacht);font-weight:600}
+.knop.gevaar{border-color:var(--fout);color:var(--fout)}
+.knop:disabled{opacity:.5;cursor:default}
+.knoppenrij{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;align-items:center}
+
+/* Startscherm */
+.klasknoppen{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 1.5rem}
+.klasknop{display:flex;flex-direction:column;gap:.3rem;text-align:left;padding:1.3rem 1.3rem;border-radius:var(--radius);border:2px solid var(--g700);background:var(--g800);color:#fff;cursor:pointer;min-height:120px;justify-content:center}
+.klasknop:hover{background:var(--g700)}
+.klasknop .groot{font-size:1.5rem;font-weight:800}
+.klasknop span:last-child{opacity:.9;font-size:.95rem}
+@media (max-width:560px){.klasknoppen{grid-template-columns:1fr}.klasknop{min-height:90px}}
+.infoblok{background:var(--g50);border:1px solid var(--g200);border-left:5px solid var(--g600);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}
+.infoblok p,.infoblok ul{margin:.3rem 0}
+.infoblok ul{padding-left:1.2rem}
+
+/* Kaarten */
+.kaarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.9rem;margin-top:.8rem}
+.kaart{display:flex;flex-direction:column;gap:.35rem;text-align:left;background:var(--wit);border:2px solid var(--g200);border-top:6px solid var(--g700);border-radius:var(--radius);padding:1rem 1.1rem;cursor:pointer;min-height:120px;box-shadow:var(--schaduw)}
+.kaart:hover{border-color:var(--g600)}
+.kaarttitel{font-weight:800;color:var(--g800);font-size:1.1rem}
+.kaartdoel{color:var(--zacht);font-size:.93rem}
+.kaartstand{margin-top:auto;font-size:.85rem;font-weight:600;color:var(--g700)}
+
+/* Instellingen */
+.instellingen fieldset{border:1px solid var(--rand);border-radius:10px;margin:0 0 1rem;padding:.6rem .9rem .8rem}
+.instellingen legend{font-weight:800;color:var(--g800);padding:0 .3rem}
+.keuze{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem .4rem;border-radius:8px;cursor:pointer}
+.keuze:hover{background:var(--g50)}
+.keuze input{width:1.25rem;height:1.25rem;margin-top:.15rem;accent-color:var(--g700);flex:none}
+.keuze small{display:block;color:var(--zacht);font-size:.88rem}
+.schrijfinstructie{background:var(--hint-bg);border:1px solid #efd9a0;border-radius:10px;padding:.8rem 1rem;margin:0 0 1rem}
+.schrijfinstructie ul{margin:.2rem 0;padding-left:1.2rem}
+.instructie-kort{margin:.2rem 0 .8rem}
+.instructie-kort summary{cursor:pointer;color:var(--g700);font-weight:600;font-size:.92rem}
+.voorvoegsels{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0}
+.voorvoegsels span{background:var(--g100);border-radius:8px;padding:.3rem .7rem}
+
+/* Vragen */
+.voortgang{font-size:.88rem;color:var(--zacht);margin-bottom:.6rem}
+.balk{height:8px;background:var(--g100);border-radius:99px;overflow:hidden;margin-top:.3rem}
+.balk div{height:100%;background:var(--g600);border-radius:99px;transition:width .3s}
+h2.vraag{font-size:1.4rem;font-weight:600;color:var(--tekst);margin:.4rem 0 1rem}
+h2.vraag b{color:var(--g800)}
+h2.vraag .f{font-size:1.25em;font-weight:700;color:var(--g800)}
+.opties{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media (max-width:560px){.opties{grid-template-columns:1fr}}
+.optie{display:flex;align-items:center;gap:.8rem;text-align:left;min-height:58px;padding:.6rem .9rem;border-radius:10px;border:2px solid var(--rand);background:var(--wit);cursor:pointer;font-size:1.1rem}
+.optie:hover:not(:disabled){border-color:var(--g600);background:var(--g50)}
+.optie .nr{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--g100);color:var(--g800);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.optie .f{font-size:1.25em}
+.optie:disabled{cursor:default}
+.optie.goed{border-color:var(--goed);background:var(--goed-bg);opacity:1}
+.optie.fout{border-color:var(--fout);background:var(--fout-bg);opacity:1;text-decoration:line-through;text-decoration-color:var(--fout)}
+.optie.gekozen{border-color:var(--g700);background:var(--g100)}
+.optie:disabled:not(.goed):not(.fout):not(.gekozen){opacity:.6}
+.toetsen{margin-top:.5rem}
+@media (hover:none){.toetsen{display:none}}
+.typvorm label{display:block;font-weight:700;margin-bottom:.35rem}
+.typrij{display:flex;gap:.6rem;flex-wrap:wrap}
+.typrij input{flex:1 1 220px;min-height:50px;font-size:1.3rem;padding:.4rem .8rem;border:2px solid var(--rand);border-radius:10px;font-family:"Cambria Math","Cambria",ui-monospace,serif}
+.typrij input:focus{border-color:var(--g600)}
+.feedback{margin-top:1rem}
+.melding{border-radius:10px;padding:.8rem 1rem;margin:.4rem 0;border-left:6px solid}
+.melding p{margin:.25rem 0}
+.melding.goed{background:var(--goed-bg);border-color:var(--goed)}
+.melding.fout{background:var(--fout-bg);border-color:var(--fout)}
+.melding.hint{background:var(--hint-bg);border-color:#d9a400}
+.neutraal{color:var(--zacht);font-style:italic}
+.verder{margin-top:.8rem}
+
+/* Resultaat */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.score{border-radius:var(--radius);padding:1rem;text-align:center;display:flex;flex-direction:column}
+.score .getal{font-size:2.4rem;font-weight:800;line-height:1.1}
+.s-goed{background:var(--goed-bg);color:var(--goed)}
+.s-hint{background:var(--hint-bg);color:var(--hint)}
+.s-fout{background:var(--fout-bg);color:var(--fout)}
+.nakijk{padding-left:1.3rem}
+.nakijk li{margin-bottom:.8rem;padding:.4rem .6rem;border-radius:8px}
+.nakijk li.ok{background:var(--goed-bg)}
+.nakijk li.nok{background:var(--fout-bg)}
+.nakijk p{margin:.15rem 0}
+.nakijk .nv{font-weight:600}
+
+/* Uitdaging */
+.uitdagingkop{display:grid;grid-template-columns:2fr 1fr;gap:.8rem;background:var(--g50);border:1px solid var(--g200);border-radius:var(--radius);padding:.8rem 1rem;margin-bottom:1rem;align-items:center}
+.uitdagingkop .groot{font-size:1.8rem;font-weight:800;color:var(--g800);font-variant-numeric:tabular-nums}
+.foutstand{text-align:right}
+.foutstand.rand .groot{color:var(--fout)}
+@media (max-width:560px){.uitdagingkop{grid-template-columns:1fr}.foutstand{text-align:left}}
+
+/* Reactievergelijkingen */
+.niveaukop{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;justify-content:space-between}
+.niveaukop .stand{font-size:.92rem;color:var(--zacht)}
+.vergelijking{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .4rem;font-size:1.7rem;padding:1.2rem .8rem;background:var(--g50);border:1px solid var(--g200);border-radius:var(--radius);margin:.8rem 0;justify-content:center}
+.stof{display:inline-flex;align-items:center;gap:.2rem}
+.plus,.pijl{color:var(--zacht);padding:0 .2rem}
+.pijl{font-size:1.1em}
+.slot{width:2.6rem;height:2.6rem;border:2px dashed var(--g600);border-radius:8px;background:var(--wit);font-size:1.3rem;font-weight:800;color:var(--g800);cursor:pointer;display:inline-grid;place-items:center;padding:0;font-family:system-ui,sans-serif}
+.slot.gevuld{border-style:solid;background:var(--g100)}
+.slot.wacht{box-shadow:0 0 0 3px var(--g200)}
+.slot.doel{background:#fff1bf;border-color:#d9a400;transform:scale(1.08)}
+.slot:disabled{cursor:default;border-style:solid}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.chip{min-width:46px;height:46px;border-radius:10px;border:2px solid var(--g700);background:var(--wit);color:var(--g800);font-weight:800;font-size:1.15rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.actief{background:var(--g700);color:#fff}
+.chip:disabled{opacity:.4;cursor:default}
+.geest{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%);width:48px;height:48px;border-radius:10px;background:var(--g700);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.3rem;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.teltabel{border-collapse:collapse;margin:.6rem 0;min-width:260px;background:var(--wit);border-radius:8px;overflow:hidden}
+.teltabel th,.teltabel td{padding:.3rem .8rem;border-bottom:1px solid var(--rand);text-align:center}
+.teltabel thead th{background:var(--g800);color:#fff;font-size:.88rem}
+.teltabel tbody th{text-align:left}
+.teltabel tr.nok td{color:var(--fout);font-weight:700}
+.teltabel tr.ok td:last-child{color:var(--goed)}
+.teltabel tr.start{outline:3px solid #d9a400;outline-offset:-3px}
+.uitwerking{border:1px solid var(--g200);border-radius:var(--radius);padding:1rem 1.2rem;margin-top:1rem}
+.uitwerking ol{padding-left:1.2rem}
+.uitwerking li{margin:.5rem 0}
+@media (max-width:560px){.vergelijking{font-size:1.3rem;gap:.4rem .25rem;padding:.8rem .4rem}.slot{width:2.2rem;height:2.2rem;font-size:1.1rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .recall-hint{display:block;color:#36544b;font-size:.92rem;line-height:1.45;margin:-7px 0 16px}
 .recall-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:14px}
 .recall-heading>b{overflow-wrap:break-word}
 .recall-progress{text-align:right;font-variant-numeric:tabular-nums}
-.recall-progress .credit{display:block;line-height:1.4}
+.recall-progress small{display:block;line-height:1.4}
 .recall-progress progress{width:100%;height:6px;margin:4px 0 0}
 .recall-repeat{display:block;color:#36544b;margin-top:8px}
 .recall-panel select{font:inherit;color:inherit;background:white;border:1px solid #68857a;border-radius:9px;padding:10px;width:100%}
@@ -104,1093 +221,1380 @@ h1:focus,.prompt:focus{outline:none}
 .particle-model .nucleus{grid-template:repeat(2,1fr)/repeat(2,1fr);border:0;background:transparent;border-radius:32%}
 .nucleus span{display:grid;place-items:center;width:100%;height:100%;border:2px solid;border-radius:50%;line-height:1}
 .particle-model .correct-dot{outline:4px solid #2b774b;outline-offset:2px}
-.recall-result{background:#edf3e9;border-inline-start:4px solid #457b56;border-radius:8px;padding:12px 15px;margin:16px 0}
-.recall-result.missed{background:#fff3e3;border-color:#a76012}
-.recall-result p{margin:3px 0}
+
+.recall-panel{margin:1rem 0}
+.recall-heading{color:var(--g800);margin-bottom:1rem}
+.recall-progress progress{accent-color:var(--g600)}
+.recall-panel .knop[hidden]{display:none}
+.recall-panel .instructie-kort{margin-top:1.2rem}
+.recall-panel .melding{margin-bottom:1rem}
+.phase-pair label{display:block;font-weight:700;margin-bottom:.3rem}
+.particle-model button.dot{cursor:pointer}
+@media(max-width:360px){.kaarten{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header><div class="brand"><span aria-hidden="true">Fe</span>Stoftrainer</div><small>Scheikunde oefenen</small></header><div class="app-shell"><aside class="session-stat" aria-label="Lesstatistiek"><span>Opdrachten gedaan</span><strong id="session-total">0</strong><small>Sinds het openen</small><dl class="answer-stats" aria-label="Eerste antwoorden" title="Het eerste antwoord op elke opgave telt."><div class="answer-good"><dt><i aria-hidden="true">✓</i>Goed</dt><dd id="session-good">0</dd></div><div class="answer-wrong"><dt><i aria-hidden="true">✗</i>Fout</dt><dd id="session-wrong">0</dd></div></dl></aside><main id="app"></main></div>
+</head>
+<body>
+<a class="overslaan" href="#hoofd">Naar de oefening</a>
+<header class="kop">
+  <div class="kop-in">
+    <button type="button" class="logo" id="naarStart" aria-label="Stoftrainer, terug naar het startscherm">
+      <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#24745b"/><path d="M19 9h10M21 9v11L12 36a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 36 36L27 20V9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 31h17l3 5.2a2 2 0 0 1-1.7 3H14.2a2 2 0 0 1-1.7-3z" fill="#cfe5da"/><circle cx="22" cy="34.5" r="1.7" fill="#123f32"/><circle cx="27.5" cy="33" r="1.2" fill="#123f32"/></svg>
+      <span><h1>Stoftrainer</h1><span class="onder">Scheikunde oefenen</span></span>
+    </button>
+    <div class="school">Meneer Noordhoek · Zaanlands Lyceum</div>
+  </div>
+</header>
+<div class="indeling">
+  <aside class="teller" aria-label="Jouw teller">
+    <h2>Opdrachten gedaan in deze browser</h2>
+    <div class="totaal" data-teller="totaal">0</div>
+    <div class="totaal-label">opdrachten</div>
+    <div class="vakjes">
+      <div class="vak vak-goed"><b data-teller="goed">0</b><span><span aria-hidden="true">✓</span> Goed</span></div>
+      <div class="vak vak-fout"><b data-teller="fout">0</b><span><span aria-hidden="true">✗</span> Fout</span></div>
+    </div>
+  </aside>
+  <main id="hoofd" tabindex="-1"></main>
+</div>
+<noscript><p style="padding:1rem">Zet JavaScript aan om de Stoftrainer te gebruiken.</p></noscript>
 <script>
-const thirdYearGroups=[
-{title:'Ontleedbare stoffen',rows:[
-['water','H2O','l'],['waterstofperoxide','H2O2','l'],['methaan','CH4','g'],['ethaan','C2H6','g'],['propaan','C3H8','g'],['butaan','C4H10','g'],['koolstofmono-oxide','CO','g'],['koolstofdioxide','CO2','g'],['zwaveldioxide','SO2','g'],['stikstofmono-oxide','NO','g'],['stikstofdioxide','NO2','g'],['ammoniak','NH3','g'],['waterstofchloride','HCl','g'],['glucose','C6H12O6','s'],['ethanol','C2H6O','l'],['azijnzuur','CH3COOH','l']]},
-{title:'Niet-ontleedbare stoffen',rows:[
-['aluminium','Al','s'],['barium','Ba','s'],['cadmium','Cd','s'],['calcium','Ca','s'],['chroom','Cr','s'],['goud','Au','s'],['ijzer','Fe','s'],['kalium','K','s'],['kobalt','Co','s'],['koper','Cu','s'],['kwik','Hg','l'],['lithium','Li','s'],['lood','Pb','s'],['magnesium','Mg','s'],['mangaan','Mn','s'],['natrium','Na','s'],['nikkel','Ni','s'],['platina','Pt','s'],['tin','Sn','s'],['uraan','U','s'],['zilver','Ag','s'],['zink','Zn','s'],['argon','Ar','g'],['fosfor','P','s'],['helium','He','g'],['koolstof','C','s'],['neon','Ne','g'],['silicium','Si','s'],['zwavel','S','s'],['waterstof','H2','g'],['stikstof','N2','g'],['zuurstof','O2','g'],['fluor','F2','g'],['chloor','Cl2','g'],['broom','Br2','l'],['jood','I2','s']]}
-,
-{title:'Systematische naamgeving',systematic:true,rows:[
-  ['koolstofmono-oxide','CO'],
-  ['koolstofdioxide','CO2'],
-  ['koolstofdisulfide','CS2'],
-  ['koolstoftetrafluoride','CF4'],
-  ['koolstoftetrachloride','CCl4'],
-  ['koolstoftetrabromide','CBr4'],
-  ['koolstoftetrajodide','CI4'],
-  ['dikoolstoftetrachloride','C2Cl4'],
-  ['dikoolstoftetrafluoride','C2F4'],
-  ['siliciumdioxide','SiO2'],
-  ['dichloormono-oxide','Cl2O'],
-  ['siliciumtetrafluoride','SiF4'],
-  ['siliciumtetrachloride','SiCl4'],
-  ['siliciumtetrabromide','SiBr4'],
-  ['siliciumtetrajodide','SiI4'],
-  ['trisiliciumtetranitride','Si3N4'],
-  ['siliciumdisulfide','SiS2'],
-  ['distikstofmono-oxide','N2O'],
-  ['stikstofmono-oxide','NO'],
-  ['distikstoftrioxide','N2O3'],
-  ['stikstofdioxide','NO2'],
-  ['distikstoftetraoxide','N2O4'],
-  ['distikstofpentaoxide','N2O5'],
-  ['stikstoftrifluoride','NF3'],
-  ['stikstoftrichloride','NCl3'],
-  ['stikstoftrijodide','NI3'],
-  ['distikstoftetrafluoride','N2F4'],
-  ['fosfortrifluoride','PF3'],
-  ['fosforpentafluoride','PF5'],
-  ['fosfortrichloride','PCl3'],
-  ['fosforpentachloride','PCl5'],
-  ['fosfortribromide','PBr3'],
-  ['fosfortrijodide','PI3'],
-  ['tetrafosforhexaoxide','P4O6'],
-  ['tetrafosfordecaoxide','P4O10'],
-  ['tetrafosfortrisulfide','P4S3'],
-  ['tetrafosfordecasulfide','P4S10'],
-  ['zwaveldioxide','SO2'],
-  ['zwaveltrioxide','SO3'],
-  ['zwaveltetrafluoride','SF4'],
-  ['zwavelhexafluoride','SF6'],
-  ['dizwaveldifluoride','S2F2'],
-  ['dizwaveldichloride','S2Cl2'],
-  ['zwaveldichloride','SCl2'],
-  ['dizwaveldibromide','S2Br2'],
-  ['tetrazwaveltetranitride','S4N4'],
-  ['dizwaveldinitride','S2N2'],
-  ['chloormonofluoride','ClF'],
-  ['chloortrifluoride','ClF3'],
-  ['chloorpentafluoride','ClF5'],
-  ['chloordioxide','ClO2'],
-  ['broomtrifluoride','BrF3'],
-  ['broompentafluoride','BrF5'],
-  ['difosfortetrajodide','P2I4'],
-  ['dibroommono-oxide','Br2O'],
-  ['joodpentafluoride','IF5'],
-  ['joodheptafluoride','IF7'],
-  ['joodmonochloride','ICl'],
-  ['joodtrichloride','ICl3'],
-  ['joodmonobromide','IBr']
-]}
+/* ==========================================================================
+   STOFTRAINER · VASTE GEGEVENS
+   Pas lijsten hier aan; de rest van de site leest alles uit deze gegevens.
+   Formules staan in gewone tekst (CO2); de site toont indices verlaagd.
+   ========================================================================== */
+
+/* Alle 118 elementen: [symbool, naam] (alleen voor de 118-elementenuitdaging
+   en om bij hints te zeggen welk element bij een symbool hoort). */
+const ALLE_ELEMENTEN = [
+  ["H","waterstof"],["He","helium"],["Li","lithium"],["Be","beryllium"],["B","boor"],
+  ["C","koolstof"],["N","stikstof"],["O","zuurstof"],["F","fluor"],["Ne","neon"],
+  ["Na","natrium"],["Mg","magnesium"],["Al","aluminium"],["Si","silicium"],["P","fosfor"],
+  ["S","zwavel"],["Cl","chloor"],["Ar","argon"],["K","kalium"],["Ca","calcium"],
+  ["Sc","scandium"],["Ti","titaan"],["V","vanadium"],["Cr","chroom"],["Mn","mangaan"],
+  ["Fe","ijzer"],["Co","kobalt"],["Ni","nikkel"],["Cu","koper"],["Zn","zink"],
+  ["Ga","gallium"],["Ge","germanium"],["As","arseen"],["Se","seleen"],["Br","broom"],
+  ["Kr","krypton"],["Rb","rubidium"],["Sr","strontium"],["Y","yttrium"],["Zr","zirkonium"],
+  ["Nb","niobium"],["Mo","molybdeen"],["Tc","technetium"],["Ru","ruthenium"],["Rh","rodium"],
+  ["Pd","palladium"],["Ag","zilver"],["Cd","cadmium"],["In","indium"],["Sn","tin"],
+  ["Sb","antimoon"],["Te","telluur"],["I","jood"],["Xe","xenon"],["Cs","cesium"],
+  ["Ba","barium"],["La","lanthaan"],["Ce","cerium"],["Pr","praseodymium"],["Nd","neodymium"],
+  ["Pm","promethium"],["Sm","samarium"],["Eu","europium"],["Gd","gadolinium"],["Tb","terbium"],
+  ["Dy","dysprosium"],["Ho","holmium"],["Er","erbium"],["Tm","thulium"],["Yb","ytterbium"],
+  ["Lu","lutetium"],["Hf","hafnium"],["Ta","tantaal"],["W","wolfraam"],["Re","renium"],
+  ["Os","osmium"],["Ir","iridium"],["Pt","platina"],["Au","goud"],["Hg","kwik"],
+  ["Tl","thallium"],["Pb","lood"],["Bi","bismut"],["Po","polonium"],["At","astaat"],
+  ["Rn","radon"],["Fr","francium"],["Ra","radium"],["Ac","actinium"],["Th","thorium"],
+  ["Pa","protactinium"],["U","uraan"],["Np","neptunium"],["Pu","plutonium"],["Am","americium"],
+  ["Cm","curium"],["Bk","berkelium"],["Cf","californium"],["Es","einsteinium"],["Fm","fermium"],
+  ["Md","mendelevium"],["No","nobelium"],["Lr","lawrencium"],["Rf","rutherfordium"],["Db","dubnium"],
+  ["Sg","seaborgium"],["Bh","bohrium"],["Hs","hassium"],["Mt","meitnerium"],["Ds","darmstadtium"],
+  ["Rg","roentgenium"],["Cn","copernicium"],["Nh","nihonium"],["Fl","flerovium"],["Mc","moscovium"],
+  ["Lv","livermorium"],["Ts","tennessine"],["Og","oganesson"]
 ];
-const subs='₀₁₂₃₄₅₆₇₈₉';
-const format=value=>value.replace(/[0-9]/g,digit=>subs[Number(digit)]);
-const formulaWithPhase=([,formula,phase])=>format(formula)+(phase?' ('+phase+')':'');
-const firstYearElements={title:'Elementnamen en symbolen',rows:[
-  ["aluminium","Al"],
-  ["argon","Ar"],
-  ["barium","Ba"],
-  ["boor","B"],
-  ["broom","Br"],
-  ["cadmium","Cd"],
-  ["calcium","Ca"],
-  ["chloor","Cl"],
-  ["chroom","Cr"],
-  ["fluor","F"],
-  ["fosfor (phosphorus)","P"],
-  ["goud (aurum)","Au"],
-  ["helium","He"],
-  ["jood (jodium)","I"],
-  ["kalium","K"],
-  ["kobalt","Co"],
-  ["koolstof (carbonium)","C"],
-  ["koper (cuprum)","Cu"],
-  ["kwik (hydrargyrum)","Hg"],
-  ["lithium","Li"],
-  ["lood (plumbum)","Pb"],
-  ["magnesium","Mg"],
-  ["mangaan","Mn"],
-  ["natrium","Na"],
-  ["neon","Ne"],
-  ["nikkel","Ni"],
-  ["platina","Pt"],
-  ["silicium","Si"],
-  ["stikstof (nitrogenium)","N"],
-  ["tin (stannum)","Sn"],
-  ["titaan","Ti"],
-  ["uraan","U"],
-  ["waterstof (hydrogenium)","H"],
-  ["wolfraam","W"],
-  ["ijzer (ferrum)","Fe"],
-  ["zilver (argentum)","Ag"],
-  ["zink","Zn"],
-  ["zuurstof (oxygenium)","O"],
-  ["zwavel (sulfur)","S"]
-]};
-// Nederlandse namen: KVCV, Nomenclatuur anorganische chemie. Symbolen: IUPAC.
-const allElements=[
-  ["waterstof","H"],
-  ["helium","He"],
-  ["lithium","Li"],
-  ["beryllium","Be"],
-  ["boor","B"],
-  ["koolstof","C"],
-  ["stikstof","N"],
-  ["zuurstof","O"],
-  ["fluor","F"],
-  ["neon","Ne"],
-  ["natrium","Na"],
-  ["magnesium","Mg"],
-  ["aluminium","Al"],
-  ["silicium","Si"],
-  ["fosfor","P"],
-  ["zwavel","S"],
-  ["chloor","Cl"],
-  ["argon","Ar"],
-  ["kalium","K"],
-  ["calcium","Ca"],
-  ["scandium","Sc"],
-  ["titaan","Ti"],
-  ["vanadium","V"],
-  ["chroom","Cr"],
-  ["mangaan","Mn"],
-  ["ijzer","Fe"],
-  ["kobalt","Co"],
-  ["nikkel","Ni"],
-  ["koper","Cu"],
-  ["zink","Zn"],
-  ["gallium","Ga"],
-  ["germanium","Ge"],
-  ["arseen","As"],
-  ["seleen","Se"],
-  ["broom","Br"],
-  ["krypton","Kr"],
-  ["rubidium","Rb"],
-  ["strontium","Sr"],
-  ["yttrium","Y"],
-  ["zirkoon","Zr"],
-  ["niobium","Nb"],
-  ["molybdeen","Mo"],
-  ["technetium","Tc"],
-  ["ruthenium","Ru"],
-  ["rodium","Rh"],
-  ["palladium","Pd"],
-  ["zilver","Ag"],
-  ["cadmium","Cd"],
-  ["indium","In"],
-  ["tin","Sn"],
-  ["antimoon","Sb"],
-  ["telluur","Te"],
-  ["jood","I"],
-  ["xenon","Xe"],
-  ["cesium","Cs"],
-  ["barium","Ba"],
-  ["lanthaan","La"],
-  ["cerium","Ce"],
-  ["praseodymium","Pr"],
-  ["neodymium","Nd"],
-  ["promethium","Pm"],
-  ["samarium","Sm"],
-  ["europium","Eu"],
-  ["gadolinium","Gd"],
-  ["terbium","Tb"],
-  ["dysprosium","Dy"],
-  ["holmium","Ho"],
-  ["erbium","Er"],
-  ["thulium","Tm"],
-  ["ytterbium","Yb"],
-  ["lutetium","Lu"],
-  ["hafnium","Hf"],
-  ["tantaal","Ta"],
-  ["wolfraam","W"],
-  ["renium","Re"],
-  ["osmium","Os"],
-  ["iridium","Ir"],
-  ["platina","Pt"],
-  ["goud","Au"],
-  ["kwik","Hg"],
-  ["thallium","Tl"],
-  ["lood","Pb"],
-  ["bismut","Bi"],
-  ["polonium","Po"],
-  ["astaat","At"],
-  ["radon","Rn"],
-  ["francium","Fr"],
-  ["radium","Ra"],
-  ["actinium","Ac"],
-  ["thorium","Th"],
-  ["protactinium","Pa"],
-  ["uraan","U"],
-  ["neptunium","Np"],
-  ["plutonium","Pu"],
-  ["americium","Am"],
-  ["curium","Cm"],
-  ["berkelium","Bk"],
-  ["californium","Cf"],
-  ["einsteinium","Es"],
-  ["fermium","Fm"],
-  ["mendelevium","Md"],
-  ["nobelium","No"],
-  ["lawrencium","Lr"],
-  ["rutherfordium","Rf"],
-  ["dubnium","Db"],
-  ["seaborgium","Sg"],
-  ["bohrium","Bh"],
-  ["hassium","Hs"],
-  ["meitnerium","Mt"],
-  ["darmstadtium","Ds"],
-  ["röntgenium","Rg"],
-  ["copernicium","Cn"],
-  ["nihonium","Nh"],
-  ["flerovium","Fl"],
-  ["moscovium","Mc"],
-  ["livermorium","Lv"],
-  ["tennessine","Ts"],
-  ["oganesson","Og"]
+
+/* Eerste klas · 39 elementnamen en symbolen (onderdeel 11).
+   naam: zoals op de leslijst (met naam tussen haakjes). */
+const ELEMENTEN_39 = [
+  ["aluminium","Al"],["argon","Ar"],["barium","Ba"],["boor","B"],["broom","Br"],
+  ["cadmium","Cd"],["calcium","Ca"],["chloor","Cl"],["chroom","Cr"],["fluor","F"],
+  ["fosfor (phosphorus)","P"],["goud (aurum)","Au"],["helium","He"],
+  ["jood (jodium)","I"],["kalium","K"],["kobalt","Co"],["koolstof (carbonium)","C"],
+  ["koper (cuprum)","Cu"],["kwik (hydrargyrum)","Hg"],["lithium","Li"],["lood (plumbum)","Pb"],
+  ["magnesium","Mg"],["mangaan","Mn"],["natrium","Na"],["neon","Ne"],["nikkel","Ni"],
+  ["platina","Pt"],["silicium","Si"],["stikstof (nitrogenium)","N"],["tin (stannum)","Sn"],
+  ["titaan","Ti"],["uraan","U"],["waterstof (hydrogenium)","H"],["wolfraam","W"],
+  ["ijzer (ferrum)","Fe"],["zilver (argentum)","Ag"],["zink","Zn"],
+  ["zuurstof (oxygenium)","O"],["zwavel (sulfur)","S"]
 ];
-const typingElements=thirdYearGroups[1].rows.map(([name,formula])=>[name,formula.replace(/\d+$/,'')]);
-const challengeTitle='De 118-elementenuitdaging';
-const typingTitle='Typ het juiste antwoord';
-const challengeStorageKey='stoftrainer.elementenuitdaging.v2';
-const challengeLimits=[3,5,8];
-const elementBySymbol=new Map(allElements.map(row=>[row[1],row]));
-let quizMode='practice', challengeRun;
 
-const activityWindowMs = 90_000;
-const activityStorageKey = 'stoftrainer.activiteit.v1';
-let recentActivity;
+/* Derde klas · 16 ontleedbare stoffen: [naam, formule, fase, geheugensteun] */
+const ONTLEEDBAAR = [
+  ["water","H2O","l","Een watermolecuul bestaat uit drie atomen: twee van waterstof en één van zuurstof."],
+  ["waterstofperoxide","H2O2","l","Waterstofperoxide lijkt op water, maar heeft een extra zuurstofatoom."],
+  ["methaan","CH4","g","Meth- betekent één koolstofatoom."],
+  ["ethaan","C2H6","g","Eth- betekent twee koolstofatomen."],
+  ["propaan","C3H8","g","Prop- betekent drie koolstofatomen."],
+  ["butaan","C4H10","g","But- betekent vier koolstofatomen."],
+  ["koolstofmono-oxide","CO","g","Mono betekent één."],
+  ["koolstofdioxide","CO2","g","Di betekent twee."],
+  ["zwaveldioxide","SO2","g","Di betekent twee."],
+  ["stikstofmono-oxide","NO","g","Mono betekent één."],
+  ["stikstofdioxide","NO2","g","Di betekent twee."],
+  ["ammoniak","NH3","g","Ammoniak bestaat uit stikstof en waterstof."],
+  ["waterstofchloride","HCl","g","De naam noemt de twee elementen: waterstof en chloor."],
+  ["glucose","C6H12O6","s","Glucose is een suiker met zes koolstofatomen."],
+  ["ethanol","C2H6O","l","Eth- betekent twee koolstofatomen; ethanol bevat ook zuurstof."],
+  ["azijnzuur","CH3COOH","l","Azijnzuur heeft een zuurgroep: COOH."]
+];
 
-function sendActivity(body) {
-  if (location.protocol !== 'https:') return;
-  fetch('/api/activiteit', {
-    method: 'POST',
-    body,
-    credentials: 'same-origin',
-    keepalive: true,
-  }).then(response => {
-    if (response.status !== 204) console.warn('Stoftrainer: telmelding geweigerd (HTTP ' + response.status + ').');
-  }).catch(() => {
-    console.warn('Stoftrainer: telmelding kon niet worden verstuurd.');
-  });
-}
+/* Derde klas · 36 niet-ontleedbare stoffen: [naam, elementsymbool, stofformule, fase] */
+const NIET_ONTLEEDBAAR = [
+  ["aluminium","Al","Al","s"],["barium","Ba","Ba","s"],["cadmium","Cd","Cd","s"],
+  ["calcium","Ca","Ca","s"],["chroom","Cr","Cr","s"],["goud","Au","Au","s"],
+  ["ijzer","Fe","Fe","s"],["kalium","K","K","s"],["kobalt","Co","Co","s"],
+  ["koper","Cu","Cu","s"],["kwik","Hg","Hg","l"],["lithium","Li","Li","s"],
+  ["lood","Pb","Pb","s"],["magnesium","Mg","Mg","s"],["mangaan","Mn","Mn","s"],
+  ["natrium","Na","Na","s"],["nikkel","Ni","Ni","s"],["platina","Pt","Pt","s"],
+  ["tin","Sn","Sn","s"],["uraan","U","U","s"],["zilver","Ag","Ag","s"],
+  ["zink","Zn","Zn","s"],["argon","Ar","Ar","g"],["fosfor","P","P","s"],
+  ["helium","He","He","g"],["koolstof","C","C","s"],["neon","Ne","Ne","g"],
+  ["silicium","Si","Si","s"],["zwavel","S","S","s"],["waterstof","H","H2","g"],
+  ["stikstof","N","N2","g"],["zuurstof","O","O2","g"],["fluor","F","F2","g"],
+  ["chloor","Cl","Cl2","g"],["broom","Br","Br2","l"],["jood","I","I2","s"]
+];
 
-function markActivity(correct) {
-  if (location.protocol !== 'https:' || !globalThis.crypto?.randomUUID) return;
-  const now = Date.now();
-  let saved;
-  try {
-    saved = JSON.parse(localStorage.getItem(activityStorageKey));
-  } catch {}
-  const previous = saved && saved.time >= (recentActivity?.time ?? 0) ? saved : recentActivity;
-  const id = previous && now - previous.time < activityWindowMs && typeof previous.id === 'string'
-    ? previous.id : crypto.randomUUID();
-  recentActivity = { id, time: now };
-  try {
-    localStorage.setItem(activityStorageKey, JSON.stringify(recentActivity));
-  } catch {}
-  sendActivity(id + (correct ? ':goed' : ':fout'));
-}
+/* Derde klas · systematische naamgeving: [formule, naam]
+   Namen worden gecontroleerd met de regels in maakSysteemNaam(). */
+const SYSTEMATISCH = [
+  ["CO","koolstofmono-oxide"],["CO2","koolstofdioxide"],["SO2","zwaveldioxide"],
+  ["SO3","zwaveltrioxide"],["NO","stikstofmono-oxide"],["NO2","stikstofdioxide"],
+  ["N2O","distikstofmono-oxide"],["N2O3","distikstoftrioxide"],["N2O4","distikstoftetraoxide"],
+  ["CCl4","koolstoftetrachloride"],["PCl3","fosfortrichloride"],["SiO2","siliciumdioxide"],
+  ["CS2","koolstofdisulfide"],["BF3","boortrifluoride"],["NCl3","stikstoftrichloride"],
+  ["SiCl4","siliciumtetrachloride"],["SF4","zwaveltetrafluoride"],["P2O3","difosfortrioxide"],
+  ["Cl2O","dichloormono-oxide"],["OF2","zuurstofdifluoride"]
+];
 
-let correctAnswers=0, wrongAnswers=0;
-function countAssignment(correct){
-  if(correct)correctAnswers++;
-  else wrongAnswers++;
-  document.getElementById('session-good').textContent=correctAnswers;
-  document.getElementById('session-wrong').textContent=wrongAnswers;
-  document.getElementById('session-total').textContent=correctAnswers+wrongAnswers;
-}
-let results=[];
-const thirdYearExamples=[thirdYearGroups[0].rows[0],thirdYearGroups[1].rows[6],thirdYearGroups[2].rows[1]];
-let grade, groups, examples;
-const app=document.querySelector('#app');
-function learningGoal(i){
-  if(grade===1)return 'Koppel een elementnaam aan het juiste symbool.';
-  return ['Herken stoffen aan hun naam, formule en fase bij kamertemperatuur.','Onderscheid het elementsymbool van de formule van een stof.','Lees aan de voorvoegsels hoeveel atomen in de formule staan.'][i];
-}
-let group=0,direction=0,queue=[],index=0,showAnswers=true;
-function steps(active){
-  return '<nav class="steps" aria-label="Voortgang">'+['Stofgroep','Oefenrichting','Oefenen'].map((step,i)=>i===active?'<strong aria-current="step">'+step+'</strong>':'<span>'+step+'</span>').join('')+'</nav>';
-}
-function focusTitle(){app.querySelector('h1').focus();}
-function chooseGrade(){
-  app.innerHTML='<h1 tabindex="-1">In welke klas zit je?</h1><p class="muted">Je docent ziet hoeveel browsers nu actief zijn en de gezamenlijke aantallen bezoeken, goede en foute antwoorden.</p><p class="credit">Meneer Noordhoek &middot; Zaanlands Lyceum</p><div class="grid">'+
-    '<button class="card" data-grade="1"><b>Eerste klas</b><small>Elementen, reacties, faseovergangen en de bouw van een atoom</small></button>'+
-    '<button class="card" data-grade="3"><b>Derde klas</b><small>Stoffen, systematische naamgeving en reactievergelijkingen</small></button></div>';
-  app.querySelectorAll('[data-grade]').forEach(button=>button.onclick=()=>{
-    grade=Number(button.dataset.grade);
-    groups=grade===1?[firstYearElements]:thirdYearGroups;
-    examples=grade===1?[firstYearElements.rows[0]]:thirdYearExamples;
-    home();
-  });
-  focusTitle();
-}
-function home(){
-  app.innerHTML='<button class="back" id="grade-back">Andere klas kiezen</button><p class="muted">'+(grade===1?'Eerste klas':'Derde klas')+'</p><h1 tabindex="-1">Wat wil je oefenen?</h1><div class="grid">'+groups.map((item,i)=>'<button class="card" data-group="'+i+'"><b>'+item.title+'</b><small>'+learningGoal(i)+'</small><span class="tile" style="margin-top:12px">'+examples[i][0]+' · '+formulaWithPhase(examples[i])+'</span></button>').join('')+'<button class="card" type="button" id="reaction-tile"><span class="tile">Coëfficiënten</span><b>'+reactionTitle+'</b><small>'+availableReactionLevels().length+' niveaus</small></button></div>';
-  if(grade===1){
-    const grid=app.querySelector('.grid');
-    for(const [key,topic] of Object.entries(recallTopics)){
-      const tile=document.createElement('button');
-      tile.className='card';
-      tile.innerHTML='<b>'+topic.title+'</b><small>'+topic.description+'</small>';
-      tile.onclick=()=>recallMenu(key);
-      grid.append(tile);
-    }
-  }
-  app.querySelectorAll('[data-group]').forEach(button=>button.onclick=()=>choose(Number(button.dataset.group)));
-  app.querySelector('#grade-back').onclick=chooseGrade;
-  app.querySelector('#reaction-tile').onclick=reactionMenu;
-  focusTitle();
-}
-function choose(selected){
-  group=selected;
-  const [name]=examples[group];
-  const formula=formulaWithPhase(examples[group]);
-  const term=grade===1?'symbool':group===1?'symbool of formule':'formule';
-  const nameLabel=groups[group].systematic?'systematische naam':'naam';
-  const game=grade===1?challengeMenu:group<2?typingMenu:null;
-  app.innerHTML=steps(1)+'<button class="back">Terug naar het oefenmenu</button><p class="muted">'+groups[group].title+'</p><h1 tabindex="-1">Welke kant wil je oefenen?</h1><div class="grid">'+[[name+' → '+formula,'Van '+nameLabel+' naar '+term],[formula+' → '+name,'Van '+term+' naar '+nameLabel]].map(([example,label],i)=>'<button class="card" data-direction="'+i+'"><span class="tile">'+example+'</span><b>'+label+'</b></button>').join('')+
-    (game?'<button type="button" class="card extra-game" id="element-game">'+(grade===1
-      ?'<b>'+challengeTitle+'</b><small>Koppel alle 118 elementen één keer goed aan hun naam of symbool.</small>'
-      :'<b>'+typingTitle+'</b><small>Typ zelf de stofnaam of formule.</small>')+'</button>':'')+'</div>';
-  app.querySelector('.back').onclick=home;
-  if(game)app.querySelector('#element-game').onclick=game;
-  app.querySelectorAll('[data-direction]').forEach(button=>button.onclick=()=>{direction=Number(button.dataset.direction);settings();});
-  focusTitle();
-}
-function shuffled(rows){
-  const result=[...rows];
-  for(let i=result.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [result[i],result[j]]=[result[j],result[i]];
-  }
-  return result;
-}
-function settings(){
-  app.innerHTML=steps(2)+'<button class="back">Andere oefenrichting kiezen</button><h1 tabindex="-1">Hoe wil je oefenen?</h1><section class="panel"><label class="setting"><input type="checkbox" id="show" '+(showAnswers?'checked':'')+'> Oefenen met hints en een tweede poging</label><p>Je krijgt tien meerkeuzevragen. Vink de optie uit voor een zelftest met feedback aan het einde.</p>'+(examples[group][2]?'<p>De fase van de stoffen geldt bij kamertemperatuur. (s) is vast, (l) is vloeibaar en (g) is gasvormig.</p>':'')+(groups[group].systematic?'<p>Gebruik mono, di, tri enzovoort voor het aantal atomen. Laat mono weg bij het eerste element.</p>':'')+'<button id="start">Start de ronde</button></section>';
-  app.querySelector('.back').onclick=()=>choose(group);
-  app.querySelector('#start').onclick=()=>{
-    showAnswers=app.querySelector('#show').checked;
-    start();
-  };
-  focusTitle();
-}
-function start(){
-  quizMode='practice';
-  queue=shuffled(groups[group].rows).slice(0,10);
-  results=[];
-  index=0;
-  question();
-}
-const prefixes=['','mono','di','tri','tetra','penta','hexa','hepta','octa','nona','deca'];
-const elementNames={
-  C:['koolstof','carbide'],Si:['silicium','silicide'],N:['stikstof','nitride'],
-  P:['fosfor','fosfide'],S:['zwavel','sulfide'],O:['zuurstof','oxide'],
-  F:['fluor','fluoride'],Cl:['chloor','chloride'],Br:['broom','bromide'],I:['jood','jodide']
+/* Reactievergelijkingen: { r: beginstoffen, p: reactieproducten, c: oplossing }.
+   De oplossing staat in de kleinste gehele verhouding (wordt getest). */
+const REACTIES = {
+  instap: [
+    {r:["H2","O2"],p:["H2O"],c:[2,1,2]},
+    {r:["N2","H2"],p:["NH3"],c:[1,3,2]},
+    {r:["H2","Cl2"],p:["HCl"],c:[1,1,2]},
+    {r:["Mg","O2"],p:["MgO"],c:[2,1,2]},
+    {r:["Na","Cl2"],p:["NaCl"],c:[2,1,2]},
+    {r:["C","O2"],p:["CO"],c:[2,1,2]},
+    {r:["H2O"],p:["H2","O2"],c:[2,2,1]},
+    {r:["H2O2"],p:["H2O","O2"],c:[2,2,1]},
+    {r:["Cu","O2"],p:["CuO"],c:[2,1,2]},
+    {r:["K","Cl2"],p:["KCl"],c:[2,1,2]},
+    {r:["Li","O2"],p:["Li2O"],c:[4,1,2]},
+    {r:["Ca","O2"],p:["CaO"],c:[2,1,2]},
+    {r:["NH3"],p:["N2","H2"],c:[2,1,3]},
+    {r:["CO","O2"],p:["CO2"],c:[2,1,2]},
+    {r:["Al","O2"],p:["Al2O3"],c:[4,3,2]},
+    {r:["Fe","O2"],p:["Fe2O3"],c:[4,3,2]},
+    {r:["N2","O2"],p:["NO2"],c:[1,2,2]},
+    {r:["Zn","O2"],p:["ZnO"],c:[2,1,2]}
+  ],
+  gemiddeld: [
+    {r:["CH4","O2"],p:["CO2","H2O"],c:[1,2,1,2]},
+    {r:["C2H6O","O2"],p:["CO2","H2O"],c:[1,3,2,3]},
+    {r:["Fe2O3","CO"],p:["Fe","CO2"],c:[1,3,2,3]},
+    {r:["Mg","HCl"],p:["MgCl2","H2"],c:[1,2,1,1]},
+    {r:["Zn","HCl"],p:["ZnCl2","H2"],c:[1,2,1,1]},
+    {r:["Na","H2O"],p:["NaOH","H2"],c:[2,2,2,1]},
+    {r:["K","H2O"],p:["KOH","H2"],c:[2,2,2,1]},
+    {r:["C3H8","O2"],p:["CO2","H2O"],c:[1,5,3,4]},
+    {r:["H2S","O2"],p:["SO2","H2O"],c:[2,3,2,2]},
+    {r:["CuO","C"],p:["Cu","CO2"],c:[2,1,2,1]},
+    {r:["Al","HCl"],p:["AlCl3","H2"],c:[2,6,2,3]},
+    {r:["C6H12O6"],p:["C2H6O","CO2"],c:[1,2,2]},
+    {r:["Fe2O3","C"],p:["Fe","CO2"],c:[2,3,4,3]},
+    {r:["P","O2"],p:["P2O5"],c:[4,5,2]},
+    {r:["C2H4","O2"],p:["CO2","H2O"],c:[1,3,2,2]},
+    {r:["Fe","Cl2"],p:["FeCl3"],c:[2,3,2]}
+  ],
+  meester: [
+    {r:["C4H10","O2"],p:["CO2","H2O"],c:[2,13,8,10]},
+    {r:["C2H6","O2"],p:["CO2","H2O"],c:[2,7,4,6]},
+    {r:["C6H14","O2"],p:["CO2","H2O"],c:[2,19,12,14]},
+    {r:["NH3","O2"],p:["NO","H2O"],c:[4,5,4,6]},
+    {r:["Ca(OH)2","HCl"],p:["CaCl2","H2O"],c:[1,2,1,2]},
+    {r:["Al(OH)3","H2SO4"],p:["Al2(SO4)3","H2O"],c:[2,3,1,6]},
+    {r:["Pb(NO3)2"],p:["PbO","NO2","O2"],c:[2,2,4,1]},
+    {r:["Ba(OH)2","H3PO4"],p:["Ba3(PO4)2","H2O"],c:[3,2,1,6]},
+    {r:["(NH4)2Cr2O7"],p:["Cr2O3","N2","H2O"],c:[1,1,1,4]},
+    {r:["Cu","HNO3"],p:["Cu(NO3)2","NO","H2O"],c:[3,8,3,2,4]},
+    {r:["KClO3"],p:["KCl","O2"],c:[2,2,3]},
+    {r:["Mg3N2","H2O"],p:["Mg(OH)2","NH3"],c:[1,6,3,2]},
+    {r:["Fe2(SO4)3","KOH"],p:["K2SO4","Fe(OH)3"],c:[1,6,3,2]},
+    {r:["Al","H2SO4"],p:["Al2(SO4)3","H2"],c:[2,3,1,3]},
+    {r:["Ca3(PO4)2","SiO2","C"],p:["CaSiO3","P4","CO"],c:[2,6,10,6,1,10]},
+    {r:["C3H8O","O2"],p:["CO2","H2O"],c:[2,9,6,8]}
+  ]
 };
-function systematicChoices(row){
-  const [first,second]=[...row[1].matchAll(/([A-Z][a-z]?)(\d*)/g)].map(([,symbol,count])=>[symbol,Number(count||1)]);
-  const [a,x]=first,[b,y]=second;
-  const alternatives=n=>shuffled([...new Set([1,2,3,n-1,n+1])].filter(value=>value>=1&&value<=10&&value!==n));
-  const prefixOptions=[...alternatives(x).map(n=>[n,y]),...alternatives(y).map(n=>[x,n])];
-  const related=[['C','Si'],['N','P'],['S','O'],['F','Cl','Br','I']];
-  const otherSymbol=(symbol,exclude)=>shuffled(related.find(list=>list.includes(symbol)).filter(value=>value!==symbol&&value!==exclude))[0]
-    ?? shuffled(Object.keys(elementNames).filter(value=>value!==symbol&&value!==exclude))[0];
-  const renderFormula=(a,x,b,y)=>format(a+(x===1?'':x)+b+(y===1?'':y));
-  const renderName=(a,p,b,q)=>prefixes[p]+elementNames[a][0]+(b==='O'&&q===1?'mono-':prefixes[q])+elementNames[b][1];
-  const swapped=x===y?[y+1,x]:[y,x];
-  const [changedX,changedY]=shuffled(prefixOptions.filter(([n,m])=>n!==swapped[0]||m!==swapped[1]))[0];
-  const changeA=otherSymbol(a,b),changeB=otherSymbol(b,a);
-  const [wrongA,wrongB]=shuffled([...(changeA?[[changeA,b]]:[]),...(changeB?[[a,changeB]]:[])])[0];
-  if(direction===0){
-    return shuffled([
-      format(row[1]),
-      renderFormula(a,changedX,b,changedY),
-      renderFormula(a,swapped[0],b,swapped[1]),
-      renderFormula(wrongA,x,wrongB,y)
-    ]);
+
+/* Welke niveaus horen bij welke klas (sleutel → lijst in REACTIES). */
+const NIVEAUS = {
+  1: [
+    {id:"instap", naam:"Instap", lijst:"instap", uitleg:"Twee elementen, één of twee stoffen per kant."},
+    {id:"gemiddeld", naam:"Gemiddeld", lijst:"gemiddeld", uitleg:"Meer stoffen en kleine coëfficiënten."}
+  ],
+  3: [
+    {id:"startpunt", naam:"Startpunt", lijst:"instap", uitleg:"Twee elementen, één of twee stoffen per kant."},
+    {id:"doorbouwen", naam:"Doorbouwen", lijst:"gemiddeld", uitleg:"Meer stoffen en kleine coëfficiënten."},
+    {id:"meesterproef", naam:"Meesterproef", lijst:"meester", uitleg:"Grotere coëfficiënten, haakjes en meer atomen tellen."}
+  ]
+};
+
+/* ==========================================================================
+   STOFTRAINER · LOGICA (zonder schermopbouw, daardoor apart te testen)
+   ========================================================================== */
+
+const SYMBOOL_NAAR_NAAM = Object.fromEntries(ALLE_ELEMENTEN.map(([s, n]) => [s, n]));
+const ALLE_SYMBOLEN = ALLE_ELEMENTEN.map(e => e[0]);
+const FASE_TEKST = { s: "(s) vast", l: "(l) vloeibaar", g: "(g) gasvormig" };
+const TELWOORD = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf"];
+const VOORVOEGSEL = ["", "mono", "di", "tri", "tetra", "penta", "hexa"];
+
+/* ---------- Willekeur ---------- */
+function schud(lijst) {
+  const a = lijst.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  const misplaced=x===1&&y===1
-    ? shuffled([renderName(a,1,b,1),renderName(a,2,b,0)])[0]
-    : renderName(a,x===y||y===1?0:y,b,x);
-  const wrongCount=shuffled(prefixOptions.map(([n,m])=>renderName(a,n===1?0:n,b,m))
-    .filter(name=>name!==row[0]&&name!==misplaced))[0];
-  return shuffled([
-    row[0],
-    wrongCount,
-    misplaced,
-    renderName(wrongA,x===1?0:x,wrongB,y)
-  ]);
+  return a;
 }
-function readChallenge(key){
-  try{return JSON.parse(localStorage.getItem(key));}catch{return null;}
-}
-function loadChallenge(){
-  const run=readChallenge(challengeStorageKey);
-  if(!run||!challengeLimits.includes(run.limit)||!Number.isInteger(run.errors)||run.errors<0||run.errors>run.limit+1||!Array.isArray(run.pending))return null;
-  const unique=new Set();
-  for(const item of run.pending){
-    if(!item||!elementBySymbol.has(item.symbol)||![0,1].includes(item.way)||unique.has(item.symbol))return null;
-    unique.add(item.symbol);
-  }
-  return run;
-}
-function saveChallenge(){
-  try{localStorage.setItem(challengeStorageKey,JSON.stringify(challengeRun));}catch{}
-}
-function legacyProgress(){
-  const saved=readChallenge('stoftrainer.elementenuitdaging.v1');
-  const symbols=new Set();
-  if(Array.isArray(saved)){
-    for(const [name,symbol] of allElements){
-      if(saved.includes(symbol+':0')||saved.includes(symbol+':1'))symbols.add(symbol);
+function kies(lijst) { return lijst[Math.floor(Math.random() * lijst.length)]; }
+
+/* ---------- Formules ---------- */
+/* Telt atomen in een formule, met haakjes: "Al2(SO4)3" → {Al:2,S:3,O:12} */
+function telAtomen(formule) {
+  let i = 0;
+  function groep() {
+    const tel = {};
+    while (i < formule.length && formule[i] !== ")") {
+      let deel;
+      if (formule[i] === "(") {
+        i++;
+        deel = groep();
+        if (formule[i] !== ")") throw new Error("Haakje mist in " + formule);
+        i++;
+      } else {
+        const m = /^[A-Z][a-z]?/.exec(formule.slice(i));
+        if (!m) throw new Error("Onbekend teken in " + formule);
+        i += m[0].length;
+        deel = { [m[0]]: 1 };
+      }
+      const g = /^\d+/.exec(formule.slice(i));
+      const n = g ? parseInt(g[0], 10) : 1;
+      if (g) i += g[0].length;
+      for (const el in deel) tel[el] = (tel[el] || 0) + deel[el] * n;
     }
+    return tel;
   }
-  return symbols;
+  return groep();
 }
-function challengeCount(){
-  return allElements.length-challengeRun.pending.length;
+/* Elementen in volgorde van eerste voorkomen */
+function elementVolgorde(formules) {
+  const v = [];
+  for (const f of formules) for (const m of f.matchAll(/[A-Z][a-z]?/g)) if (!v.includes(m[0])) v.push(m[0]);
+  return v;
 }
-function challengeStatus(){
-  return challengeCount()+' van '+allElements.length+' elementen goed';
+function zelfdeTelling(a, b) {
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every(k => a[k] === b[k]);
 }
-function challengeEnded(){
-  return !challengeRun.pending.length||challengeRun.errors>challengeRun.limit;
+/* HTML met verlaagde indices: "CO2" → CO<sub>2</sub> */
+function formuleHTML(f) {
+  // Alleen cijfers ná een letter of haakje zijn indices; een getal vooraan is een coëfficiënt.
+  return String(f).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/([A-Za-z)])(\d+)/g, "$1<sub>$2</sub>");
 }
-function challengeErrors(){
-  return 'Fouten gemaakt: '+challengeRun.errors+' · toegestaan: '+challengeRun.limit;
+/* Tekst met Unicode-indices voor plekken zonder HTML (aria-labels) */
+const SUB = "₀₁₂₃₄₅₆₇₈₉";
+function formuleTekst(f) { return String(f).replace(/([A-Za-z)])(\d+)/g, (m, a, d) => a + d.replace(/\d/g, x => SUB[x])); }
+
+/* ---------- Invoer normaliseren ---------- */
+function normFormule(t) {
+  return String(t).trim().replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/\s+/g, "");
 }
-function challengeMenu(){
-  challengeRun=loadChallenge()||challengeRun;
-  const active=challengeRun&&!challengeEnded();
-  const legacy=challengeRun?new Set():legacyProgress();
-  const carry=legacy.size>0&&legacy.size<allElements.length;
-  const form='<form id="challenge-start"><fieldset class="challenge-options"><legend>Hoeveel fouten mag je maken?</legend><div class="limit-options">'+
-    challengeLimits.map(n=>'<label><input type="radio" name="limit" value="'+n+'" required> '+n+' fouten</label>').join('')+
-    '</div></fieldset><p>Je mag precies zoveel fouten maken als je kiest. Bij de eerstvolgende fout eindigt je poging.</p>'+
-    (active?'<p>Met een nieuwe poging begin je weer bij nul.</p>':'')+
-    '<button type="submit">'+(carry?'Verder met mijn voortgang':'Start de uitdaging')+'</button></form>';
-  let summary='';
-  if(challengeRun){
-    const title=active?'Je huidige poging':challengeRun.pending.length?'Foutengrens overschreden':'Alle 118 elementen goed!';
-    summary='<h2>'+title+'</h2><p><strong>'+challengeStatus()+'</strong><br>'+challengeErrors()+'</p>';
-  }else if(legacy.size){
-    summary='<p>'+legacy.size+' van '+allElements.length+' elementen goed in de vorige versie.'+(carry?' Deze elementen tellen mee wanneer je verdergaat.':' Je kunt een nieuwe poging starten.')+'</p>';
+function normNaam(t) {
+  return String(t).trim().toLowerCase().replace(/[\s\-‐–]+/g, "");
+}
+/* Alle goedgekeurde schrijfwijzen van een naam: "jood (jodium)" → jood, jodium */
+function naamVarianten(naam) {
+  const m = /^(.*?)\s*\((.*)\)\s*$/.exec(naam);
+  return m ? [m[1], m[2], naam] : [naam];
+}
+function naamKlopt(invoer, naam) {
+  const n = normNaam(invoer);
+  return n.length > 0 && naamVarianten(naam).some(v => normNaam(v) === n);
+}
+function hoofdNaam(naam) { return naamVarianten(naam)[0]; }
+function latijnseNaam(naam) { const v = naamVarianten(naam); return v.length > 1 ? v[1] : null; }
+
+/* ---------- Systematische naamgeving ---------- */
+const EERSTE_NAAM = { C: "koolstof", S: "zwavel", N: "stikstof", P: "fosfor", Si: "silicium", B: "boor", Cl: "chloor", O: "zuurstof", H: "waterstof" };
+const TWEEDE_NAAM = { O: "oxide", Cl: "chloride", F: "fluoride", S: "sulfide" };
+function maakSysteemNaam(formule) {
+  const delen = [...formule.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => [m[1], m[2] ? +m[2] : 1]);
+  if (delen.length !== 2) return null;
+  const [[e1, n1], [e2, n2]] = delen;
+  if (!EERSTE_NAAM[e1] || !TWEEDE_NAAM[e2] || n1 > 6 || n2 > 6) return null;
+  const v2 = VOORVOEGSEL[n2], t2 = TWEEDE_NAAM[e2];
+  const tweede = (v2.endsWith("o") && t2.startsWith("o")) ? v2 + "-" + t2 : v2 + t2;
+  return (n1 > 1 ? VOORVOEGSEL[n1] : "") + EERSTE_NAAM[e1] + tweede;
+}
+/* Uitleg: N2O4 → di + stikstof + tetra + oxide */
+function systeemUitleg(formule) {
+  const delen = [...formule.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => [m[1], m[2] ? +m[2] : 1]);
+  const [[e1, n1], [e2, n2]] = delen;
+  const stuk1 = n1 > 1 ? `<b>${VOORVOEGSEL[n1]}</b>${EERSTE_NAAM[e1]}` : `${EERSTE_NAAM[e1]} <span class="klein">(mono weggelaten)</span>`;
+  return `${formuleHTML(formule)}: ${TELWOORD[n1]} ${atoomWoord(e1, n1)} → ${stuk1}; ${TELWOORD[n2]} ${atoomWoord(e2, n2)} → <b>${VOORVOEGSEL[n2]}</b>${TWEEDE_NAAM[e2]}.`;
+}
+function atoomWoord(sym, n) {
+  const naam = SYMBOOL_NAAR_NAAM[sym] || sym;
+  return naam + (n === 1 ? "atoom" : "atomen");
+}
+
+/* ---------- Reactievergelijkingen ---------- */
+function ggd(a, b) { while (b) [a, b] = [b, a % b]; return Math.abs(a); }
+function ggdLijst(l) { return l.reduce((g, x) => ggd(g, x), 0); }
+/* Telt atomen links en rechts bij gegeven coëfficiënten */
+function telVergelijking(r, p, coef) {
+  const links = {}, rechts = {};
+  r.forEach((f, i) => { const t = telAtomen(f); for (const e in t) links[e] = (links[e] || 0) + t[e] * coef[i]; });
+  p.forEach((f, j) => { const t = telAtomen(f); for (const e in t) rechts[e] = (rechts[e] || 0) + t[e] * coef[r.length + j]; });
+  return { links, rechts };
+}
+/* Beoordeelt een poging. resultaat: "goed" | "vereenvoudig" | "fout" */
+function beoordeelVergelijking(r, p, coef) {
+  const { links, rechts } = telVergelijking(r, p, coef);
+  const elementen = elementVolgorde(r.concat(p));
+  const scheef = elementen.filter(e => (links[e] || 0) !== (rechts[e] || 0));
+  if (scheef.length === 0) {
+    return { resultaat: ggdLijst(coef) === 1 ? "goed" : "vereenvoudig", links, rechts, elementen, scheef, deler: ggdLijst(coef) };
   }
-  app.innerHTML='<button class="back">Terug naar de elementenoefeningen</button><h1 tabindex="-1">'+challengeTitle+'</h1><section class="panel challenge-form">'+
-    summary+'<p>Koppel elk element één keer goed aan zijn naam of symbool. Een fout element komt later opnieuw aan de beurt.</p>'+
-    (active?'<button id="challenge-resume">Ga verder met deze poging</button><details><summary>Een nieuwe poging instellen</summary>'+form+'</details>':form)+'</section>';
-  app.querySelector('.back').onclick=()=>choose(0);
-  if(active)app.querySelector('#challenge-resume').onclick=()=>{quizMode='challenge';question();};
-  app.querySelector('#challenge-start').onsubmit=event=>{
-    event.preventDefault();
-    const limit=Number(new FormData(event.currentTarget).get('limit'));
-    if(!challengeLimits.includes(limit))return;
-    const remaining=allElements.filter(([,symbol])=>!carry||!legacy.has(symbol));
-    challengeRun={limit,errors:0,pending:shuffled(remaining).map(([,symbol])=>({symbol,way:Math.random()<0.5?0:1}))};
-    saveChallenge();
-    quizMode='challenge';
-    question();
+  return { resultaat: "fout", links, rechts, elementen, scheef, start: startElement(r, p, scheef) };
+}
+/* Kies een element om mee te beginnen: komt in zo weinig mogelijk stoffen voor,
+   en H en O liever later (die zitten vaak in veel stoffen). */
+function startElement(r, p, kandidaten) {
+  const stoffen = r.concat(p);
+  const score = e => stoffen.filter(f => telAtomen(f)[e]).length * 10 + (e === "O" ? 5 : e === "H" ? 4 : 0);
+  return kandidaten.slice().sort((a, b) => score(a) - score(b))[0];
+}
+/* Volgorde voor de uitwerking: eerst elementen die in weinig stoffen zitten */
+function uitwerkVolgorde(r, p) {
+  const el = elementVolgorde(r.concat(p));
+  const stoffen = r.concat(p);
+  const score = e => stoffen.filter(f => telAtomen(f)[e]).length * 10 + (e === "O" ? 5 : e === "H" ? 4 : 0);
+  return el.sort((a, b) => score(a) - score(b));
+}
+
+/* ---------- Leerlingteller (alleen in het geheugen van deze pagina) ---------- */
+function nieuweTeller() { return { totaal: 0, goed: 0, fout: 0 }; }
+/* Telt alleen de eerste ingediende poging van een opgave */
+function telEerstePoging(teller, opgave, goed) {
+  if (opgave.geteld) return false;
+  opgave.geteld = true;
+  teller.totaal++;
+  if (goed) teller.goed++; else teller.fout++;
+  return true;
+}
+
+/* ---------- 118-elementenuitdaging ---------- */
+function nieuweUitdaging(toegestaan) {
+  return {
+    versie: 1,
+    toegestaan,
+    fouten: 0,
+    goed: [],
+    wachtrij: schud(ALLE_SYMBOLEN).map(s => ({ s, r: Math.random() < 0.5 ? "ns" : "sn" })),
+    status: "bezig"
   };
-  focusTitle();
 }
-function recordChallengeAnswer(correct){
-  const current=challengeRun.pending.shift();
-  if(!correct){
-    challengeRun.errors++;
-    // Leave three other items between attempts whenever the queue allows it.
-    challengeRun.pending.splice(Math.min(3,challengeRun.pending.length),0,current);
+/* Verwerkt een antwoord op de eerste vraag in de wachtrij */
+function verwerkUitdaging(st, goed) {
+  const vraag = st.wachtrij.shift();
+  if (goed) {
+    if (!st.goed.includes(vraag.s)) st.goed.push(vraag.s);
+    if (st.goed.length >= ALLE_SYMBOLEN.length || st.wachtrij.length === 0) st.status = "gewonnen";
+  } else {
+    st.fouten++;
+    // Opnieuw vragen, zo mogelijk na drie andere elementen
+    st.wachtrij.splice(Math.min(3, st.wachtrij.length), 0, vraag);
+    if (st.fouten > st.toegestaan) st.status = "verloren";
   }
-  saveChallenge();
+  return st;
 }
-let typingSymbols=false;
-function typingMenu(){
-  const formulaExample=group===1?'O2':'CO2';
-  const nameExample=group===1?'zuurstof':'koolstofdioxide';
-  app.innerHTML='<button class="back">Terug naar de oefenrichtingen</button><h1 tabindex="-1">'+typingTitle+'</h1>'+
-    '<div class="panel"><h2>Zo typ je je antwoord</h2><ul>'+
-    '<li>Typ de stofnaam als woord, bijvoorbeeld <strong>'+nameExample+'</strong>.</li>'+
-    '<li>Begin elk elementsymbool met een hoofdletter. Een eventuele tweede letter is klein, zoals bij <strong>Fe</strong> en <strong>Cl</strong>.</li>'+
-    '<li>Typ een index als gewoon cijfer. Typ <strong>'+formulaExample+'</strong> voor '+format(formulaExample)+'.</li>'+
-    '<li>Laat de faseaanduiding <strong>(s)</strong>, <strong>(l)</strong> of <strong>(g)</strong> bij het typen weg.</li></ul></div>'+
-    '<div class="grid"><button class="card" data-type-direction="1"><b>Typ de stofnaam</b><small>'+format(formulaExample)+' → '+nameExample+'</small></button>'+
-    '<button class="card" data-type-direction="0"><b>Typ de formule</b><small>'+nameExample+' → '+formulaExample+'</small></button>'+
-    (group===1?'<button class="card" data-type-direction="0" data-symbols="true"><b>Typ alleen het elementsymbool</b><small>zuurstof → O</small></button>':'')+'</div>';
-  app.querySelector('.back').onclick=()=>choose(group);
-  app.querySelectorAll('[data-type-direction]').forEach(button=>button.onclick=()=>{
-    direction=Number(button.dataset.typeDirection);
-    typingSymbols=button.dataset.symbols==='true';
-    startTyping();
+
+if (typeof module !== "undefined") {
+  module.exports = { telAtomen, beoordeelVergelijking, ggdLijst, maakSysteemNaam, naamKlopt, normFormule,
+    nieuweUitdaging, verwerkUitdaging, telEerstePoging, nieuweTeller, formuleHTML, startElement };
+}
+
+/* ==========================================================================
+   STOFTRAINER · VRAGEN, AFLEIDERS EN HINTS
+   Elke vraag: { vraag, opdracht, juist, type: "formule"|"naam", opties(),
+                 hint(gekozen), uitleg, zoekNaam(invoer) }
+   ========================================================================== */
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+const F = f => `<span class="f">${formuleHTML(f)}</span>`;
+const hoofdletter = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+/* Kiest n afleiders: eerst uit de groepen (met maximum per groep), daarna aanvullen. */
+function kiesAfleiders(juist, groepen, aanvul, n = 3) {
+  const uit = [];
+  const neem = (lijst, max) => {
+    let genomen = 0;
+    for (const x of schud(lijst)) {
+      if (uit.length >= n || genomen >= max) break;
+      if (x && x !== juist && !uit.includes(x)) { uit.push(x); genomen++; }
+    }
+  };
+  for (const [lijst, max] of groepen) neem(lijst, max);
+  neem(aanvul, n);
+  return uit;
+}
+
+/* Gelijkenis tussen twee formules (meer = meer op elkaar lijkend) */
+function gelijkenis(a, b) {
+  const ta = telAtomen(a), tb = telAtomen(b);
+  let s = 0;
+  for (const e in ta) if (tb[e]) s += 3 - Math.min(2, Math.abs(ta[e] - tb[e]));
+  for (const e in tb) if (!ta[e]) s -= 1;
+  return s;
+}
+function meestGelijkend(f, pool, n) {
+  return pool.filter(x => x !== f).map(x => [x, gelijkenis(f, x) + Math.random() * 0.5])
+    .sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+}
+/* Denkfouten in een formule: één atoom meer of minder van een element */
+const formuleVariantenAlle = f => formuleVarianten(f);
+function formuleVarianten(f) {
+  if (/[()]/.test(f)) return [];
+  const delen = [...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => [m[1], m[2] ? +m[2] : 1]);
+  if (new Set(delen.map(d => d[0])).size !== delen.length) return [];
+  const uit = [];
+  delen.forEach((d, i) => {
+    for (const nieuw of [d[1] + 1, d[1] - 1]) {
+      if (nieuw < 1) continue;
+      uit.push(delen.map((x, j) => x[0] + ((j === i ? nieuw : x[1]) > 1 ? (j === i ? nieuw : x[1]) : "")).join(""));
+    }
   });
-  focusTitle();
+  return uit.filter(x => x !== f);
 }
-function startTyping(){
-  quizMode='typing';
-  const rows=typingSymbols?typingElements:groups[group].rows;
-  queue=shuffled(rows).slice(0,10);
-  results=[];
-  index=0;
-  question();
+function elementenOpsomming(syms) {
+  const n = syms.map(s => SYMBOOL_NAAR_NAAM[s] || s);
+  return n.length === 1 ? n[0] : n.slice(0, -1).join(", ") + " en " + n[n.length - 1];
 }
-function formulaParts(formula){
-  return [...formula.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(([,symbol,n])=>({symbol,n:Number(n||1)}));
-}
-function prefixRule(part,first){
-  if(part.n===1&&first)return 'Bij één atoom van het eerste element laat je mono weg.';
-  return 'Het voorvoegsel '+prefixes[part.n]+' hoort bij '+part.n+' '+(part.n===1?'atoom':'atomen')+' '+part.symbol+'.';
-}
-function learningFeedback(row,way,answer,solution=false){
-  const [name,formula,phase]=row;
-  const elements=(quizMode==='typing'&&typingSymbols)||quizMode==='challenge'||grade===1;
-  if(!elements&&quizMode==='typing'&&way===0&&!solution&&answer.toLowerCase()===formula.toLowerCase()){
-    return 'De letters en cijfers kloppen. Begin elk elementsymbool met een hoofdletter. Een eventuele tweede letter is klein.';
-  }
-  if(elements){
-    if(!solution&&way===0&&answer.toLowerCase()===formula.toLowerCase()){
-      return 'Je hebt de juiste letters. Schrijf de eerste letter als hoofdletter en een eventuele tweede als kleine letter.';
+function atomen(el) { return (SYMBOOL_NAAR_NAAM[el] || el) + "atomen"; }
+
+/* Hint als een gekozen formule niet klopt. opties: {naam, tip, systeem} */
+function hintFormule(juist, gekozen, o = {}) {
+  let tg;
+  try { tg = telAtomen(gekozen); } catch (e) { tg = null; }
+  if (!tg || Object.keys(tg).length === 0)
+    return "Dit is geen geldige formule. Elk symbool begint met een hoofdletter; een eventuele tweede letter is klein.";
+  const onbekend = Object.keys(tg).filter(e => !SYMBOOL_NAAR_NAAM[e]);
+  if (onbekend.length)
+    return `<span class="f">${esc(onbekend[0])}</span> is geen elementsymbool. Elk symbool begint met een hoofdletter; een eventuele tweede letter is klein.`;
+  const tj = telAtomen(juist);
+  const ej = elementVolgorde([juist]), eg = Object.keys(tg);
+  const stof = o.naam ? `<b>${esc(o.naam)}</b>` : "de stof in de vraag";
+  if (ej.length === eg.length && ej.every(e => tg[e])) {
+    const el = ej.find(e => tj[e] !== tg[e]);
+    if (!el) return "De atomen kloppen, maar schrijf de formule op dezelfde manier als op de leslijst.";
+    if (o.systeem) {
+      if (el === ej[0] && tj[el] === 1)
+        return `Kijk naar het aantal ${atomen(el)}. Bij het eerste element laat je mono weg: zonder voorvoegsel is het er één.`;
+      return `Kijk naar het aantal ${atomen(el)}. Welk voorvoegsel hoort bij ${TELWOORD[tj[el]] || tj[el]}?`;
     }
-    if(solution){
-      const spelling=formula.length===1?'één hoofdletter':'een hoofdletter '+formula[0]+' en een kleine '+formula[1];
-      return 'Het symbool voor '+name+' is '+formula+', met '+spelling+'.';
-    }
-    if(way===1)return 'Zoek de elementnaam die begint met '+name[0].toUpperCase()+'. Vergelijk daarna de hele naam met het symbool.';
-    return 'Het gezochte symbool heeft '+(formula.length===1?'één letter.':'twee letters.')+(name.toLowerCase().startsWith(formula[0].toLowerCase())?' De eerste letter komt overeen met die van de naam.':' De eerste letter wijkt af van die van de Nederlandse naam.');
+    return `Kijk naar het aantal ${atomen(el)}. ${o.tip || ""}`.trim();
   }
-  const parts=formulaParts(formula);
-  if(groups[group].systematic){
-    const other=way===0?formulaParts(answer.replace(/[₀-₉]/g,d=>subs.indexOf(d))):null;
-    const changed=other?parts.findIndex((p,i)=>other[i]?.symbol!==p.symbol):-1;
-    if(!solution&&other&&changed>=0)return 'Kijk naar '+(changed===0?'het eerste':'het tweede')+' element. Welk symbool hoort bij '+elementNames[parts[changed].symbol][0]+'?';
-    const rules=parts.map((p,i)=>prefixRule(p,i===0));
-    if(solution)return rules.join(' ');
-    const pos=other?parts.findIndex((p,i)=>other[i]?.n!==p.n):parts.findIndex(p=>p.n>1);
-    return rules[pos<0?1:pos]+' Controleer nu je keuze.';
-  }
-  if(group===1){
-    const p=parts[0];
-    if(p.n===2)return solution?'Het element heeft symbool '+p.symbol+'. In deze stof komen de atomen in tweetallen voor, dus schrijf je '+format(formula)+'. '+phaseText(phase):'Gevraagd is de stof. De atomen vormen hier moleculen van twee. Waar zie je dat terug in de formule?';
-    if(solution)return 'Voor deze stof gebruik je het elementsymbool '+formula+'. '+phaseText(phase);
-    return way===0?'Zoek het elementsymbool voor '+name+'. '+phaseText(phase):'Bekijk het symbool '+formula+' en de fase bij kamertemperatuur. De naam begint met '+name[0].toUpperCase()+'.';
-  }
-  const counts=[...atomCounts(formula)].map(([symbol,n])=>n+' '+symbol).join(' en ');
-  if(solution)return 'Eén molecuul '+name+' bevat '+counts+'. '+phaseText(phase);
-  const picked=groups[group].rows.find(item=>answer===(way===0?formulaWithPhase(item):item[0]));
-  if(picked){
-    const target=atomCounts(formula), selected=atomCounts(picked[1]);
-    if([...target.keys()].every(symbol=>selected.has(symbol))&&target.size===selected.size){
-      const symbol=[...target.keys()].find(key=>target.get(key)!==selected.get(key));
-      if(symbol){
-        if(way===0)return 'De atoomsoorten in je keuze kloppen. Jouw formule bevat '+selected.get(symbol)+' '+symbol+' per molecuul. Voor '+name+' heb je er '+target.get(symbol)+' nodig. Welke index past daarbij?';
-        return 'Je koos '+picked[0]+'. Die stof heeft '+selected.get(symbol)+' '+symbol+' per molecuul. Hoeveel '+symbol+' tel je in de opgegeven formule?';
+  const mist = ej.filter(e => !tg[e]), teveel = eg.filter(e => !tj[e]);
+  let t = "";
+  if (mist.length) t += `In ${stof} zit ook ${elementenOpsomming(mist)}. `;
+  if (teveel.length) t += `${hoofdletter(elementenOpsomming(teveel))} hoort er niet in. `;
+  return (t + (o.tip || "")).trim();
+}
+
+/* ---------- Eerste klas · 39 elementen ---------- */
+const SYM_39 = ELEMENTEN_39.map(e => e[1]);
+function nepSymbolen(hoofd) {
+  const h = hoofd.toLowerCase().startsWith("ij") ? "IJ" + hoofd.slice(2) : hoofdletter(hoofd);
+  return h.startsWith("IJ") ? ["I", "Ij"] : [h[0], h[0] + h[1]];
+}
+function vormTip(hoofd, sym) {
+  return sym.length === 1 ? `Het symbool van ${hoofd} is één hoofdletter.`
+    : `Het symbool van ${hoofd} heeft twee letters: een hoofdletter en een kleine letter.`;
+}
+function maakElementVraag(item, richting, lijst = ELEMENTEN_39, symPool = SYM_39) {
+  const [naam, sym] = item;
+  const hoofd = hoofdNaam(naam), lat = latijnseNaam(naam);
+  const uitleg = `<b>${esc(naam)}</b> heeft het symbool ${F(sym)}. ` +
+    (lat ? `Het symbool komt van de Latijnse naam <i>${esc(lat)}</i>.` : sym.length === 1 ? "Het symbool is één hoofdletter." : `Hoofdletter ${sym[0]}, kleine ${sym[1]}.`);
+  if (richting === "ns") {
+    return {
+      vraag: `Welk symbool hoort bij <b>${esc(naam)}</b>?`, juist: sym, type: "formule", uitleg,
+      opties: () => [sym, ...kiesAfleiders(sym, [
+        [nepSymbolen(hoofd), 1],
+        [symPool.filter(s => s[0] === sym[0] || s[0] === hoofdletter(hoofd)[0]), 2],
+        [ALLE_SYMBOLEN.filter(s => s[0] === sym[0]), 1]
+      ], symPool)],
+      hint: g => {
+        const wie = SYMBOOL_NAAR_NAAM[g] ? `${F(g)} is het symbool van ${SYMBOOL_NAAR_NAAM[g]}.` : `${F(g)} is geen elementsymbool.`;
+        return `${wie} ${lat ? `Denk aan de Latijnse naam: <i>${esc(lat)}</i>.` : vormTip(hoofd, sym)}`;
       }
-    }
-  }
-  if(way===1)return 'Lees de formule per element. Eén molecuul bevat '+counts+'. Welke stof herken je daarin?';
-  const first=parts[0];
-  return 'Zoek eerst het symbool '+first.symbol+'. Controleer daarna het aantal atomen van elke soort. '+(parts.length>1?'Let ook op '+parts[parts.length-1].symbol+'. ':'')+phaseText(phase);
-}
-function substanceChoices(row,rows){
-  const wanted=atomCounts(row[1]);
-  const pool=shuffled(rows.filter(item=>item!==row));
-  function similarity(item){
-    const candidate=atomCounts(item[1]);
-    const overlap=[...wanted.keys()].filter(symbol=>candidate.has(symbol)).length;
-    const sameElements=overlap===wanted.size&&overlap===candidate.size;
-    return (sameElements?10:0)+overlap+(item[2]===row[2]?0.25:0);
-  }
-  const nearest=pool.reduce((best,item)=>similarity(item)>similarity(best)?item:best,pool[0]);
-  return shuffled([row,nearest,...pool.filter(item=>item!==nearest).slice(0,2)]);
-}
-function phaseText(phase){
-  return phase?'De faseaanduiding ('+phase+') geeft aan dat deze stof bij kamertemperatuur '+({l:'vloeibaar',s:'vast',g:'gasvormig'}[phase])+' is.':'';
-}
-function question(){
-  const challenge=quizMode==='challenge';
-  if(challenge&&challengeEnded()){challengeMenu();return;}
-  if(!challenge&&index===queue.length){finish();return;}
-  const typing=quizMode==='typing';
-  const current=challenge?challengeRun.pending[0]:null;
-  const way=challenge?current.way:direction;
-  const rows=challenge?allElements:groups[group].rows;
-  const title=challenge?challengeTitle:typing?typingTitle:groups[group].title;
-  const row=challenge?elementBySymbol.get(current.symbol):queue[index];
-  const prompt=way===0?row[0]:formulaWithPhase(row);
-  const display=option=>way===0?formulaWithPhase(option):option[0];
-  const correctAnswer=typing&&way===0?row[1]:display(row);
-  const options=typing?[]:!challenge&&groups[group].systematic
-    ? systematicChoices(row)
-    : !challenge&&grade===3&&group===0?substanceChoices(row,rows).map(display)
-    : shuffled([row,...shuffled(rows.filter(option=>option!==row)).slice(0,3)]).map(display);
-  const label=(grade===1||(typing&&typingSymbols))?(way===0?'Wat is het elementsymbool?':'Hoe heet dit element?')
-    : way===0?(typing?'Typ de formule zonder faseaanduiding.':group===1?'Wat is het symbool of de formule?':'Wat is de formule?')
-    :(groups[group].systematic?'Wat is de systematische naam?':'Hoe heet deze stof?');
-  const answerControl=typing
-    ? '<form id="typed-form"><label for="typed-answer">'+label+'</label><input id="typed-answer" type="text" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="70"><button id="check-typed" type="submit">Controleer</button></form>'
-    : '<p id="question">'+label+'</p><div class="options" role="group" aria-labelledby="question">'+options.map((option,i)=>'<button type="button" class="choice" data-option="'+i+'">'+option+'</button>').join('')+'</div>';
-  const coached=quizMode!=='practice'||showAnswers;
-  const phaseNote=row[2]?'<small class="muted">De faseaanduiding geldt bij kamertemperatuur.</small>':'';
-  const modeBack=challenge?challengeMenu:typing?typingMenu:settings;
-  app.innerHTML=(quizMode==='practice'?steps(2):'')+'<button class="back">'+(quizMode==='practice'?'Naar oefeninstellingen':'Terug naar het spelmenu')+'</button><h1 tabindex="-1">'+title+'</h1>'+
-    '<section class="panel">'+(challenge?
-      '<div aria-live="polite"><p class="challenge-progress" id="challenge-progress">'+challengeStatus()+'</p><span class="challenge-errors" id="challenge-errors">'+challengeErrors()+'</span></div><progress aria-labelledby="challenge-progress" value="'+challengeCount()+'" max="'+allElements.length+'"></progress>':
-      '<span id="count" class="muted">Vraag '+(index+1)+' van '+queue.length+'</span><progress aria-labelledby="count" value="'+index+'" max="'+queue.length+'"></progress>')+
-    '<h2 class="prompt" tabindex="-1">'+prompt+'</h2>'+phaseNote+answerControl+'<div id="feedback" role="status"></div><button id="next" type="button" hidden>'+(!challenge&&index+1===queue.length?'Bekijk resultaat':'Volgende vraag')+'</button></section>';
-  app.querySelector('.back').onclick=modeBack;
-  const buttons=app.querySelectorAll('[data-option]');
-  const feedback=app.querySelector('#feedback');
-  const next=app.querySelector('#next');
-  const input=app.querySelector('#typed-answer');
-  let firstAnswer=null, completed=false;
-  function say(tone,heading,detail){
-    feedback.className='feedback '+tone;
-    feedback.replaceChildren();
-    const lead=document.createElement('b');
-    lead.textContent=heading;
-    feedback.append(lead,document.createTextNode(detail));
-  }
-  function submitAnswer(rawAnswer,selectedIndex){
-    if(completed)return;
-    const answer=rawAnswer.trim();
-    const normalized=typing&&way===0?answer.replace(/[₀-₉]/g,digit=>String(subs.indexOf(digit))):answer;
-    const correct=typing&&way===1?answer.toLocaleLowerCase('nl')===correctAnswer:normalized===correctAnswer;
-    markActivity(correct);
-    const first=firstAnswer===null;
-    if(first){firstAnswer=answer;countAssignment(correct);}
-    if(!challenge&&coached&&!correct&&first){
-      if(buttons[selectedIndex]){
-        buttons[selectedIndex].classList.add('incorrect');
-        buttons[selectedIndex].disabled=true;
-      }
-      say('wrong','Probeer het nog eens.',learningFeedback(row,way,normalized));
-      if(input){input.focus();input.select();}
-      else [...buttons].find(button=>!button.disabled)?.focus();
-      return;
-    }
-    completed=true;
-    if(challenge){
-      recordChallengeAnswer(correct);
-      app.querySelector('#challenge-progress').textContent=challengeStatus();
-      app.querySelector('#challenge-errors').textContent=challengeErrors();
-      app.querySelector('progress').value=challengeCount();
-      if(challengeEnded())next.textContent='Bekijk resultaat';
-    }else{
-      app.querySelector('progress').value=index+1;
-      const state=correct?(first?'direct':'hersteld'):'gemist';
-      results.push({row,way,firstAnswer,state});
-    }
-    buttons.forEach((button,i)=>{
-      button.disabled=true;
-      if(coached&&options[i]===correctAnswer)button.classList.add('right');
-      else if(coached&&i===selectedIndex)button.classList.add('incorrect');
-    });
-    if(input){input.readOnly=true;app.querySelector('#check-typed').disabled=true;}
-    if(coached){
-      const title=correct?(first?'Goed!':'Goed hersteld!'):'Het juiste antwoord is '+correctAnswer+'.';
-      let detail=learningFeedback(row,way,answer,true);
-      if(challenge&&!correct)detail+=challengeEnded()?' Je hebt je foutengrens overschreden.':' Dit element komt opnieuw aan de beurt.';
-      say(correct?'correct':'wrong',title,detail);
-    }else say('muted','Antwoord opgeslagen.','Na de ronde zie je de uitwerking.');
-    next.hidden=false;
-    next.focus();
-  }
-  next.onclick=()=>{
-    if(!completed)return;
-    if(!challenge)index++;
-    question();
-  };
-  if(typing){
-    const input=app.querySelector('#typed-answer');
-    app.querySelector('#typed-form').onsubmit=event=>{
-      event.preventDefault();
-      if(!input.value.trim())return;
-      submitAnswer(input.value);
-    };
-    input.focus();
-  }else{
-    buttons.forEach((button,i)=>button.onclick=()=>submitAnswer(options[i],i));
-    app.querySelector('.prompt').focus();
-  }
-}
-function finish(){
-  const review=results.filter(item=>item.state!=='direct');
-  const repaired=review.filter(item=>item.state==='hersteld').length;
-  const direct=results.length-review.length;
-  const typing=quizMode==='typing';
-  app.innerHTML='<h1 tabindex="-1">Ronde afgerond</h1><section class="panel"><h2>Jouw resultaat</h2>'+
-    '<p><strong>'+direct+' van '+results.length+' in één keer goed</strong><br>'+repaired+' na een hint goed · '+(review.length-repaired)+' gemist</p>'+
-    (review.length?'<h3>Deze vragen kun je herhalen</h3><ul class="review-list"></ul>':'<p>Alle vragen in één keer goed beantwoord.</p>')+
-    '<div class="actions">'+(review.length?'<button id="retry">Oefen deze '+(review.length===1?'vraag':review.length+' vragen')+' opnieuw</button>':'')+
-    '<button id="again" '+(review.length?'class="secondary"':'')+'>Nieuwe ronde</button>'+
-    '<button id="menu" class="secondary">Terug naar het oefenmenu</button></div></section>';
-  if(review.length){
-    for(const {row,way,firstAnswer,state} of review){
-      const li=document.createElement('li');
-      const pair=document.createElement('strong');
-      pair.textContent=(way===0?row[0]:formulaWithPhase(row))+' → '+(way===0?formulaWithPhase(row):row[0]);
-      const history=document.createElement('span');
-      history.textContent='Je eerste antwoord was '+firstAnswer+'. '+(state==='hersteld'?'Hersteld na een hint.':'');
-      const detail=document.createElement('small');
-      detail.textContent=learningFeedback(row,way,firstAnswer,true);
-      li.append(pair,history,detail);
-      app.querySelector('.review-list').append(li);
-    }
-    app.querySelector('#retry').onclick=()=>{
-      const repeat=shuffled(review);
-      queue=repeat.map(item=>item.row);
-      results=[];
-      index=0;
-      question();
     };
   }
-  app.querySelector('#again').onclick=typing?startTyping:start;
-  app.querySelector('#menu').onclick=home;
-  focusTitle();
+  const namen = lijst.map(e => e[0]);
+  const symVan = n => (lijst.find(e => e[0] === n) || [])[1];
+  return {
+    vraag: `Welke naam hoort bij het symbool ${F(sym)}?`, juist: naam, type: "naam", uitleg,
+    opties: () => [naam, ...kiesAfleiders(naam, [
+      [lijst.filter(e => e[1] !== sym && (e[1][0] === sym[0] || e[0][0] === sym[0].toLowerCase())).map(e => e[0]), 3]
+    ], namen)],
+    hint: g => `<b>${esc(g)}</b> heeft het symbool ${F(symVan(g) || "?")}. Zoek een naam (ook de naam tussen haakjes) die past bij de letters van ${F(sym)}.`
+  };
 }
-const reactionLevels=[
-  {
-    title:'Startpunt',
-    description:'Tel per vergelijking maximaal twee verschillende elementen.',
-    examples:[
-      [['H2','O2'],['H2O'],[2,1,2]],
-      [['Mg','O2'],['MgO'],[2,1,2]],
-      [['Na','Cl2'],['NaCl'],[2,1,2]],
-      [['N2','H2'],['NH3'],[1,3,2]],
-      [['Ca','O2'],['CaO'],[2,1,2]],
-      [['H2O2'],['H2O','O2'],[2,2,1]],
-      [['K','Br2'],['KBr'],[2,1,2]],
-      [['Cu','O2'],['CuO'],[2,1,2]],
-      [['Zn','O2'],['ZnO'],[2,1,2]],
-      [['Li','O2'],['Li2O'],[4,1,2]],
-      [['H2','I2'],['HI'],[1,1,2]],
-      [['CO','O2'],['CO2'],[2,1,2]],
-      [['Ag2O'],['Ag','O2'],[2,4,1]],
-      [['N2O'],['N2','O2'],[2,2,1]],
-      [['NO','O2'],['NO2'],[2,1,2]],
-      [['SO2','O2'],['SO3'],[2,1,2]],
-      [['O3'],['O2'],[2,3]],
-      [['N2O4'],['NO2'],[1,2]],
-      [['Mg','N2'],['Mg3N2'],[3,1,1]],
-      [['Sn','Cl2'],['SnCl4'],[1,2,1]]
-    ]
-  },
-  {
-    title:'Doorbouwen',
-    description:'Oefen met maximaal vier stoffen en kleine coëfficiënten.',
-    examples:[
-      [['Ca','HCl'],['CaCl2','H2'],[1,2,1,1]],
-      [['PCl5','H2O'],['POCl3','HCl'],[1,1,1,2]],
-      [['NaHCO3'],['Na2CO3','CO2','H2O'],[2,1,1,1]],
-      [['NaOH','CO2'],['Na2CO3','H2O'],[2,1,1,1]],
-      [['CuO','C'],['Cu','CO2'],[2,1,2,1]],
-      [['Mg','CO2'],['MgO','C'],[2,1,2,1]],
-      [['Na','H2O'],['NaOH','H2'],[2,2,2,1]],
-      [['Al','O2'],['Al2O3'],[4,3,2]],
-      [['Fe','O2'],['Fe3O4'],[3,2,1]],
-      [['CH4','O2'],['CO2','H2O'],[1,2,1,2]],
-      [['C2H4','O2'],['CO2','H2O'],[1,3,2,2]],
-      [['KOH','H3PO4'],['K3PO4','H2O'],[3,1,1,3]],
-      [['Cl2','KI'],['KCl','I2'],[1,2,2,1]],
-      [['Zn','HCl'],['ZnCl2','H2'],[1,2,1,1]],
-      [['NaOH','H2SO4'],['Na2SO4','H2O'],[2,1,1,2]],
-      [['Cu2O','H2'],['Cu','H2O'],[1,1,2,1]],
-      [['Ca','H2O'],['Ca(OH)2','H2'],[1,2,1,1]],
-      [['SO3','NaOH'],['Na2SO4','H2O'],[1,2,1,1]],
-      [['Na2O','HNO3'],['NaNO3','H2O'],[1,2,2,1]],
-      [['Fe2O3','H2'],['Fe','H2O'],[1,3,2,3]]
-    ]
-  },
-  {
-    title:'Meesterproef',
-    description:'Werk met grotere coëfficiënten, formules met haakjes en uitgebreidere atoomtellingen.',
-    examples:[
-      [['Fe','H2O'],['Fe3O4','H2'],[3,4,1,4]],
-      [['Na2O2','CO2'],['Na2CO3','O2'],[2,2,2,1]],
-      [['NH3','O2'],['N2','H2O'],[4,3,2,6]],
-      [['Fe2O3','HCl'],['FeCl3','H2O'],[1,6,2,3]],
-      [['Ca(OH)2','H3PO4'],['Ca3(PO4)2','H2O'],[3,2,1,6]],
-      [['Al2(SO4)3','Ca(OH)2'],['Al(OH)3','CaSO4'],[1,3,2,3]],
-      [['C2H6','O2'],['CO2','H2O'],[2,7,4,6]],
-      [['FeS2','O2'],['Fe2O3','SO2'],[4,11,2,8]],
-      [['Ca3(PO4)2','H3PO4'],['Ca(H2PO4)2'],[1,4,3]],
-      [['Cu','HNO3'],['Cu(NO3)2','H2O','NO'],[3,8,3,4,2]]
-    ]
+
+/* ---------- 118-elementenuitdaging ---------- */
+const ALLE_ALS_LIJST = ALLE_ELEMENTEN.map(([s, n]) => [n, s]);
+function maakUitdagingVraag(sym, richting) {
+  const naam = SYMBOOL_NAAR_NAAM[sym];
+  if (richting === "ns") {
+    return {
+      vraag: `Welk symbool hoort bij <b>${esc(naam)}</b>?`, juist: sym, type: "formule",
+      uitleg: `${hoofdletter(naam)} heeft het symbool ${F(sym)}.`,
+      opties: () => [sym, ...kiesAfleiders(sym, [
+        [ALLE_SYMBOLEN.filter(s => s[0] === sym[0]), 2],
+        [ALLE_SYMBOLEN.filter(s => s[0] === hoofdletter(naam)[0]), 1]
+      ], ALLE_SYMBOLEN)]
+    };
   }
-];
-const reactionTitle='Reactievergelijkingen kloppend maken';
-const levelGoal=4;
-const reactionAtomNames=new Map(thirdYearGroups[1].rows.map(([name,symbol])=>[symbol.replace(/\d+$/,''),name]));
-let reactionLevel=0, independentCount=0, reactionDeck=[], lastReaction;
-
-const firstYearLevels=reactionLevels.slice(0,2).map((level,i)=>({...level,title:['Instap','Gemiddeld'][i]}));
-function availableReactionLevels(){return grade===1?firstYearLevels:reactionLevels;}
-function reactionMenu(){
-  app.innerHTML='<button class="back">Terug naar het oefenmenu</button><h1 tabindex="-1">'+reactionTitle+'</h1><p>Kies een niveau.</p><div class="grid">'+availableReactionLevels().map(({title,description,examples},i)=>
-    '<button class="card" type="button" data-level="'+i+'"><b>'+title+'</b><small>'+description+'</small><small class="level-count">'+examples.length+' vergelijkingen</small></button>'
-  ).join('')+'</div>';
-  app.querySelector('.back').onclick=home;
-  app.querySelectorAll('[data-level]').forEach((button,i)=>button.onclick=()=>startReactions(i));
-  focusTitle();
+  return {
+    vraag: `Welke naam hoort bij het symbool ${F(sym)}?`, juist: naam, type: "naam",
+    uitleg: `${F(sym)} is het symbool van ${esc(naam)}.`,
+    opties: () => [naam, ...kiesAfleiders(naam, [
+      [ALLE_ELEMENTEN.filter(e => e[0] !== sym && (e[0][0] === sym[0] || e[1][0] === sym[0].toLowerCase())).map(e => e[1]), 3]
+    ], ALLE_ELEMENTEN.map(e => e[1]))]
+  };
 }
 
-function startReactions(level){
-  if(!availableReactionLevels()[level])return reactionMenu();
-  reactionLevel=level;
-  independentCount=0;
-  reactionDeck=[];
-  lastReaction=undefined;
-  reactionQuestion();
+/* ---------- Faseaanduiding (altijd bij kamertemperatuur) ---------- */
+function faseUitleg(naam, formule, fase) {
+  return `Bij kamertemperatuur is ${esc(naam)} ${FASE_TEKST[fase].replace(/^\(.\) /, "")}: ${F(formule)}(${fase}). ` +
+    `<span class="klein">De faseaanduiding geeft de fase bij kamertemperatuur: (s) vast, (l) vloeibaar, (g) gasvormig.</span>`;
 }
 
-function atomCounts(formula){
-  const groups=[new Map()];
-  function add(target,element,count){
-    target.set(element,(target.get(element)||0)+count);
+/* ---------- Derde klas · ontleedbare stoffen ---------- */
+const ONTL_FORMULES = ONTLEEDBAAR.map(x => x[1]);
+const ONTL_NAMEN = ONTLEEDBAAR.map(x => x[0]);
+function zoekIn(lijst, kolom) { return invoer => lijst.find(x => naamKlopt(invoer, x[kolom])); }
+function maakOntleedbaarVraag(item, richting) {
+  const [naam, f, fase, tip] = item;
+  const systeem = maakSysteemNaam(f) === naam;
+  const uitleg = `<b>${esc(naam)}</b> heeft de formule ${F(f)}. ${esc(tip)} ${faseUitleg(naam, f, fase)}`;
+  const zoek = zoekIn(ONTLEEDBAAR, 0);
+  if (richting === "ns") {
+    return {
+      vraag: `Wat is de formule van <b>${esc(naam)}</b>?`, opdracht: `Typ de formule van ${naam}.`,
+      juist: f, type: "formule", uitleg,
+      opties: () => [f, ...kiesAfleiders(f, [[formuleVarianten(f), 1], [meestGelijkend(f, ONTL_FORMULES, 3), 2]], ONTL_FORMULES)],
+      hint: g => hintFormule(f, g, { naam, tip, systeem })
+    };
   }
-  for(const [,element,index,open,close,multiplier] of formula.matchAll(/([A-Z][a-z]?)(\d*)|(\()|(\))(\d*)/g)){
-    if(open){
-      groups.push(new Map());
-    }else if(close){
-      const inside=groups.pop();
-      for(const [symbol,count] of inside)add(groups.at(-1),symbol,count*Number(multiplier||1));
-    }else{
-      add(groups.at(-1),element,Number(index||1));
+  return {
+    vraag: `Welke stof heeft de formule ${F(f)}?`, opdracht: "Typ de naam van deze stof.",
+    juist: naam, type: "naam", uitleg, zoekNaam: zoek,
+    opties: () => [naam, ...kiesAfleiders(naam, [[meestGelijkend(f, ONTL_FORMULES, 4).map(x => ONTLEEDBAAR.find(o => o[1] === x)[0]), 3]], ONTL_NAMEN)],
+    hint: g => {
+      const ander = zoek(g);
+      if (!ander) return "Controleer de spelling van de naam.";
+      return `<b>${esc(ander[0])}</b> heeft de formule ${F(ander[1])}. ${hintFormule(f, ander[1], { systeem })}`;
     }
-  }
-  return groups[0];
+  };
 }
 
-function countDifferences(left,right,coefficients){
-  function total(formulas,offset){
-    const counts=new Map();
-    formulas.forEach((formula,i)=>{
-      for(const [element,count] of atomCounts(formula)){
-        counts.set(element,(counts.get(element)||0)+count*coefficients[offset+i]);
+/* ---------- Derde klas · niet-ontleedbare stoffen ---------- */
+const TWEEATOMIG = "Waterstof, stikstof, zuurstof, fluor, chloor, broom en jood bestaan uit moleculen van twee atomen.";
+const NO_NAMEN = NIET_ONTLEEDBAAR.map(x => x[0]);
+const NO_SYMBOLEN = NIET_ONTLEEDBAAR.map(x => x[1]);
+function maakNietOntleedbaarVraag(item, richting) {
+  const [naam, sym, f, fase] = item;
+  const twee = f !== sym;
+  const metaal = !twee && !["argon", "helium", "neon", "fosfor", "zwavel", "koolstof", "silicium"].includes(naam);
+  const bouw = twee ? `${hoofdletter(naam)} bestaat uit moleculen van twee atomen, dus de stofformule is ${F(f)}.`
+    : metaal ? `${hoofdletter(naam)} is een metaal: losse atomen in een rooster, dus de stofformule is gelijk aan het symbool.`
+      : `Bij ${naam} is de stofformule gelijk aan het elementsymbool.`;
+  const uitleg = `<b>${esc(naam)}</b>: elementsymbool ${F(sym)}, stofformule ${F(f)}. ${bouw} ${faseUitleg(naam, f, fase)}`;
+  const zoek = zoekIn(NIET_ONTLEEDBAAR, 0);
+  const gelijkeLetters = s => NO_SYMBOLEN.filter(x => x !== s && (x[0] === s[0] || x[0] === hoofdletter(naam)[0]));
+  const andereSym = g => SYMBOOL_NAAR_NAAM[g] ? `${F(g)} is het symbool van ${SYMBOOL_NAAR_NAAM[g]}. ${vormTip(naam, sym)}` : `${F(g)} is geen elementsymbool. ${vormTip(naam, sym)}`;
+
+  if (richting === "nf") {
+    return {
+      vraag: `Wat is de <b>stofformule</b> van <b>${esc(naam)}</b>?`,
+      opdracht: `Typ de stofformule van ${naam}.${twee ? "" : ""}`, juist: f, type: "formule", uitleg,
+      opties: () => [f, ...kiesAfleiders(f, twee
+        ? [[[sym], 1], [["2" + sym], 1], [gelijkeLetters(sym).map(s => NIET_ONTLEEDBAAR.find(x => x[1] === s)[2]), 1]]
+        : [[[sym + "2"], 1], [gelijkeLetters(sym), 2], [nepSymbolen(naam), 1]], NIET_ONTLEEDBAAR.map(x => x[2]))],
+      hint: g => {
+        if (g === sym && twee) return `Je gaf het elementsymbool. Gevraagd is de stofformule: bestaat ${naam} uit losse atomen of uit moleculen van twee atomen?`;
+        if (/^\d/.test(g)) return `${F(g)} betekent losse atomen. In een stofformule staat het aantal atomen per molecuul als index rechtsonder.`;
+        if (g === sym + "2" && !twee) return `${TWEEATOMIG} Hoort ${naam} daarbij?`;
+        let t; try { t = telAtomen(g); } catch (e) { t = null; }
+        if (t && Object.keys(t).length === 1 && Object.keys(t)[0] === sym) return `Kijk naar het aantal atomen. ${TWEEATOMIG}`;
+        if (t && Object.keys(t).length === 1) return andereSym(Object.keys(t)[0]);
+        return hintFormule(f, g, { naam });
       }
-    });
-    return counts;
+    };
   }
-  const before=total(left,0), after=total(right,left.length);
-  return [...new Set([...before.keys(),...after.keys()])]
-    .map(element=>({element,left:before.get(element)||0,right:after.get(element)||0}))
-    .filter(row=>row.left!==row.right);
-}
-
-function coefficientMarkup(formula,i){
-  return '<span class="reaction-term"><button class="coefficient" type="button" data-slot="'+i+'" aria-label="Coëfficiënt voor '+format(formula)+', standaard 1">1</button><strong>'+format(formula)+'</strong></span>';
-}
-
-function reactionQuestion(){
-  const level=availableReactionLevels()[reactionLevel];
-  if(!reactionDeck.length){
-    reactionDeck=shuffled(level.examples);
-    if(reactionDeck[0]===lastReaction)reactionDeck.push(reactionDeck.shift());
+  if (richting === "ne") {
+    return {
+      vraag: `Wat is het <b>elementsymbool</b> van <b>${esc(naam)}</b>?`,
+      opdracht: `Typ alleen het elementsymbool van ${naam}.`, juist: sym, type: "formule", uitleg,
+      opties: () => [sym, ...kiesAfleiders(sym, [[twee ? [f] : [], 1], [gelijkeLetters(sym), 2], [nepSymbolen(naam), 1]], NO_SYMBOLEN)],
+      hint: g => {
+        if (g === f && twee) return "Je gaf de stofformule. Gevraagd is alleen het elementsymbool: het symbool van één atoom, zonder index.";
+        if (/\d/.test(g)) return "Een elementsymbool heeft geen index: het staat voor één atoom.";
+        return andereSym(g);
+      }
+    };
   }
-  lastReaction=reactionDeck.shift();
-  const [left,right,solution]=lastReaction;
-  const formulas=[...left,...right];
-  const coefficients=formulas.map(()=>1);
-  const side=(list,offset)=>list.map((formula,i)=>coefficientMarkup(formula,offset+i)).join('<span class="reaction-plus" aria-label="plus">+</span>');
-  const numbers=Array.from({length:reactionLevel===2?12:6},(_,i)=>i+1);
-  app.innerHTML='<button class="back">Ander niveau kiezen</button><p class="reaction-level">'+level.title+'</p><h1 tabindex="-1">'+reactionTitle+'</h1>'+
-    '<section class="panel reaction-panel" aria-label="Reactievergelijking">'+
-      '<div class="reaction-progress"><span id="reaction-streak">'+independentCount+' van '+levelGoal+' zelfstandig opgelost</span><progress id="streak-meter" value="'+independentCount+'" max="'+levelGoal+'" aria-labelledby="reaction-streak"></progress></div>'+
-      '<p id="reaction-help">Sleep een getal naar een vakje, of kies eerst een getal en daarna een vakje. Elk vakje begint op 1. Gebruik de kleinste gehele getallen.</p>'+
-      '<div class="reaction-line" aria-label="Vergelijking">'+
-        '<div class="reaction-side" role="group" aria-label="Links van de pijl">'+side(left,0)+'</div>'+
-        '<span class="reaction-arrow" aria-hidden="true">→</span>'+
-        '<div class="reaction-side" role="group" aria-label="Rechts van de pijl">'+side(right,left.length)+'</div>'+
-      '</div>'+
-      '<div class="number-tray" role="group" aria-label="Coëfficiënten">'+numbers.map(n=>'<button class="number-chip" type="button" data-coefficient="'+n+'" aria-pressed="false">'+n+'</button>').join('')+'</div>'+
-      '<div class="actions">'+
-        '<button type="button" id="check-reaction">Controleer vergelijking</button>'+
-        '<button type="button" class="secondary" id="reaction-hint">Geef me een hint</button>'+ 
-        '<button type="button" class="secondary" id="reaction-action" hidden>Bekijk de uitwerking</button>'+
-      '</div>'+
-      '<div class="reaction-feedback" id="reaction-feedback" aria-live="polite" aria-atomic="true"></div>'+
-    '</section>';
-
-  const slots=[...app.querySelectorAll('[data-slot]')];
-  const chips=[...app.querySelectorAll('[data-coefficient]')];
-  const check=app.querySelector('#check-reaction');
-  const action=app.querySelector('#reaction-action');
-  const feedback=app.querySelector('#reaction-feedback');
-  const hint=app.querySelector('#reaction-hint');
-  let selected, locked=false, independent=true;
-  function setCoefficient(slot,value){
-    const i=Number(slot.dataset.slot);
-    coefficients[i]=value;
-    slot.textContent=value;
-    slot.setAttribute('aria-label','Coëfficiënt voor '+format(formulas[i])+', '+value);
-  }
-  function place(slot,value){
-    if(locked)return;
-    setCoefficient(slot,value);
-    feedback.textContent='';
-    feedback.className='reaction-feedback';
-  }
-  slots.forEach(slot=>slot.onclick=()=>{
-    if(selected===undefined){
-      feedback.className='reaction-feedback';
-      feedback.textContent='Kies eerst een getal.';
-      return;
+  return { // fn: stofformule → naam
+    vraag: `Welke stof heeft de stofformule ${F(f)}?`, opdracht: "Typ de naam van deze stof.",
+    juist: naam, type: "naam", uitleg, zoekNaam: zoek,
+    opties: () => [naam, ...kiesAfleiders(naam, [[NIET_ONTLEEDBAAR.filter(x => x[0] !== naam && (x[1][0] === sym[0] || x[0][0] === sym[0].toLowerCase())).map(x => x[0]), 3]], NO_NAMEN)],
+    hint: g => {
+      const ander = zoek(g);
+      if (!ander) return "Controleer de spelling van de naam.";
+      return `<b>${esc(ander[0])}</b> heeft het elementsymbool ${F(ander[1])} en de stofformule ${F(ander[2])}. Welke naam past bij de letters van ${F(sym)}?`;
     }
-    place(slot,selected);
-  });
-  chips.forEach(chip=>{
-    const value=Number(chip.dataset.coefficient);
-    bindCoefficientDrag(chip,slot=>place(slot,value),()=>{
-      selected=value;
-      chips.forEach(option=>option.setAttribute('aria-pressed',String(option===chip)));
-    });
-  });
-  function updateCount(){
-    app.querySelector('#reaction-streak').textContent=independentCount+' van '+levelGoal+' zelfstandig opgelost';
-    app.querySelector('#streak-meter').value=independentCount;
-  }
-  function advance(){
-    if(app.querySelector('#reaction-feedback')!==feedback)return;
-    if(independentCount===levelGoal)reactionMilestone();
-    else reactionQuestion();
-  }
-  function enableAdvance(label){
-    locked=true;
-    [...slots,...chips,check].forEach(button=>button.disabled=true);
-    hint.hidden=true;
-    action.hidden=false;
-    action.classList.remove('secondary');
-    action.textContent=label;
-    action.onclick=advance;
-    action.focus();
-  }
-  function showWorking(caption){
-    const symbols=[...new Set(formulas.flatMap(f=>[...atomCounts(f).keys()]))];
-    function sumTerms(side,offset,symbol){
-      const terms=side.map((f,i)=>({n:atomCounts(f).get(symbol)||0,c:coefficients[i+offset]})).filter(t=>t.n);
-      const sum=terms.reduce((total,t)=>total+t.c*t.n,0);
-      return terms.map(t=>t.c+' × '+t.n).join(' + ')+' = '+sum;
-    }
-    return '<table class="count-table"><caption>'+caption+'</caption><thead><tr><th scope="col">Element</th><th scope="col">Links</th><th scope="col">Rechts</th></tr></thead><tbody>'+
-      symbols.map(symbol=>'<tr><th scope="row">'+symbol+'</th><td>'+sumTerms(left,0,symbol)+'</td><td>'+sumTerms(right,left.length,symbol)+'</td></tr>').join('')+'</tbody></table>';
-  }
-  function showHint(){
-    independent=false;
-    action.hidden=false;
-    feedback.className='reaction-feedback reaction-incorrect';
-    const differences=countDifferences(left,right,coefficients);
-    if(!differences.length){
-      feedback.textContent='De atoomaantallen zijn in balans. Controleer of je alle getallen nog door hetzelfde gehele getal kunt delen.';
-      return;
-    }
-    const first=differences[0];
-    const name=reactionAtomNames.get(first.element)||first.element;
-    feedback.innerHTML='<strong>Tel eerst de atomen van '+name+' ('+first.element+').</strong><ul>'+
-      differences.map(d=>'<li>'+d.element+' · links '+d.left+', rechts '+d.right+'</li>').join('')+
-      '</ul>Verander een getal vóór een formule. Tel daarna ook de andere atoomsoorten opnieuw.';
-  }
-  hint.onclick=showHint;
-  action.onclick=()=>{
-    solution.forEach((value,i)=>setCoefficient(slots[i],value));
-    feedback.className='reaction-feedback';
-    feedback.innerHTML=showWorking('Uitwerking met de kleinste gehele getallen')+
-      '<span>In elke berekening vermenigvuldig je het getal vóór de formule met het aantal atomen van deze soort in de formule.</span>';
-    enableAdvance('Volgende vergelijking');
-  };
-  let checkedThisQuestion=false;
-  check.onclick=()=>{
-    if(locked)return;
-    const balanced=countDifferences(left,right,coefficients).length===0;
-    const factor=coefficients[0]/solution[0];
-    const canSimplify=balanced&&factor>1&&coefficients.every((c,i)=>c===factor*solution[i]);
-    markActivity(balanced&&!canSimplify);
-    if(!checkedThisQuestion){
-      checkedThisQuestion=true;
-      countAssignment(balanced&&!canSimplify);
-    }
-    if(!balanced){showHint();return;}
-    if(canSimplify){
-      independent=false;
-      action.hidden=false;
-      feedback.className='reaction-feedback reaction-incorrect';
-      feedback.textContent='Je atoomtelling klopt. Alle coëfficiënten zijn deelbaar door '+factor+'. Deel elk getal door '+factor+' en controleer opnieuw.';
-      return;
-    }
-    if(independent)independentCount++;
-    updateCount();
-    feedback.className='reaction-feedback reaction-correct';
-    feedback.innerHTML='<strong>'+(independent?'In één keer goed!':'Goed hersteld met hulp!')+'</strong>'+showWorking('Controle per element');
-    enableAdvance(independentCount===levelGoal?'Bekijk je resultaat':'Volgende vergelijking');
-  };
-  app.querySelector('.back').onclick=()=>{
-    reactionMenu();
-  };
-  focusTitle();
-}
-
-function bindCoefficientDrag(chip,drop,select){
-  let pointer, startX, startY, ghost, target, handledDrag=false;
-  function removeGhost(){
-    target?.classList.remove('drop-target');
-    target=undefined;
-    ghost?.remove();
-    ghost=undefined;
-    pointer=undefined;
-  }
-  chip.addEventListener('pointerdown',event=>{
-    if(event.button!==0||pointer!==undefined)return;
-    handledDrag=false;
-    pointer=event.pointerId;
-    startX=event.clientX;
-    startY=event.clientY;
-    chip.setPointerCapture(pointer);
-  });
-  chip.addEventListener('pointermove',event=>{
-    if(event.pointerId!==pointer)return;
-    if(!ghost){
-      if(Math.hypot(event.clientX-startX,event.clientY-startY)<8)return;
-      handledDrag=true;
-      ghost=document.createElement('span');
-      ghost.className='coefficient-ghost';
-      ghost.setAttribute('aria-hidden','true');
-      ghost.textContent=chip.textContent;
-      document.body.append(ghost);
-    }
-    ghost.style.left=event.clientX+'px';
-    ghost.style.top=event.clientY+'px';
-    const slot=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-slot]');
-    if(slot===target)return;
-    target?.classList.remove('drop-target');
-    target=slot;
-    target?.classList.add('drop-target');
-  });
-  chip.addEventListener('pointerup',event=>{
-    if(event.pointerId!==pointer)return;
-    if(ghost){
-      const slot=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-slot]');
-      if(slot)drop(slot);
-    }
-    removeGhost();
-  });
-  chip.addEventListener('pointercancel',removeGhost);
-  chip.addEventListener('lostpointercapture',removeGhost);
-  chip.onclick=event=>{
-    if(handledDrag&&event.detail!==0){
-      handledDrag=false;
-      return;
-    }
-    select();
   };
 }
 
-function reactionMilestone(){
-  const next=availableReactionLevels()[reactionLevel+1];
-  const title=next?'Vier zelfstandig opgelost! Wil je een niveau verder?':grade===1?'Niveau Gemiddeld afgerond!':'Meesterproef afgerond!';
-  const detail=next?'Je volgende niveau is '+next.title+'.':'Je hebt vier vergelijkingen zelfstandig opgelost op het niveau '+availableReactionLevels()[reactionLevel].title+'.';
-  app.innerHTML='<h1 tabindex="-1">'+title+'</h1><section class="panel"><p>'+detail+'</p>'+
-    '<div class="actions">'+(next?'<button type="button" id="level-up">Ja, naar '+next.title+'</button>':'')+
-    '<button type="button" id="same-level" class="secondary">Verder op dit niveau</button>'+
-    '<button type="button" id="reaction-menu" class="secondary">Naar het oefenmenu</button></div></section>';
-  if(next)app.querySelector('#level-up').onclick=()=>startReactions(reactionLevel+1);
-  app.querySelector('#same-level').onclick=()=>{
-    independentCount=0;
-    reactionQuestion();
+/* ---------- Derde klas · systematische naamgeving ---------- */
+const SYS_FORMULES = SYSTEMATISCH.map(x => x[0]);
+const SYS_NAMEN = SYSTEMATISCH.map(x => x[1]);
+const VOORVOEGSEL_TABEL = `<div class="voorvoegsels" aria-label="Voorvoegsels">
+  <span><b>mono</b> = 1</span><span><b>di</b> = 2</span><span><b>tri</b> = 3</span><span><b>tetra</b> = 4</span></div>
+  <p class="klein">Bij het eerste element laat je mono weg: CO heet koolstofmono-oxide, niet monokoolstofmono-oxide.</p>`;
+function maakSysteemVraag(item, richting) {
+  const [f, naam] = item;
+  // Alleen voorvoegsels tot en met tetra (zoals in de les)
+  const formuleVarianten = x => formuleVariantenAlle(x).filter(v => Object.values(telAtomen(v)).every(n => n <= 4));
+  const uitleg = `<b>${esc(naam)}</b> = ${F(f)}.<br>${systeemUitleg(f)}`;
+  if (richting === "ns") {
+    return {
+      vraag: `Wat is de formule van <b>${esc(naam)}</b>?`, opdracht: `Typ de formule van ${naam}.`,
+      juist: f, type: "formule", uitleg,
+      opties: () => [f, ...kiesAfleiders(f, [[formuleVarianten(f), 2], [meestGelijkend(f, SYS_FORMULES, 3), 1]], SYS_FORMULES)],
+      hint: g => hintFormule(f, g, { naam, systeem: true })
+    };
+  }
+  // Namen bij denkfouten: verkeerd aantal, en mono vooraan laten staan
+  const fout = {};
+  for (const v of formuleVarianten(f)) { const n = maakSysteemNaam(v); if (n) fout[n] = v; }
+  const eerste = [...f.matchAll(/([A-Z][a-z]?)(\d*)/g)][0];
+  if (!eerste[2]) fout["mono" + naam] = f;
+  for (const [ff, nn] of SYSTEMATISCH) fout[nn] = ff;
+  const zoek = invoer => { const k = Object.keys(fout).find(n => naamKlopt(invoer, n)); return k ? [k, fout[k]] : null; };
+  return {
+    vraag: `Wat is de systematische naam van ${F(f)}?`, opdracht: "Typ de systematische naam van deze stof.",
+    juist: naam, type: "naam", uitleg, zoekNaam: x => { const z = zoek(x); return z ? [z[0]] : null; },
+    opties: () => [naam, ...kiesAfleiders(naam, [
+      [Object.keys(fout).filter(n => n.startsWith("mono")), 1],
+      [Object.keys(fout).filter(n => !n.startsWith("mono") && !SYS_NAMEN.includes(n)), 1],
+      [meestGelijkend(f, SYS_FORMULES, 3).map(x => SYSTEMATISCH.find(s => s[0] === x)[1]), 2]
+    ], SYS_NAMEN)],
+    hint: g => {
+      if (normNaam(g).startsWith("mono") && !naam.startsWith("mono")) return "Bij het eerste element laat je mono weg.";
+      const z = zoek(g);
+      if (!z) return "Controleer de spelling. Gebruik mono, di, tri of tetra voor het aantal atomen en laat mono weg bij het eerste element.";
+      return hintFormule(f, z[1], { systeem: true });
+    }
   };
-  app.querySelector('#reaction-menu').onclick=home;
-  focusTitle();
+}
+
+/* ==========================================================================
+   STOFTRAINER · SCHERMEN EN BEDIENING
+   ========================================================================== */
+
+/* ---------- Onderdelen per klas ---------- */
+const ONDERDELEN = {
+  elementen39: {
+    klas: 1, soort: "ronde", titel: "Elementnamen en symbolen",
+    doel: "Ken de 39 elementen van de leslijst. Bij ijzer hoort Fe, bij Fe hoort ijzer.",
+    items: ELEMENTEN_39, maak: (it, r) => maakElementVraag(it, r), typen: false,
+    richtingen: [["ns", "Naam → symbool", "Bij ijzer kies je Fe"], ["sn", "Symbool → naam", "Bij Fe kies je ijzer"]]
+  },
+  phases: {klas:1, soort:"leer", titel:"Fasen en faseovergangen", doel:"Benoem de zes faseovergangen en kies de begin- en eindfase."},
+  atom: {klas:1, soort:"leer", titel:"De bouw van een atoom", doel:"Zoom in van een watermolecuul tot de quarks in een proton of neutron."},
+  uitdaging: {
+    klas: 1, soort: "uitdaging", titel: "De 118-elementenuitdaging",
+    doel: "Alle 118 elementen door elkaar. Hoe ver kom je voordat je foutgrens op is?"
+  },
+  reacties1: {
+    klas: 1, soort: "reacties", titel: "Reactievergelijkingen kloppend maken",
+    doel: "Zet getallen vóór de formules tot links en rechts evenveel atomen staan. Niveaus Instap en Gemiddeld."
+  },
+  ontleedbaar: {
+    klas: 3, soort: "ronde", titel: "Ontleedbare stoffen",
+    doel: "16 stoffen van de leslijst. Water is H₂O, koolstofdioxide is CO₂.",
+    items: ONTLEEDBAAR, maak: maakOntleedbaarVraag, typen: true,
+    richtingen: [["ns", "Naam → formule", "Bij water kies je H₂O"], ["sn", "Formule → naam", "Bij NH₃ kies je ammoniak"]]
+  },
+  nietontleedbaar: {
+    klas: 3, soort: "ronde", titel: "Niet-ontleedbare stoffen",
+    doel: "36 stoffen. Ken het verschil tussen het elementsymbool O en de stofformule O₂.",
+    items: NIET_ONTLEEDBAAR, maak: maakNietOntleedbaarVraag, typen: true,
+    richtingen: [["nf", "Naam → stofformule", "Bij chloor kies je Cl₂"], ["fn", "Stofformule → naam", "Bij Br₂ kies je broom"],
+      ["ne", "Naam → elementsymbool", "Bij zuurstof kies je O"]]
+  },
+  systematisch: {
+    klas: 3, soort: "ronde", titel: "Systematische naamgeving",
+    doel: "Mono, di, tri en tetra geven het aantal atomen aan. N₂O₄ is distikstoftetraoxide.",
+    items: SYSTEMATISCH, maak: maakSysteemVraag, typen: true, extra: VOORVOEGSEL_TABEL,
+    richtingen: [["ns", "Naam → formule", "Bij koolstofdioxide kies je CO₂"], ["sn", "Formule → naam", "Bij SO₃ kies je zwaveltrioxide"]]
+  },
+  reacties3: {
+    klas: 3, soort: "reacties", titel: "Reactievergelijkingen kloppend maken",
+    doel: "Van Startpunt via Doorbouwen naar de Meesterproef met haakjes en grote coëfficiënten."
+  }
+};
+const VRAGEN_PER_RONDE = 10;
+const BEWAAR_UITDAGING = "stoftrainer-uitdaging-v1";
+const BEWAAR_BESTE = "stoftrainer-uitdaging-beste";
+
+/* ---------- Toestand ---------- */
+const S = {
+  klas: null, scherm: "start", onderdeel: null,
+  instellingen: {},           // per onderdeel: {richting, vorm, stand}
+  ronde: null,
+  teller: nieuweTeller(),
+  reactie: null, reactieVoortgang: {},
+  uitdagingFeedback: null
+};
+
+/* ---------- Opslag (veilig, ook als de browser het blokkeert) ---------- */
+const opslag = {
+  lees(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  schrijf(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  wis(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+
+/* ---------- Anonieme registratie voor het docentendashboard ---------- */
+/* Deze zelfstandige proefversie gebruikt uitsluitend de teller op het scherm. */
+function registreer(opgave, goed) {
+  if (telEerstePoging(S.teller, opgave, goed)) toonTeller();
+}
+function toonTeller() {
+  for (const k of ["totaal", "goed", "fout"])
+    document.querySelectorAll(`[data-teller="${k}"]`).forEach(e => { e.textContent = S.teller[k]; });
+}
+
+/* ---------- Hulpjes ---------- */
+const hoofd = () => document.getElementById("hoofd");
+function kruimels(stappen) {
+  return `<nav class="kruimels" aria-label="Terug naar">${stappen.map(([actie, label]) =>
+    `<button type="button" class="kruimel" data-actie="${actie}">${label}</button>`).join("")}</nav>`;
+}
+function navKlas() { return ["naarKlas", "← Klas kiezen"]; }
+function navMenu() { return ["naarMenu", "← Oefenmenu"]; }
+function navInst() { return ["naarInstellingen", "← Instellingen"]; }
+function teken(html, focusSel) {
+  const m = hoofd();
+  m.innerHTML = html;
+  window.scrollTo({ top: 0 });
+  const f = m.querySelector(focusSel || "h2");
+  if (f) { if (!f.hasAttribute("tabindex") && !/^(BUTTON|INPUT|A)$/.test(f.tagName)) f.setAttribute("tabindex", "-1"); f.focus({ preventScroll: true }); }
+}
+function optieHTML(v, waarde) { return v.type === "formule" ? F(waarde) : esc(waarde); }
+
+/* ==========================================================================
+   STARTSCHERM EN MENU
+   ========================================================================== */
+function toonStart() {
+  S.scherm = "start"; S.klas = null;
+  teken(`
+  <section class="start">
+    <h2>In welke klas zit je?</h2>
+    <div class="klasknoppen">
+      <button type="button" class="klasknop" data-actie="kiesKlas" data-klas="1">
+        <span class="groot">Eerste klas</span><span>Elementen, atomen, faseovergangen en reactievergelijkingen</span></button>
+      <button type="button" class="klasknop" data-actie="kiesKlas" data-klas="3">
+        <span class="groot">Derde klas</span><span>Stoffen, formules, naamgeving en reactievergelijkingen</span></button>
+    </div>
+    <div class="infoblok">
+      <h3>Je voortgang</h3>
+      <p>Je voortgang wordt automatisch in deze browser bewaard. Open je de Stoftrainer opnieuw, dan ga je verder waar je was gebleven. De teller telt alleen je eerste antwoord op elke vraag.</p>
+    </div>
+  </section>`);
+}
+function toonMenu() {
+  S.scherm = "menu"; S.onderdeel = null;
+  const kaarten = Object.entries(ONDERDELEN).filter(([, o]) => o.klas === S.klas);
+  teken(`${kruimels([navKlas()])}
+  <h2>Oefenmenu · ${S.klas === 1 ? "eerste" : "derde"} klas</h2>
+  <p class="intro">Kies waarmee je wilt oefenen.</p>
+  <div class="kaarten">${kaarten.map(([id, o]) => `
+    <button type="button" class="kaart" data-actie="kiesOnderdeel" data-id="${id}">
+      <span class="kaarttitel">${o.titel}</span><span class="kaartdoel">${o.doel}</span></button>`).join("")}
+  </div>`);
+}
+
+/* ==========================================================================
+   INSTELLINGEN EN GEWONE OEFENRONDES
+   ========================================================================== */
+const SCHRIJFINSTRUCTIE = `<div class="schrijfinstructie">
+  <h3>Zo typ je je antwoord</h3>
+  <ul>
+    <li>Elk elementsymbool begint met een <b>hoofdletter</b>; een eventuele tweede letter is <b>klein</b>, zoals in <span class="f">Fe</span> en <span class="f">Cl</span>.</li>
+    <li>Typ indices als gewone cijfers. Voor <span class="f">CO<sub>2</sub></span> typ je <kbd>CO2</kbd>.</li>
+    <li>Laat de faseaanduiding weg: dus geen (s), (l) of (g).</li>
+    <li>Let op: <span class="f">Co</span> is kobalt en <span class="f">CO</span> is koolstofmono-oxide. Bij namen maken hoofdletters niet uit.</li>
+  </ul></div>`;
+function instellingen(id) {
+  const o = ONDERDELEN[id];
+  if (!S.instellingen[id]) S.instellingen[id] = { richting: o.richtingen[0][0], vorm: "mc", stand: "oefen" };
+  return S.instellingen[id];
+}
+function toonInstellingen() {
+  S.scherm = "instellingen";
+  const id = S.onderdeel, o = ONDERDELEN[id], inst = instellingen(id);
+  const radio = (naam, waarde, label, uitleg, gekozen) => `
+    <label class="keuze"><input type="radio" name="${naam}" value="${waarde}" ${gekozen ? "checked" : ""}>
+      <span><b>${label}</b>${uitleg ? `<small>${uitleg}</small>` : ""}</span></label>`;
+  teken(`${kruimels([navMenu(), navKlas()])}
+  <h2>${o.titel}</h2>
+  <p class="intro">${o.doel}</p>
+  ${o.extra || ""}
+  <form class="instellingen" data-form="start">
+    <fieldset><legend>Richting</legend>
+      ${o.richtingen.map(([w, l, u]) => radio("richting", w, l, u, inst.richting === w)).join("")}
+      ${radio("richting", "mix", "Door elkaar", "Alle richtingen gemengd", inst.richting === "mix")}
+    </fieldset>
+    ${o.typen ? `<fieldset><legend>Vraagvorm</legend>
+      ${radio("vorm", "mc", "Meerkeuze", "Kies uit vier antwoorden", inst.vorm === "mc")}
+      ${radio("vorm", "typ", "Typ het juiste antwoord", "Je typt zelf de naam, formule of het symbool", inst.vorm === "typ")}
+    </fieldset>` : ""}
+    <fieldset><legend>Manier van oefenen</legend>
+      ${radio("stand", "oefen", "Oefenen", "Na een fout krijg je een hint en een tweede poging", inst.stand === "oefen")}
+      ${radio("stand", "test", "Zelftest", "Geen hulp tijdens de ronde, alle feedback aan het einde", inst.stand === "test")}
+    </fieldset>
+    <div id="typinstructie" ${inst.vorm === "typ" && o.typen ? "" : "hidden"}>${SCHRIJFINSTRUCTIE}</div>
+    <button type="submit" class="knop hoofdknop">Start ronde van ${VRAGEN_PER_RONDE} vragen</button>
+  </form>`);
+}
+function nieuweRonde(bron) {
+  const id = S.onderdeel, o = ONDERDELEN[id], inst = instellingen(id);
+  const richtingen = o.richtingen.map(r => r[0]);
+  let lijst;
+  if (bron) lijst = bron.map(q => ({ item: q.item, richting: q.richting }));
+  else lijst = schud(o.items).slice(0, VRAGEN_PER_RONDE).map(item => ({ item, richting: inst.richting === "mix" ? kies(richtingen) : inst.richting }));
+  S.ronde = {
+    herhaling: !!bron, vorm: o.typen ? inst.vorm : "mc", stand: inst.stand, i: 0,
+    vragen: lijst.map(x => ({ ...x, def: o.maak(x.item, x.richting), pogingen: [], status: "open" }))
+  };
+  toonVraag();
+}
+function toonVraag() {
+  S.scherm = "ronde";
+  const R = S.ronde, q = R.vragen[R.i], v = q.def;
+  if (R.vorm === "mc" && !q.opties) q.opties = schud([...new Set(v.opties())]);
+  const voortgang = `<div class="voortgang" aria-label="Vraag ${R.i + 1} van ${R.vragen.length}">
+    <span>Vraag ${R.i + 1} van ${R.vragen.length}${R.herhaling ? " · herhaling" : ""} · ${R.stand === "oefen" ? "oefenen" : "zelftest"}</span>
+    <div class="balk"><div style="width:${(R.i / R.vragen.length) * 100}%"></div></div></div>`;
+  let invoer;
+  if (R.vorm === "mc") {
+    invoer = `<div class="opties" role="group" aria-label="Antwoorden">${q.opties.map((w, i) =>
+      `<button type="button" class="optie" data-actie="kies" data-i="${i}"><span class="nr" aria-hidden="true">${i + 1}</span><span class="w">${optieHTML(v, w)}</span></button>`).join("")}</div>
+      <p class="klein toetsen">Tip: je kunt ook de toetsen 1 tot en met ${q.opties.length} gebruiken.</p>`;
+  } else {
+    invoer = `<details class="instructie-kort"><summary>Zo typ je je antwoord</summary>${SCHRIJFINSTRUCTIE}</details>
+    <form class="typvorm" data-form="typ" autocomplete="off">
+      <label for="antwoord">${esc(v.opdracht)}</label>
+      <div class="typrij">
+        <input id="antwoord" name="antwoord" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button type="submit" class="knop">Controleer</button>
+      </div></form>`;
+  }
+  teken(`${kruimels([navInst(), navMenu(), navKlas()])}
+    ${voortgang}
+    <h2 class="vraag">${v.vraag}</h2>
+    ${invoer}
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div id="verder" class="verder"></div>`, R.vorm === "typ" ? "#antwoord" : "h2");
+}
+function beantwoord(waarde) {
+  const R = S.ronde, q = R.vragen[R.i], v = q.def;
+  if (q.status !== "open" && q.status !== "hint") return;
+  const goed = v.type === "formule" ? normFormule(waarde) === v.juist : naamKlopt(waarde, v.juist);
+  q.pogingen.push(waarde);
+  registreer(q, goed);
+  const fb = document.getElementById("feedback");
+  const markeer = (w, klasse) => {
+    document.querySelectorAll(".optie").forEach((b, i) => { if (q.opties && q.opties[i] === w) b.classList.add(klasse); });
+  };
+  const afronden = () => {
+    document.querySelectorAll(".optie").forEach(b => { b.disabled = true; });
+    const inp = document.getElementById("antwoord");
+    if (inp) inp.readOnly = true;
+    document.querySelectorAll(".typvorm button").forEach(b => { b.disabled = true; });
+    const laatste = R.i === R.vragen.length - 1;
+    document.getElementById("verder").innerHTML =
+      `<button type="button" class="knop hoofdknop" data-actie="volgende">${laatste ? "Bekijk je resultaat" : "Volgende vraag"}</button>`;
+    document.querySelector("[data-actie=volgende]").focus();
+  };
+
+  if (R.stand === "test") {
+    q.status = goed ? "goed1" : "gemist";
+    markeer(waarde, "gekozen");
+    fb.innerHTML = `<p class="neutraal">Antwoord opgeslagen. Je ziet aan het einde wat goed was.</p>`;
+    return afronden();
+  }
+  if (goed) {
+    q.status = q.pogingen.length === 1 ? "goed1" : "goed2";
+    markeer(waarde, "goed");
+    fb.innerHTML = `<div class="melding goed"><p><b>${q.status === "goed1" ? "Goed!" : "Goed, na de hint!"}</b></p><p>${v.uitleg}</p></div>`;
+    return afronden();
+  }
+  if (q.pogingen.length === 1) {
+    q.status = "hint";
+    markeer(waarde, "fout");
+    document.querySelectorAll(".optie.fout").forEach(b => { b.disabled = true; b.setAttribute("aria-label", "Fout gekozen"); });
+    const hint = R.vorm === "typ" ? typHint(v, waarde) : v.hint(waarde);
+    fb.innerHTML = `<div class="melding hint"><p><b>Nog niet goed.</b> ${hint}</p><p>Probeer het nog een keer.</p></div>`;
+    const inp = document.getElementById("antwoord");
+    if (inp) { inp.focus(); inp.select(); }
+    return;
+  }
+  q.status = "gemist";
+  markeer(waarde, "fout");
+  markeer(v.juist, "goed");
+  fb.innerHTML = `<div class="melding fout"><p><b>Helaas.</b> Het juiste antwoord is ${optieHTML(v, v.juist)}.</p><p>${v.uitleg}</p></div>`;
+  afronden();
+}
+/* Hint bij een getypt antwoord: eerst typfouten in de schrijfwijze, dan inhoud */
+function typHint(v, invoer) {
+  if (v.type === "formule") {
+    const t = normFormule(invoer);
+    if (/\((s|l|g|aq)\)\s*$/i.test(t)) return "Laat de faseaanduiding weg. Typ alleen de formule, bijvoorbeeld CO2.";
+    if (t.toLowerCase() === v.juist.toLowerCase())
+      return "Let op hoofdletters en kleine letters. Elk symbool begint met een hoofdletter; een tweede letter is klein. <span class='f'>Co</span> is kobalt, <span class='f'>CO</span> is koolstofmono-oxide.";
+    return v.hint(t);
+  }
+  return v.hint(invoer.trim());
+}
+function toonResultaat() {
+  S.scherm = "resultaat";
+  const R = S.ronde;
+  const n1 = R.vragen.filter(q => q.status === "goed1").length;
+  const n2 = R.vragen.filter(q => q.status === "goed2").length;
+  const mis = R.vragen.filter(q => q.status === "gemist").length;
+  const eersteFout = R.vragen.filter(q => q.status !== "goed1");
+  const lijst = R.stand === "test" ? `<h3>Jouw antwoorden</h3><ol class="nakijk">${R.vragen.map(q => {
+    const v = q.def, ok = q.status === "goed1";
+    return `<li class="${ok ? "ok" : "nok"}"><p class="nv">${v.vraag}</p>
+      <p><span class="teken" aria-hidden="true">${ok ? "✓" : "✗"}</span> Jouw antwoord: ${optieHTML(v, q.pogingen[0] || "—")}${ok ? " — goed" : ` — juist is ${optieHTML(v, v.juist)}`}</p>
+      ${ok ? "" : `${q.pogingen[0] ? `<p class="klein"><b>Tip:</b> ${R.vorm === "typ" ? typHint(v, q.pogingen[0]) : v.hint(q.pogingen[0])}</p>` : ""}<p class="klein">${v.uitleg}</p>`}</li>`;
+  }).join("")}</ol>` : "";
+  teken(`${kruimels([navInst(), navMenu(), navKlas()])}
+  <h2>Resultaat${R.herhaling ? " van de herhaling" : ""}</h2>
+  <div class="scores">
+    <div class="score s-goed"><span class="getal">${n1}</span><span>in één keer goed</span></div>
+    <div class="score s-hint"><span class="getal">${n2}</span><span>na een hint goed</span></div>
+    <div class="score s-fout"><span class="getal">${mis}</span><span>gemist</span></div>
+  </div>
+  <div class="knoppenrij">
+    ${eersteFout.length ? `<button type="button" class="knop hoofdknop" data-actie="herhaalFout">Herhaal de ${eersteFout.length} ${eersteFout.length === 1 ? "vraag" : "vragen"} die de eerste keer fout ging${eersteFout.length === 1 ? "" : "en"}</button>` : `<p class="melding goed">Alles in één keer goed. Knap!</p>`}
+    <button type="button" class="knop" data-actie="nieuweRonde">Nieuwe ronde</button>
+    <button type="button" class="knop licht" data-actie="naarInstellingen">Andere instellingen</button>
+  </div>
+  ${lijst}`);
+}
+
+/* ==========================================================================
+   118-ELEMENTENUITDAGING
+   ========================================================================== */
+function toonUitdagingStart(bevestig) {
+  S.scherm = "uitdagingStart";
+  const st = opslag.lees(BEWAAR_UITDAGING);
+  const beste = opslag.lees(BEWAAR_BESTE);
+  const bezig = st && st.status === "bezig" && st.versie === 1;
+  teken(`${kruimels([navMenu(), navKlas()])}
+  <h2>De 118-elementenuitdaging</h2>
+  <p class="intro">Alle 118 elementen komen in willekeurige volgorde voorbij, met vragen over namen én symbolen.
+  Een goed antwoord haalt het element uit de rij. Bij een fout komt dezelfde vraag later terug, meestal na drie andere elementen.
+  Je gaat door tot alle 118 goed zijn, of tot je meer fouten maakt dan je had gekozen.</p>
+  ${beste ? `<p class="klein">Jouw beste score in deze browser: ${beste.goed} van 118${beste.gewonnen ? " (uitgespeeld!)" : ""}.</p>` : ""}
+  ${bezig ? `
+    <div class="infoblok">
+      <h3>Je hebt een poging bewaard</h3>
+      <p><b>${st.goed.length} van 118</b> goed · <b>${st.fouten}</b> van ${st.toegestaan} toegestane fouten gemaakt.</p>
+      <div class="knoppenrij">
+        <button type="button" class="knop hoofdknop" data-actie="uitdagingHervat">Hervatten</button>
+        ${bevestig ? `<button type="button" class="knop gevaar" data-actie="uitdagingWeg">Ja, gooi deze poging weg</button>
+          <button type="button" class="knop licht" data-actie="uitdagingStart">Nee, toch niet</button>`
+        : `<button type="button" class="knop licht" data-actie="uitdagingOpnieuw">Opnieuw beginnen</button>`}
+      </div>
+    </div>` : `
+    <form class="instellingen" data-form="uitdaging">
+      <fieldset><legend>Hoeveel fouten mag je maken?</legend>
+        ${[3, 5, 8].map((n, i) => `<label class="keuze"><input type="radio" name="fouten" value="${n}" ${i === 1 ? "checked" : ""}>
+          <span><b>${n} fouten</b><small>Na de ${n === 3 ? "derde" : n === 5 ? "vijfde" : "achtste"} fout mag je verder; bij de ${n === 3 ? "vierde" : n === 5 ? "zesde" : "negende"} ben je af.</small></span></label>`).join("")}
+      </fieldset>
+      <button type="submit" class="knop hoofdknop">Start de uitdaging</button>
+    </form>`}`);
+}
+function toonUitdagingVraag() {
+  S.scherm = "uitdaging";
+  const st = opslag.lees(BEWAAR_UITDAGING) || S.uitdaging;
+  S.uitdaging = st;
+  if (st.status !== "bezig") return toonUitdagingEinde();
+  const vr = st.wachtrij[0];
+  const v = maakUitdagingVraag(vr.s, vr.r);
+  S.uitdagingVraag = { vr, v, opties: schud([...new Set(v.opties())]), beantwoord: false };
+  tekenUitdaging();
+}
+function uitdagingKop(st) {
+  return `<div class="uitdagingkop">
+    <div><span class="groot">${st.goed.length}</span> van 118 goed
+      <div class="balk"><div style="width:${st.goed.length / 118 * 100}%"></div></div></div>
+    <div class="foutstand ${st.fouten >= st.toegestaan ? "rand" : ""}">Fouten: <span class="groot">${st.fouten}</span> van ${st.toegestaan} toegestaan</div>
+  </div>`;
+}
+function tekenUitdaging(feedback) {
+  S.uitdagingFeedback = feedback || "";
+  const st = S.uitdaging, U = S.uitdagingVraag, v = U.v;
+  teken(`${kruimels([navMenu(), navKlas()])}
+    ${uitdagingKop(st)}
+    <h2 class="vraag">${v.vraag}</h2>
+    <div class="opties" role="group" aria-label="Antwoorden">${U.opties.map((w, i) =>
+      `<button type="button" class="optie ${U.beantwoord && w === v.juist ? "goed" : ""} ${U.beantwoord && w === U.gekozen && w !== v.juist ? "fout" : ""}"
+        data-actie="uitdagingKies" data-i="${i}" ${U.beantwoord ? "disabled" : ""}><span class="nr" aria-hidden="true">${i + 1}</span><span class="w">${optieHTML(v, w)}</span></button>`).join("")}</div>
+    <div id="feedback" class="feedback" aria-live="polite">${feedback || ""}</div>
+    <div class="verder">${U.beantwoord ? `<button type="button" class="knop hoofdknop" data-actie="uitdagingVolgende">${st.status === "bezig" ? "Volgende vraag" : "Bekijk je resultaat"}</button>` : ""}</div>
+    <p class="klein">Je poging wordt na elk antwoord in deze browser bewaard. Je kunt later verdergaan.</p>`,
+    U.beantwoord ? "[data-actie=uitdagingVolgende]" : "h2");
+}
+function uitdagingKies(i) {
+  const st = S.uitdaging, U = S.uitdagingVraag;
+  if (U.beantwoord) return;
+  const w = U.opties[i], goed = w === U.v.juist;
+  U.beantwoord = true; U.gekozen = w;
+  registreer(U, goed);
+  verwerkUitdaging(st, goed);
+  if (st.status === "bezig") opslag.schrijf(BEWAAR_UITDAGING, st);
+  else {
+    opslag.wis(BEWAAR_UITDAGING);
+    const beste = opslag.lees(BEWAAR_BESTE);
+    if (!beste || st.goed.length > beste.goed) opslag.schrijf(BEWAAR_BESTE, { goed: st.goed.length, gewonnen: st.status === "gewonnen" });
+  }
+  const fb = goed ? `<div class="melding goed"><p><b>Goed!</b> ${U.v.uitleg}</p></div>`
+    : `<div class="melding fout"><p><b>Fout.</b> Het juiste antwoord is ${optieHTML(U.v, U.v.juist)}. ${U.v.uitleg}</p>
+       <p>${st.status === "verloren" ? "Dat was één fout te veel." : st.fouten === st.toegestaan ? "Let op: je volgende fout is er één te veel." : "Deze vraag komt straks terug."}</p></div>`;
+  tekenUitdaging(fb);
+}
+function toonUitdagingEinde() {
+  S.scherm = "uitdagingEinde";
+  const st = S.uitdaging;
+  const gewonnen = st.status === "gewonnen";
+  teken(`${kruimels([navMenu(), navKlas()])}
+  <h2>${gewonnen ? "Uitgespeeld: alle 118 elementen goed!" : "De uitdaging is voorbij"}</h2>
+  ${uitdagingKop(st)}
+  <p class="intro">${gewonnen ? `Je hebt alle 118 elementen goed beantwoord, met ${st.fouten} ${st.fouten === 1 ? "fout" : "fouten"}. Indrukwekkend!`
+    : `Je maakte meer dan ${st.toegestaan} fouten. Je had <b>${st.goed.length} van de 118</b> elementen goed.`}</p>
+  <div class="knoppenrij">
+    <button type="button" class="knop hoofdknop" data-actie="uitdagingStart">Nieuwe poging</button>
+    <button type="button" class="knop licht" data-actie="naarMenu">Terug naar het oefenmenu</button>
+  </div>`);
+}
+
+/* ==========================================================================
+   REACTIEVERGELIJKINGEN KLOPPEND MAKEN
+   ========================================================================== */
+function voortgangNiveau(id) { return S.reactieVoortgang[S.klas + "-" + id] || (S.reactieVoortgang[S.klas + "-" + id] = { zelf: 0, hulp: 0, getoond: false, gezien: [] }); }
+function toonNiveaus() {
+  S.scherm = "niveaus";
+  const niveaus = NIVEAUS[S.klas];
+  teken(`${kruimels([navMenu(), navKlas()])}
+  <h2>Reactievergelijkingen kloppend maken</h2>
+  <p class="intro">Zet getallen (coëfficiënten) vóór de formules, zodat links en rechts van de pijl van elk element evenveel atomen staan.
+  De kleine getallen ín de formules (indices) liggen vast. Los vier vergelijkingen zelfstandig op om een niveau af te ronden.</p>
+  <div class="kaarten">${niveaus.map((n, i) => {
+    const vg = voortgangNiveau(n.id);
+    return `<button type="button" class="kaart" data-actie="kiesNiveau" data-i="${i}">
+      <span class="kaarttitel">${i + 1}. ${n.naam}</span><span class="kaartdoel">${n.uitleg}</span>
+      ${vg.zelf || vg.hulp ? `<span class="kaartstand">Zelfstandig: ${Math.min(vg.zelf, 4)} van 4 · met hulp: ${vg.hulp}</span>` : ""}</button>`;
+  }).join("")}</div>`);
+}
+function kiesVergelijking(niveauIndex) {
+  const niveau = NIVEAUS[S.klas][niveauIndex];
+  const pool = REACTIES[niveau.lijst];
+  const vg = voortgangNiveau(niveau.id);
+  let kandidaten = pool.map((_, i) => i).filter(i => !vg.gezien.includes(i));
+  if (!kandidaten.length) { vg.gezien = vg.gezien.slice(-3); kandidaten = pool.map((_, i) => i).filter(i => !vg.gezien.includes(i)); }
+  const idx = kies(kandidaten);
+  vg.gezien.push(idx);
+  const eq = pool[idx];
+  const max = Math.max(9, ...pool.map(v => Math.max(...v.c)));
+  S.reactie = {
+    niveauIndex, niveau, eq, max: max > 9 ? 20 : 9,
+    coef: eq.c.map(() => null), pogingen: 0, hulp: false, opgelost: false,
+    geselecteerd: null, feedback: "", uitwerking: false
+  };
+  tekenReactie();
+}
+function coefWaarden() { return S.reactie.coef.map(c => c || 1); }
+function tekenReactie(focusSel) {
+  S.scherm = "reactie";
+  const R = S.reactie, eq = R.eq, vg = voortgangNiveau(R.niveau.id);
+  const stoffen = eq.r.concat(eq.p);
+  const slot = i => `<button type="button" class="slot ${R.coef[i] ? "gevuld" : ""}" data-actie="slot" data-i="${i}" ${R.opgelost ? "disabled" : ""}
+    aria-label="Coëfficiënt voor ${formuleTekst(stoffen[i])}: ${R.coef[i] || "leeg (1)"}">${R.coef[i] || ""}</button>`;
+  const kant = (lijst, start) => lijst.map((f, j) => `<span class="stof">${slot(start + j)}<span class="f">${formuleHTML(f)}</span></span>`).join(`<span class="plus">+</span>`);
+  const chips = Array.from({ length: R.max }, (_, i) => i + 1).map(n =>
+    `<button type="button" class="chip ${R.geselecteerd === n ? "actief" : ""}" data-getal="${n}" aria-pressed="${R.geselecteerd === n}" ${R.opgelost ? "disabled" : ""}>${n}</button>`).join("");
+  teken(`${kruimels([["naarNiveaus", "← Niveaus"], navMenu(), navKlas()])}
+  <div class="niveaukop"><h2>${R.niveau.naam}</h2>
+    <span class="stand">Zelfstandig opgelost: <b>${Math.min(vg.zelf, 4)} van 4</b> · met hulp: <b>${vg.hulp}</b></span></div>
+  <p class="klein">Sleep een getal naar een vakje, of kies eerst een getal en dan een vakje. Met het toetsenbord: ga naar een vakje en typ een getal; Backspace maakt het leeg. Een leeg vakje telt als 1.</p>
+  <div class="vergelijking" aria-label="Reactievergelijking">${kant(eq.r, 0)}<span class="pijl" aria-label="geeft">→</span>${kant(eq.p, eq.r.length)}</div>
+  <div class="chips" role="group" aria-label="Getallen">${chips}</div>
+  <div class="knoppenrij">
+    ${R.opgelost ? `<button type="button" class="knop hoofdknop" data-actie="volgendeVergelijking">Volgende vergelijking</button>`
+      : `<button type="button" class="knop hoofdknop" data-actie="controleer">Controleer</button>
+         <button type="button" class="knop licht" data-actie="wisCoef">Maak alles leeg</button>
+         <button type="button" class="knop licht" data-actie="uitwerking">${R.uitwerking ? "Verberg uitwerking" : "Toon uitwerking per element"}</button>`}
+  </div>
+  <div id="feedback" class="feedback" aria-live="polite">${R.feedback}</div>
+  ${R.uitwerking ? uitwerkingHTML() : ""}`, focusSel || "h2");
+}
+function telTabel(b, alleenScheef) {
+  return `<table class="teltabel"><thead><tr><th scope="col">Element</th><th scope="col">Links</th><th scope="col">Rechts</th><th scope="col"><span class="sr">Klopt</span></th></tr></thead><tbody>
+    ${b.elementen.map(e => { const ok = (b.links[e] || 0) === (b.rechts[e] || 0);
+      return `<tr class="${ok ? "ok" : "nok"} ${e === b.start ? "start" : ""}"><th scope="row">${e} <span class="klein">${SYMBOOL_NAAR_NAAM[e] || ""}</span></th><td>${b.links[e] || 0}</td><td>${b.rechts[e] || 0}</td><td>${ok ? "✓" : "✗"}</td></tr>`; }).join("")}
+  </tbody></table>`;
+}
+function controleer() {
+  const R = S.reactie;
+  if (R.opgelost) return;
+  R.pogingen++;
+  const b = beoordeelVergelijking(R.eq.r, R.eq.p, coefWaarden());
+  const goed = b.resultaat === "goed";
+  registreer(R, goed);
+  const vg = voortgangNiveau(R.niveau.id);
+  if (goed) {
+    R.opgelost = true; R.uitwerking = false;
+    const zelf = R.pogingen === 1 && !R.hulp;
+    if (zelf) vg.zelf++; else vg.hulp++;
+    R.feedback = `<div class="melding goed"><p><b>${zelf ? "In één keer zelfstandig opgelost!" : "Goed hersteld met hulp!"}</b> Van elk element staan links en rechts evenveel atomen.</p>${telTabel(b)}</div>`;
+    if (vg.zelf >= 4 && !vg.getoond) { vg.getoond = true; return toonNiveauResultaat(); }
+    return tekenReactie("[data-actie=volgendeVergelijking]");
+  }
+  R.hulp = true;
+  if (b.resultaat === "vereenvoudig") {
+    R.feedback = `<div class="melding hint"><p><b>Bijna!</b> Alle aantallen kloppen, maar alle coëfficiënten zijn deelbaar door ${b.deler}. Vereenvoudig de verhouding: deel alle getallen door ${b.deler}.</p>${telTabel(b)}</div>`;
+  } else {
+    R.feedback = `<div class="melding hint"><p><b>Nog niet in balans.</b> Begin met tellen bij <b>${b.start}</b> (${SYMBOOL_NAAR_NAAM[b.start]}). Hieronder zie je de aantallen links en rechts.</p>${telTabel(b)}</div>`;
+  }
+  tekenReactie("#feedback");
+}
+function uitwerkingHTML() {
+  const R = S.reactie, eq = R.eq, stoffen = eq.r.concat(eq.p);
+  const regels = uitwerkVolgorde(eq.r, eq.p).map(e => {
+    const kant = (lijst, start) => {
+      const delen = lijst.map((f, j) => [f, start + j]).filter(([f]) => telAtomen(f)[e])
+        .map(([f, i]) => `${eq.c[i]} × ${F(f)} geeft ${eq.c[i] * telAtomen(f)[e]}`);
+      const tot = lijst.reduce((s, f, j) => s + (telAtomen(f)[e] || 0) * eq.c[start + j], 0);
+      return delen.length > 1 ? `${delen.join(" en ")}, samen <b>${tot}</b>` : `${delen[0]} → <b>${tot}</b>`;
+    };
+    return `<li><b>${e}</b> (${SYMBOOL_NAAR_NAAM[e]}-atomen)<br>links: ${kant(eq.r, 0)}<br>rechts: ${kant(eq.p, eq.r.length)} ✓</li>`;
+  }).join("");
+  const kloppend = stoffen.map((f, i) => (eq.c[i] > 1 ? eq.c[i] + " " : "") + F(f));
+  return `<div class="uitwerking"><h3>Uitwerking per element</h3>
+    <p class="klein">Werk de elementen in deze volgorde af. Begin met een element dat in weinig stoffen voorkomt; waterstof en zuurstof doe je meestal als laatste.</p>
+    <ol>${regels}</ol>
+    <p>Kloppende vergelijking: ${kloppend.slice(0, eq.r.length).join(" + ")} → ${kloppend.slice(eq.r.length).join(" + ")}</p>
+    <p class="klein">Vul de getallen zelf in en controleer. Omdat je de uitwerking hebt bekeken, telt deze vergelijking als ‘goed hersteld met hulp’.</p></div>`;
+}
+function toonNiveauResultaat() {
+  S.scherm = "niveauResultaat";
+  const R = S.reactie, vg = voortgangNiveau(R.niveau.id);
+  const volgende = NIVEAUS[S.klas][R.niveauIndex + 1];
+  teken(`${kruimels([["naarNiveaus", "← Niveaus"], navMenu(), navKlas()])}
+  <h2>Niveau ${R.niveau.naam} afgerond!</h2>
+  <div class="scores">
+    <div class="score s-goed"><span class="getal">${vg.zelf}</span><span>in één keer zelfstandig opgelost</span></div>
+    <div class="score s-hint"><span class="getal">${vg.hulp}</span><span>goed hersteld met hulp</span></div>
+  </div>
+  <div class="knoppenrij">
+    ${volgende ? `<button type="button" class="knop hoofdknop" data-actie="kiesNiveau" data-i="${R.niveauIndex + 1}">Door naar ${volgende.naam}</button>`
+      : `<p class="melding goed">Dit was het hoogste niveau. Topprestatie!</p>`}
+    <button type="button" class="knop" data-actie="kiesNiveau" data-i="${R.niveauIndex}">Blijf oefenen op ${R.niveau.naam}</button>
+    <button type="button" class="knop licht" data-actie="naarNiveaus">Kies een ander niveau</button>
+  </div>`);
+}
+function zetCoef(i, n) {
+  const R = S.reactie;
+  if (!R || R.opgelost) return;
+  R.coef[i] = n || null;
+  const s = document.querySelector(`.slot[data-i="${i}"]`);
+  if (s) {
+    s.textContent = n || "";
+    s.classList.toggle("gevuld", !!n);
+    const stoffen = R.eq.r.concat(R.eq.p);
+    s.setAttribute("aria-label", `Coëfficiënt voor ${formuleTekst(stoffen[i])}: ${n || "leeg (1)"}`);
+  }
+}
+function selecteerChip(n) {
+  const R = S.reactie;
+  R.geselecteerd = R.geselecteerd === n ? null : n;
+  document.querySelectorAll(".chip").forEach(c => {
+    const aan = +c.dataset.getal === R.geselecteerd;
+    c.classList.toggle("actief", aan); c.setAttribute("aria-pressed", aan);
+  });
+  document.querySelectorAll(".slot").forEach(s => s.classList.toggle("wacht", !!R.geselecteerd));
+}
+
+/* Slepen met muis, pen of vinger (pointer events) */
+let sleep = null;
+function sleepStart(e) {
+  S._negeerKlik = false;
+  const chip = e.target.closest(".chip");
+  if (!chip || chip.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+  sleep = { chip, n: +chip.dataset.getal, x: e.clientX, y: e.clientY, actief: false, id: e.pointerId };
+}
+function sleepBeweeg(e) {
+  if (!sleep || e.pointerId !== sleep.id) return;
+  if (!sleep.actief && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) > 6) {
+    sleep.actief = true;
+    sleep.geest = document.createElement("div");
+    sleep.geest.className = "geest"; sleep.geest.textContent = sleep.n;
+    document.body.appendChild(sleep.geest);
+  }
+  if (sleep.actief) {
+    e.preventDefault();
+    sleep.geest.style.left = e.clientX + "px"; sleep.geest.style.top = e.clientY + "px";
+    const doel = doelOnder(e.clientX, e.clientY);
+    document.querySelectorAll(".slot.doel").forEach(s => { if (s !== doel) s.classList.remove("doel"); });
+    if (doel) doel.classList.add("doel");
+  }
+}
+function doelOnder(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const s = el && el.closest(".slot");
+  return s && !s.disabled ? s : null;
+}
+function sleepEinde(e) {
+  if (!sleep || e.pointerId !== sleep.id) return;
+  if (sleep.actief) {
+    const doel = doelOnder(e.clientX, e.clientY);
+    sleep.geest.remove();
+    document.querySelectorAll(".slot.doel").forEach(s => s.classList.remove("doel"));
+    if (doel) zetCoef(+doel.dataset.i, sleep.n);
+    // Alleen de klik die direct op het loslaten volgt negeren
+    S._negeerKlik = true; setTimeout(() => { S._negeerKlik = false; }, 0);
+  }
+  sleep = null;
+}
+function sleepAfbreken() { if (sleep && sleep.geest) sleep.geest.remove(); document.querySelectorAll(".slot.doel").forEach(s => s.classList.remove("doel")); sleep = null; }
+
+/* ==========================================================================
+   GEBEURTENISSEN
+   ========================================================================== */
+function kiesOnderdeel(id) {
+  S.onderdeel = id;
+  const o = ONDERDELEN[id];
+  if (o.soort === "leer") return recallMenu(id);
+  if (o.soort === "ronde") return toonInstellingen();
+  if (o.soort === "uitdaging") return toonUitdagingStart();
+  return toonNiveaus();
+}
+const ACTIES = {
+  naarLeerrondes: () => recallMenu(S.onderdeel),
+  kiesKlas: b => { S.klas = +b.dataset.klas; toonMenu(); },
+  naarKlas: () => toonStart(),
+  naarMenu: () => toonMenu(),
+  naarInstellingen: () => toonInstellingen(),
+  naarNiveaus: () => toonNiveaus(),
+  kiesOnderdeel: b => kiesOnderdeel(b.dataset.id),
+  kies: b => { const R = S.ronde, q = R.vragen[R.i]; beantwoord(q.opties[+b.dataset.i]); },
+  volgende: () => { const R = S.ronde; if (R.i < R.vragen.length - 1) { R.i++; toonVraag(); } else toonResultaat(); },
+  herhaalFout: () => nieuweRonde(S.ronde.vragen.filter(q => q.status !== "goed1")),
+  nieuweRonde: () => nieuweRonde(),
+  uitdagingStart: () => toonUitdagingStart(),
+  uitdagingOpnieuw: () => toonUitdagingStart(true),
+  uitdagingWeg: () => { opslag.wis(BEWAAR_UITDAGING); toonUitdagingStart(); },
+  uitdagingHervat: () => toonUitdagingVraag(),
+  uitdagingKies: b => uitdagingKies(+b.dataset.i),
+  uitdagingVolgende: () => toonUitdagingVraag(),
+  kiesNiveau: b => kiesVergelijking(+b.dataset.i),
+  controleer: () => controleer(),
+  wisCoef: () => { S.reactie.coef = S.reactie.coef.map(() => null); S.reactie.feedback = ""; tekenReactie(".slot"); },
+  uitwerking: () => { const R = S.reactie; R.uitwerking = !R.uitwerking; if (R.uitwerking) R.hulp = true; tekenReactie(R.uitwerking ? ".uitwerking h3" : "h2"); },
+  volgendeVergelijking: () => kiesVergelijking(S.reactie.niveauIndex),
+  slot: b => {
+    const R = S.reactie, i = +b.dataset.i;
+    if (R.geselecteerd) { zetCoef(i, R.geselecteerd); }
+    else if (R.coef[i]) zetCoef(i, null);
+    else b.closest(".vergelijking") && document.querySelector(".chip") && (document.querySelector("#feedback").innerHTML =
+      `<p class="neutraal">Kies eerst een getal hieronder, of typ een getal terwijl dit vakje geselecteerd is.</p>`);
+  }
+};
+
+function koppel() {
+  const m = hoofd();
+  m.addEventListener("click", e => {
+    if (S._negeerKlik) return;
+    const chip = e.target.closest(".chip");
+    if (chip && !chip.disabled) return selecteerChip(+chip.dataset.getal);
+    const b = e.target.closest("[data-actie]");
+    if (b && !b.disabled && ACTIES[b.dataset.actie]) ACTIES[b.dataset.actie](b);
+  });
+  m.addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, soort = f.dataset.form;
+    if (soort === "start") {
+      const inst = instellingen(S.onderdeel), d = new FormData(f);
+      inst.richting = d.get("richting") || inst.richting;
+      inst.vorm = d.get("vorm") || "mc";
+      inst.stand = d.get("stand") || "oefen";
+      nieuweRonde();
+    } else if (soort === "typ") {
+      const inp = f.querySelector("input");
+      if (inp.readOnly) return;
+      if (!inp.value.trim()) { document.getElementById("feedback").innerHTML = `<p class="neutraal">Typ eerst een antwoord.</p>`; return; }
+      beantwoord(inp.value);
+    } else if (soort === "uitdaging") {
+      const n = +new FormData(f).get("fouten") || 5;
+      S.uitdaging = nieuweUitdaging(n);
+      opslag.schrijf(BEWAAR_UITDAGING, S.uitdaging);
+      toonUitdagingVraag();
+    }
+  });
+  m.addEventListener("change", e => {
+    if (e.target.name === "vorm") { const t = document.getElementById("typinstructie"); if (t) t.hidden = e.target.value !== "typ"; }
+  });
+  m.addEventListener("pointerdown", sleepStart);
+  window.addEventListener("pointermove", sleepBeweeg, { passive: false });
+  window.addEventListener("pointerup", sleepEinde);
+  window.addEventListener("pointercancel", sleepAfbreken);
+
+  /* Toetsenbord: cijfers kiezen een antwoord; in een vakje zetten ze de coëfficiënt */
+  let typBuffer = "", typTijd = 0;
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const doel = e.target;
+    if (doel.classList && doel.classList.contains("slot") && !doel.disabled) {
+      const i = +doel.dataset.i;
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        const nu = Date.now();
+        typBuffer = (nu - typTijd < 900 && typBuffer.length < 2) ? typBuffer + e.key : e.key;
+        typTijd = nu;
+        const n = Math.min(+typBuffer, 99);
+        zetCoef(i, n > 0 ? n : null);
+      } else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); zetCoef(i, null); }
+      return;
+    }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(doel.tagName)) return;
+    if (/^[1-9]$/.test(e.key)) {
+      const opties = [...document.querySelectorAll(".optie")];
+      const b = opties[+e.key - 1];
+      if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    }
+  });
 }
 
 // Korte leerrondes voor hoofdstuk 1 van de brugklas.
@@ -1274,18 +1678,16 @@ const recallTopics={
 };
 
 function recallMenu(key){
-  const topic=recallTopics[key];
-  const sections=topic.sections.map((section,i)=>'<button class="choice" data-section="'+i+'">'+section.title+'<small>'+section.cards.length+' vragen</small></button>').join('');
-  app.innerHTML='<button class="back" id="topic-back">Terug naar eerste klas</button><h1 tabindex="-1">'+topic.title+'</h1><p>Kies een korte ronde of oefen alle onderdelen achter elkaar.</p><div class="recall-rounds">'+sections+'<button data-section="all">Alle onderdelen oefenen</button></div>';
-  app.querySelector('#topic-back').onclick=home;
-  app.querySelectorAll('[data-section]').forEach(button=>button.onclick=()=>{
-    const all=button.dataset.section==='all';
-    const selected=all?topic.sections:[topic.sections[Number(button.dataset.section)]];
-    const deck=selected.flatMap(section=>shuffled(section.cards).map(card=>({card,section,retry:false})));
-    const round={key,deck,total:deck.length,position:0,firstCorrect:0,mastered:0};
-    drawRecallQuestion(round);
+  S.scherm = "leerrondes";
+  const topic = recallTopics[key];
+  const sections = topic.sections.map((section,i) =>
+    '<button class="kaart" type="button" data-section="'+i+'"><span class="kaarttitel">'+section.title+'</span><span class="kaartstand">'+section.cards.length+' vragen</span></button>').join('');
+  teken(kruimels([navMenu()])+'<h2>'+topic.title+'</h2><p class="intro">Kies een korte ronde of oefen alle onderdelen achter elkaar.</p><div class="kaarten">'+sections+'</div><div class="knoppenrij"><button type="button" class="knop hoofdknop" data-section="all">Alle onderdelen oefenen</button></div>');
+  hoofd().querySelectorAll('[data-section]').forEach(button=>button.onclick=()=>{
+    const selected=button.dataset.section==='all'?topic.sections:[topic.sections[Number(button.dataset.section)]];
+    const deck=selected.flatMap(section=>schud(section.cards).map(card=>({card,section,retry:false})));
+    drawRecallQuestion({key,deck,total:deck.length,position:0,firstCorrect:0,mastered:0});
   });
-  focusTitle();
 }
 function recallModelMarkup(name, forIdentification=false){
   const model=recallModels[name];
@@ -1307,14 +1709,17 @@ function normalizeRecall(value){
   return value.trim().toLocaleLowerCase('nl').replace(/[.!?]+$/,'').replace(/^(een|het|de)\s+/,'').replace(/\s+/g,' ').trim();
 }
 function drawRecallQuestion(round){
+  S.leerronde=round;
+  S.scherm="leervraag";
   if(round.position>=round.deck.length){recallSummary(round);return;}
   const {card,section,retry}=round.deck[round.position];
+  const app=hoofd();
   let controls;
   if(card.model)controls=recallModelMarkup(card.model);
   else if(card.pair)controls='<div class="phase-pair">'+recallPhaseSelect('from','Beginfase')+recallPhaseSelect('to','Eindfase')+'</div>';
-  else controls='<label for="recall-answer">Jouw antwoord</label><input id="recall-answer" required autocomplete="off" aria-labelledby="recall-prompt">';
+  else controls='<div class="typvorm"><label for="recall-answer">Jouw antwoord</label><div class="typrij"><input id="recall-answer" required autocomplete="off" aria-labelledby="recall-prompt"></div></div>';
   if(card.illustration)controls=recallModelMarkup(card.illustration,true)+controls;
-  app.innerHTML='<button class="back" id="round-back">Terug naar de rondes</button><h1 tabindex="-1">'+recallTopics[round.key].title+'</h1><section class="panel recall-panel"><div class="recall-heading"><b>'+section.title+'</b><div class="recall-progress"><small class="credit">'+round.mastered+' van '+round.total+' beheerst</small><progress max="'+round.total+'" value="'+round.mastered+'" aria-label="Beheerste vragen"></progress></div></div>'+(retry?'<small class="recall-repeat">Herhalingsvraag</small>':'')+'<h2 class="prompt" tabindex="-1" id="recall-prompt">'+card.prompt+'</h2><form>'+controls+'<div class="actions">'+(card.model?'':'<button type="submit">Controleer</button>')+'<button class="secondary" type="button" id="reveal">Ik weet het nog niet</button></div></form><div aria-live="polite" id="recall-feedback"></div><button hidden id="recall-next">Volgende vraag</button><details style="margin-top:16px"><summary>Lees de uitleg over dit onderdeel</summary><p>'+section.guide+'</p></details></section>';
+  teken(kruimels([navMenu(),["naarLeerrondes","← Oefenrondes"]])+'<section class="recall-panel"><div class="recall-heading"><b>'+section.title+'</b><div class="recall-progress"><small>'+round.mastered+' van '+round.total+' beheerst</small><progress max="'+round.total+'" value="'+round.mastered+'" aria-label="Beheerste vragen"></progress></div></div>'+(retry?'<small class="recall-repeat">Herhalingsvraag</small>':'')+'<h2 class="vraag" id="recall-prompt" tabindex="-1">'+card.prompt+'</h2><form>'+controls+'<div class="knoppenrij">'+(card.model?'':'<button class="knop hoofdknop" type="submit">Controleer</button>')+'<button class="knop licht" type="button" id="reveal">Ik weet het nog niet</button></div></form><div aria-live="polite" id="recall-feedback"></div><button class="knop hoofdknop" hidden id="recall-next">Volgende vraag</button><details class="instructie-kort"><summary>Lees de uitleg over dit onderdeel</summary><p>'+section.guide+'</p></details></section>','#recall-prompt');
   if(card.hint){
     const prompt=app.querySelector('#recall-prompt');
     const note=document.createElement('small');
@@ -1325,29 +1730,33 @@ function drawRecallQuestion(round){
     prompt.setAttribute('aria-describedby',note.id);
     app.querySelector('#recall-answer')?.setAttribute('aria-describedby',note.id);
   }
-  app.querySelector('#round-back').onclick=()=>recallMenu(round.key);
   app.querySelector('#recall-prompt').focus();
   const form=app.querySelector('form');
   let answered=false;
   function finish(correct){
     if(answered)return;
     answered=true;
+    round.deck[round.position].correct=correct;
     if(!retry){
       if(correct)round.firstCorrect++;
-      countAssignment(correct);
-      markActivity(correct);
+      registreer(round.deck[round.position],correct);
     }
     if(correct)round.mastered++;
     else{
       // Na drie andere vragen, of eerder wanneer de ronde bijna klaar is.
       round.deck.splice(Math.min(round.position+4,round.deck.length),0,{card,section,retry:true});
     }
+    toonAntwoord(correct);
+  }
+  function toonAntwoord(correct){
     form.querySelectorAll('input,select,button').forEach(el=>{el.disabled=true;});
     if(card.model)form.querySelectorAll('[data-target]').forEach(dot=>{
       if(dot.dataset.target===card.target)dot.classList.add('correct-dot');
     });
+    app.querySelector('.recall-progress small').textContent=round.mastered+' van '+round.total+' beheerst';
+    app.querySelector('.recall-progress progress').value=round.mastered;
     const reply=app.querySelector('#recall-feedback');
-    reply.className='recall-result'+(correct?'':' missed');
+    reply.className='melding '+(correct?'goed':'hint');
     reply.innerHTML='<strong>'+(correct?'Goed!':'Het antwoord is '+card.answers[0]+'.')+'</strong><p>'+card.explanation+'</p>'+(correct?'':'<small>Deze vraag komt terug.</small>');
     const next=app.querySelector('#recall-next');
     next.hidden=false;
@@ -1365,14 +1774,118 @@ function drawRecallQuestion(round){
     finish(card.answers.some(answer=>normalizeRecall(answer)===normalizeRecall(input.value)));
   };
   app.querySelector('#reveal').onclick=()=>finish(false);
+  const huidig=round.deck[round.position];
+  if(typeof huidig.correct==="boolean"){answered=true;toonAntwoord(huidig.correct);}
 }
 function recallSummary(round){
-  app.innerHTML='<h1 tabindex="-1">Ronde afgerond</h1><section class="panel"><b>'+recallTopics[round.key].title+'</b><p>'+round.firstCorrect+' van de '+round.total+' vragen in één keer goed.</p><p>Na het oefenen beheers je alle '+round.mastered+' vragen uit deze ronde.</p><div class="actions"><button id="another-round">Kies een ronde</button><button class="secondary" id="back-to-grade">Terug naar eerste klas</button></div></section>';
-  app.querySelector('#another-round').onclick=()=>recallMenu(round.key);
-  app.querySelector('#back-to-grade').onclick=home;
-  focusTitle();
+  S.scherm="leerresultaat";
+  teken(kruimels([navMenu()])+'<h2>Ronde afgerond</h2><div class="infoblok"><h3>'+recallTopics[round.key].title+'</h3><p>'+round.firstCorrect+' van de '+round.total+' vragen in één keer goed.</p><p>Je hebt alle '+round.mastered+' vragen goed beantwoord, inclusief de herhalingen.</p></div><div class="knoppenrij"><button class="knop hoofdknop" data-actie="naarLeerrondes">Kies een ronde</button><button class="knop" data-actie="naarMenu">Terug naar eerste klas</button></div>');
 }
 
-chooseGrade();
-sendActivity('bezoek');
-</script></html>
+const HERVAT_SLEUTEL = "stoftrainer.proefversie.voortgang.v1";
+function bewaarSessie(){
+  const {klas,scherm,onderdeel,teller,instellingen,reactieVoortgang} = S;
+  const sessie = {klas,scherm,onderdeel,teller,instellingen,reactieVoortgang};
+  if (scherm === "ronde" || scherm === "resultaat") {
+    sessie.ronde = {...S.ronde, vragen:S.ronde.vragen.map(({def,...vraag})=>vraag)};
+  }
+  if (scherm === "reactie" || scherm === "niveauResultaat") {
+    const {eq,niveau,feedback,...reactie}=S.reactie;
+    sessie.reactie={...reactie,vergelijking:REACTIES[niveau.lijst].indexOf(eq)};
+  }
+  if (scherm === "uitdaging" || scherm === "uitdagingEinde") {
+    sessie.uitdaging=S.uitdaging;
+    if(S.uitdagingVraag){
+      const {v,...vraag}=S.uitdagingVraag;
+      sessie.uitdagingVraag=vraag;
+    }
+  }
+  if (scherm === "leervraag" || scherm === "leerresultaat") {
+    const {deck,...ronde}=S.leerronde;
+    const delen=recallTopics[ronde.key].sections;
+    sessie.leerronde={...ronde,deck:deck.map(({card,section,retry,correct,geteld})=>({
+      deel:delen.indexOf(section),kaart:section.cards.indexOf(card),retry,correct,geteld
+    }))};
+  }
+  sessie.invoer=Array.from(hoofd().querySelectorAll("input,select"),el=>({
+    waarde:el.value,aangevinkt:el.checked
+  }));
+  try { localStorage.setItem(HERVAT_SLEUTEL,JSON.stringify(sessie)); }
+  catch { if(!document.getElementById("opslagmelding")){
+    const melding=document.createElement("p");
+    melding.id="opslagmelding"; melding.setAttribute("role","status");
+    melding.textContent="Deze browser kan je voortgang op dit moment niet bewaren.";
+    hoofd().before(melding);
+  }}
+}
+function hervatSessie(){
+  const x=opslag.lees(HERVAT_SLEUTEL);
+  if(!x)return false;
+  try {
+    Object.assign(S,{klas:x.klas,onderdeel:x.onderdeel,instellingen:x.instellingen,
+      teller:x.teller,reactieVoortgang:x.reactieVoortgang});
+    if(x.ronde){
+      S.ronde=x.ronde;
+      for(const q of S.ronde.vragen)q.def=ONDERDELEN[S.onderdeel].maak(q.item,q.richting);
+    }
+    if(x.reactie){
+      const niveau=NIVEAUS[S.klas][x.reactie.niveauIndex];
+      const eq=REACTIES[niveau.lijst][x.reactie.vergelijking];
+      let feedback="";
+      if(x.reactie.opgelost)feedback='<p class="melding goed">Deze vergelijking is opgelost.</p>';
+      else if(x.reactie.pogingen)feedback='<p class="melding hint">Je eerdere poging is bewaard. Controleer je coëfficiënten.</p>';
+      S.reactie={...x.reactie,niveau,eq,feedback};
+    }
+    if(x.leerronde){
+      const delen=recallTopics[x.leerronde.key].sections;
+      S.leerronde={...x.leerronde,deck:x.leerronde.deck.map(({deel,kaart,...rest})=>
+        ({...rest,section:delen[deel],card:delen[deel].cards[kaart]}))};
+    }
+    if(x.uitdaging)S.uitdaging=x.uitdaging;
+    if(x.uitdagingVraag){
+      const u=x.uitdagingVraag;
+      S.uitdagingVraag={...u,v:maakUitdagingVraag(u.vr.s,u.vr.r)};
+    }
+    S.scherm=x.scherm;
+    const schermen={
+      start:toonStart,menu:toonMenu,instellingen:toonInstellingen,resultaat:toonResultaat,
+      niveaus:toonNiveaus,reactie:tekenReactie,niveauResultaat:toonNiveauResultaat,
+      uitdagingStart:toonUitdagingStart,uitdagingEinde:toonUitdagingEinde,
+      uitdaging:()=>tekenUitdaging(S.uitdagingVraag.beantwoord?S.uitdagingVraag.v.uitleg:""),
+      leerrondes:()=>recallMenu(S.onderdeel),leervraag:()=>drawRecallQuestion(S.leerronde),
+      leerresultaat:()=>recallSummary(S.leerronde),
+      ronde:()=>{
+        const q=S.ronde.vragen[S.ronde.i];
+        const pogingen=q.pogingen;
+        q.status="open"; q.pogingen=[];
+        toonVraag();
+        // De eerder getelde eerste poging blijft gemarkeerd tijdens het herstellen van de feedback.
+        for(const antwoord of pogingen)beantwoord(antwoord);
+      }
+    };
+    schermen[x.scherm]();
+    hoofd().querySelectorAll("input,select").forEach((el,i)=>{
+      const veld=x.invoer?.[i];
+      if(!veld)return;
+      if(el.type==="radio" || el.type==="checkbox")el.checked=veld.aangevinkt;
+      else el.value=veld.waarde;
+    });
+    const uitleg=document.getElementById("typinstructie");
+    if(uitleg)uitleg.hidden=!hoofd().querySelector('input[name="vorm"][value="typ"]:checked');
+    return true;
+  } catch { opslag.wis(HERVAT_SLEUTEL); return false; }
+}
+/* ---------- Opstarten ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  koppel();
+  if(!hervatSessie())toonStart();
+  toonTeller();
+  document.getElementById("naarStart").addEventListener("click", () => toonStart());
+  for(const soort of ["click","change","input","submit","keydown","pointerup"]){
+    window.addEventListener(soort,bewaarSessie);
+  }
+});
+
+</script>
+</body>
+</html>
