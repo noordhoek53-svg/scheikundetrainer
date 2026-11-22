@@ -1178,6 +1178,12 @@ function typHint(v, invoer) {
 function toonResultaat() {
   S.scherm = "resultaat";
   const R = S.ronde;
+  if (R.stand === "test") {
+    for (const vraag of R.vragen) {
+      telEerstePoging(S.teller, vraag, vraag.status === "goed1");
+    }
+    toonTeller();
+  }
   const n1 = R.vragen.filter(q => q.status === "goed1").length;
   const n2 = R.vragen.filter(q => q.status === "goed2").length;
   const mis = R.vragen.filter(q => q.status === "gemist").length;
