@@ -4,5 +4,18 @@
       "source": "/docent",
       "destination": "/docent.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "scheikundige-elementen-en-molecuulf.vercel.app"
+        }
+      ],
+      "destination": "https://zlnode.nl/:path*",
+      "permanent": true
+    }
   ]
 }
