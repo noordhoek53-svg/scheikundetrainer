@@ -23,6 +23,8 @@ button{border:0;background:#123d34;color:#fff;font-weight:650;cursor:pointer}
 .live-times{display:flex;flex-wrap:wrap;gap:.65rem 2rem;margin:0 0 1rem;padding:.65rem .8rem;background:#edf3ef;border-radius:.6rem}
 .live-times dt{font-size:.9rem}
 .live-times dd{margin:0;font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums}
+.live-times dl,.live-times p{margin:0}
+.live-times p{align-self:center;font-size:.9rem}
 .klas{margin:1.5rem 0}
 .klas h3{margin:0}
 .tabel{width:100%;border-collapse:collapse;margin-top:.55rem}
@@ -46,10 +48,10 @@ button{border:0;background:#123d34;color:#fff;font-weight:650;cursor:pointer}
       <button>Toon activiteit</button>
     </form>
     <div id="dashboard" hidden>
-      <dl class="live-times">
-        <div><dt>Huidige tijd</dt><dd><time id="clock">–</time></dd></div>
-        <div><dt>Volgende update</dt><dd id="countdown">–</dd></div>
-      </dl>
+      <div class="live-times">
+        <dl><dt>Huidige tijd</dt><dd><time id="clock">–</time></dd></dl>
+        <p>Deze website wordt elke 5 seconden bijgewerkt.</p>
+      </div>
       <output id="count" aria-label="Actief aantal">–</output>
       <h2>Totalen sinds de update</h2>
       <dl class="totals">
@@ -84,7 +86,6 @@ const numberFormat = new Intl.NumberFormat('nl-NL');
 const status = document.querySelector('#status');
 const refreshInterval = 5000;
 const clock = document.querySelector('#clock');
-const countdown = document.querySelector('#countdown');
 const timeFormat = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 let session;
 let refreshTimer;
@@ -132,13 +133,10 @@ function showMetrics(data = {}) {
     element.textContent = Number.isFinite(value) ? numberFormat.format(value) : '–';
   }
 }
-function updateTimes() {
+function updateClock() {
   const now = Date.now();
   clock.textContent = timeFormat.format(now);
   clock.dateTime = new Date(now).toISOString();
-  if (!session || document.hidden) return;
-  const seconds = Math.ceil((session.nextRefresh - now) / 1000);
-  countdown.textContent = seconds > 0 ? seconds + ' s' : 'Bezig met ophalen…';
 }
 
 function closeDashboard() {
@@ -152,7 +150,7 @@ async function refresh(current) {
   if (!current || current !== session || current.loading || document.hidden) return;
   current.loading = true;
   current.nextRefresh = Date.now() + refreshInterval;
-  updateTimes();
+  updateClock();
   try {
     const response = await fetch('/api/activiteit', {
       headers: { Authorization: 'Bearer ' + current.code },
@@ -201,10 +199,10 @@ document.addEventListener('visibilitychange', () => {
   clearTimeout(refreshTimer);
   if (document.hidden) return;
   refresh(session);
-  updateTimes();
+  updateClock();
 });
-updateTimes();
-setInterval(updateTimes, 200);
+updateClock();
+setInterval(updateClock, 200);
 </script>
 </html>
 
