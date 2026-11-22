@@ -22,6 +22,11 @@ const classes = {
 const browserId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const profilesKey = group => breakdownKey + ':profielen:' + group;
 const classIds = Object.keys(classes);
+const browserCountKey = 'stoftrainer:browsers';
+const newTopicIds = {
+  elem: 'elementen39', fasen: 'phases', atoom: 'atom', e118: 'uitdaging', reac1: 'reacties1',
+  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3',
+};
 const answerEvent = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?::(goed|fout))?$/;
 
 function reply(data, status = 200) {
@@ -36,6 +41,8 @@ function reply(data, status = 200) {
 
 function canView(request, code) {
   const hash = value => createHash('sha256').update(value).digest();
+  const supplied = request.headers.get('x-docentcode');
+  if (supplied !== null) return timingSafeEqual(hash(supplied), hash(code));
   return timingSafeEqual(hash(request.headers.get('authorization') ?? ''), hash('Bearer ' + code));
 }
 
@@ -65,7 +72,9 @@ function readEvent(body) {
 
   let event;
   try { event = JSON.parse(body); } catch { return null; }
-  if (!event || typeof event.browser !== 'string' || !browserId.test(event.browser)) return null;
+  if (!event || typeof event !== 'object' || Array.isArray(event)) return null;
+  if (event.soort) return readUpdatedEvent(event);
+  if (typeof event.browser !== 'string' || !browserId.test(event.browser)) return null;
   if (event.type === 'bezoek') return event;
   if (event.klas !== 1 && event.klas !== 3) return null;
   if (event.type === 'klas') return event;
@@ -75,9 +84,29 @@ function readEvent(body) {
   return null;
 }
 
+function readUpdatedEvent(event) {
+  const browser = typeof event.browser === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(event.browser)
+    ? event.browser : undefined;
+  if (event.soort === 'bezoek') return { type: 'bezoek', browser };
+  if (event.soort === 'klas') {
+    if (![1, 3].includes(event.klas)) return null;
+    return { type: 'klas', klas: event.klas, browser };
+  }
+  const onderdeel = Object.hasOwn(newTopicIds, event.onderwerp) ? newTopicIds[event.onderwerp] : undefined;
+  if (event.soort === 'onderwerp' && onderdeel) return { type: 'onderdeel', onderdeel };
+  if (event.soort === 'antwoord' && typeof event.goed === 'boolean') {
+    return { type: 'antwoord', browser, onderdeel, resultaat: event.goed ? 'goed' : 'fout' };
+  }
+  return null;
+}
+
 function readBreakdown(fields, profiles) {
   const counts = new Map();
-  for (let i = 0; i < fields.length; i += 2) counts.set(fields[i], Number(fields[i + 1]));
+  if (Array.isArray(fields)) {
+    for (let i = 0; i < fields.length; i += 2) counts.set(fields[i], Number(fields[i + 1]));
+  } else if (fields) {
+    for (const [key, value] of Object.entries(fields)) counts.set(key, Number(value));
+  }
   const howMany = new Map(classIds.map((group, i) => [group, Number(profiles[i])]));
   return Object.entries(classes).map(([klas, { naam, onderdelen }]) => ({
     klas: Number(klas),
@@ -92,6 +121,20 @@ function readBreakdown(fields, profiles) {
       fout: counts.get(id + ':fout') ?? 0,
     })),
   }));
+}
+
+function updatedDashboard(klassen, actief, browsers, tijd) {
+  const breakdown = new Map(klassen.flatMap(klas => klas.onderdelen.map(item => [item.id, item])));
+  return {
+    nuActief: Number(actief),
+    browsers: Number(browsers ?? 0),
+    tijd,
+    perKlas: Object.fromEntries(klassen.map(({ klas, keuzes, profielen }) => [klas, { keuzes, browsers: profielen }])),
+    perOnderwerp: Object.fromEntries(Object.entries(newTopicIds).map(([id, key]) => {
+      const { keuzes, goed, fout } = breakdown.get(key);
+      return [id, { geopend: keuzes, goed, fout }];
+    })),
+  };
 }
 
 export default {
@@ -114,25 +157,33 @@ export default {
       if (!event) return reply({ error: 'Ongeldige melding' }, 400);
       if (event.type === 'bezoek') {
         commands.push(['HINCRBY', totalsKey, 'bezoeken', 1]);
+        if (event.browser) commands.push(['PFADD', browserCountKey, event.browser]);
       } else if (event.type === 'antwoord') {
-        commands.push(['ZADD', activityKey, 'GT', now, event.browser], ['PEXPIRE', activityKey, windowMs]);
+        if (event.browser) {
+          commands.push(['ZADD', activityKey, 'GT', now, event.browser], ['PEXPIRE', activityKey, windowMs]);
+        }
         if (event.resultaat) commands.push(['HINCRBY', totalsKey, event.resultaat, 1]);
         if (event.onderdeel) commands.push(['HINCRBY', breakdownKey, event.onderdeel + ':' + event.resultaat, 1]);
       } else {
         const group = event.type === 'klas' ? String(event.klas) : event.onderdeel;
         commands.push(['HINCRBY', breakdownKey, group + ':keuzes', 1]);
-        if (event.type === 'klas') commands.push(['PFADD', profilesKey(group), event.browser]);
+        if (event.type === 'klas' && event.browser) commands.push(['PFADD', profilesKey(group), event.browser]);
       }
     } else {
       commands.push(['ZCARD', activityKey], ['HMGET', totalsKey, 'goed', 'fout', 'bezoeken'],
-        ['HGETALL', breakdownKey], ...classIds.map(group => ['PFCOUNT', profilesKey(group)]));
+        ['HGETALL', breakdownKey], ['PFCOUNT', browserCountKey],
+        ...classIds.map(group => ['PFCOUNT', profilesKey(group)]));
     }
     try {
       const results = await execute(commands, url, token);
       if (isWrite) return reply(null, 204);
-      const [, actief, totals, fields, ...profiles] = results;
+      const [, actief, totals, fields, browsers, ...profiles] = results;
       const [goed, fout, bezoeken] = totals.map(value => Number(value ?? 0));
-      return reply({ actief, antwoorden: goed + fout, goed, fout, bezoeken, klassen: readBreakdown(fields ?? [], profiles) });
+      const klassen = readBreakdown(fields, profiles);
+      return reply({
+        actief, antwoorden: goed + fout, totaal: goed + fout, goed, fout, bezoeken, klassen,
+        ...updatedDashboard(klassen, actief, browsers, now),
+      });
     } catch {
       console.error('Stoftrainer: de Redis-opdracht voor ' + (isWrite ? 'het tellen' : 'het overzicht') + ' is mislukt.');
       return reply({ error: 'Teller tijdelijk onbereikbaar' }, 503);
