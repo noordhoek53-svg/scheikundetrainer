@@ -129,6 +129,7 @@ function updatedDashboard(klassen, actief, browsers, tijd) {
     nuActief: Number(actief),
     browsers: Number(browsers ?? 0),
     tijd,
+    uitsplitsingSinds: Date.parse('2026-11-22T18:29:42Z'),
     perKlas: Object.fromEntries(klassen.map(({ klas, keuzes, profielen }) => [klas, { keuzes, browsers: profielen }])),
     perOnderwerp: Object.fromEntries(Object.entries(newTopicIds).map(([id, key]) => {
       const { keuzes, goed, fout } = breakdown.get(key);
@@ -176,7 +177,7 @@ export default {
     }
     try {
       const results = await execute(commands, url, token);
-      if (isWrite) return reply(null, 204);
+      if (isWrite) return reply({ ok: true });
       const [, actief, totals, fields, browsers, ...profiles] = results;
       const [goed, fout, bezoeken] = totals.map(value => Number(value ?? 0));
       const klassen = readBreakdown(fields, profiles);
