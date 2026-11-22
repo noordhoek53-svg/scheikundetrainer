@@ -984,9 +984,24 @@ const opslag = {
 };
 
 /* ---------- Anonieme registratie voor het docentendashboard ---------- */
-/* Deze zelfstandige proefversie gebruikt uitsluitend de teller op het scherm. */
+const ACTIVITEIT_BROWSER = "stoftrainer-activiteit-browser";
+let activiteitBrowser;
+function meldActiviteit(type, gegevens = {}) {
+  if (location.protocol !== "https:" || typeof crypto.randomUUID !== "function") return;
+  activiteitBrowser ??= opslag.lees(ACTIVITEIT_BROWSER) || crypto.randomUUID();
+  opslag.schrijf(ACTIVITEIT_BROWSER, activiteitBrowser);
+  fetch("/api/activiteit", {
+    method: "POST",
+    body: JSON.stringify({ type, browser: activiteitBrowser, ...gegevens }),
+    keepalive: true
+  }).catch(() => {
+    // Bij een verbindingsfout kan de leerling gewoon verder oefenen.
+  });
+}
 function registreer(opgave, goed) {
-  if (telEerstePoging(S.teller, opgave, goed)) toonTeller();
+  if (!telEerstePoging(S.teller, opgave, goed)) return;
+  toonTeller();
+  meldActiviteit("antwoord", { klas: S.klas, onderdeel: S.onderdeel, resultaat: goed ? "goed" : "fout" });
 }
 function toonTeller() {
   for (const k of ["totaal", "goed", "fout"])
@@ -1028,6 +1043,7 @@ function toonStart() {
     <div class="infoblok">
       <h3>Je voortgang</h3>
       <p>Je voortgang wordt automatisch in deze browser bewaard. Open je de Stoftrainer opnieuw, dan ga je verder waar je was gebleven. De teller telt alleen je eerste antwoord op elke vraag.</p>
+      <p>Het docentenoverzicht telt klassenkeuzes, geopende onderdelen en goede of foute antwoorden per onderdeel. Daarvoor stuurt de app een willekeurige browsercode mee. Je naam en je ingevulde antwoord worden niet meegestuurd.</p>
     </div>
   </section>`);
 }
@@ -1223,9 +1239,8 @@ function toonResultaat() {
   const R = S.ronde;
   if (R.stand === "test") {
     for (const vraag of R.vragen) {
-      telEerstePoging(S.teller, vraag, vraag.status === "goed1");
+      registreer(vraag, vraag.status === "goed1");
     }
-    toonTeller();
   }
   const n1 = R.vragen.filter(q => q.status === "goed1").length;
   const n2 = R.vragen.filter(q => q.status === "goed2").length;
@@ -1546,6 +1561,7 @@ function sleepAfbreken() { if (sleep && sleep.geest) sleep.geest.remove(); docum
 function kiesOnderdeel(id) {
   S.onderdeel = id;
   const o = ONDERDELEN[id];
+  meldActiviteit("onderdeel", { klas: S.klas, onderdeel: id });
   if (o.soort === "leer") return recallMenu(id);
   if (o.soort === "ronde") return toonInstellingen();
   if (o.soort === "uitdaging") return toonUitdagingStart();
@@ -1553,7 +1569,11 @@ function kiesOnderdeel(id) {
 }
 const ACTIES = {
   naarLeerrondes: () => recallMenu(S.onderdeel),
-  kiesKlas: b => { S.klas = +b.dataset.klas; toonMenu(); },
+  kiesKlas: b => {
+    S.klas = +b.dataset.klas;
+    meldActiviteit("klas", { klas: S.klas });
+    toonMenu();
+  },
   naarKlas: () => toonStart(),
   naarMenu: () => toonMenu(),
   naarInstellingen: () => toonInstellingen(),
@@ -1984,6 +2004,7 @@ document.addEventListener("DOMContentLoaded", () => {
   koppel();
   if(!hervatSessie())toonStart();
   toonTeller();
+  meldActiviteit("bezoek");
   document.getElementById("naarStart").addEventListener("click", () => toonStart());
   document.getElementById("resetVoortgang").addEventListener("click", resetVoortgang);
   for(const soort of ["click","change","input","submit","keydown","pointerup"]){

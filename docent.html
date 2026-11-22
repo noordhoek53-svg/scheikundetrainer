@@ -6,8 +6,8 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf3ef;color:#122c27;font:1rem/1.5 system-ui,sans-serif}
-header{background:#123d34;color:#fff;padding:1rem max(1rem,calc((100% - 36rem)/2));font-weight:750}
-main{max-width:38rem;margin:3rem auto;padding:0 1rem}
+header{background:#123d34;color:#fff;padding:1rem max(1rem,calc((100% - 48rem)/2));font-weight:750}
+main{max-width:50rem;margin:3rem auto;padding:0 1rem}
 .card{padding:1.5rem;border:1px solid #becfc6;border-radius:1rem;background:#fff}
 h1{line-height:1.15;margin:0 0 .75rem}
 p{margin:.5rem 0}
@@ -20,6 +20,16 @@ button{border:0;background:#123d34;color:#fff;font-weight:650;cursor:pointer}
 .totals div{background:#edf3ef;border-radius:.6rem;padding:.65rem .8rem}
 .totals dt{font-size:.9rem}
 .totals dd{margin:0;font-size:1.55rem;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.klas{margin:1.5rem 0}
+.klas h3{margin:0}
+.tabel{width:100%;border-collapse:collapse;margin-top:.55rem}
+.tabel th,.tabel td{padding:.5rem .35rem;border-bottom:1px solid #dbe7e0;text-align:right;vertical-align:top}
+.tabel th:first-child{text-align:left;padding-left:0}
+.tabel td{font-variant-numeric:tabular-nums}
+@media(max-width:36rem){
+  main{margin:1.25rem auto}
+  .card{padding:1rem}
+}
 #status{color:#36544b;font-size:.9rem}
 </style>
 <header>Stoftrainer · Docent</header>
@@ -41,6 +51,11 @@ button{border:0;background:#123d34;color:#fff;font-weight:650;cursor:pointer}
         <div><dt>Goede antwoorden</dt><dd id="total-correct">–</dd></div>
         <div><dt>Foute antwoorden</dt><dd id="total-wrong">–</dd></div>
       </dl>
+      <section id="breakdown" aria-labelledby="breakdown-title" hidden>
+        <h2 id="breakdown-title">Per klas en onderwerp</h2>
+        <p>Klassenkeuzes en geopende onderwerpen worden per klik geteld. Het aantal browsers per klas is een schatting van het aantal verschillende browserprofielen. Goede en foute antwoorden tellen bij de eerste poging. Een zelftest telt mee na het openen van het resultaat.</p>
+        <div id="classes"></div>
+      </section>
       <button type="button" id="logout">Sluit overzicht</button>
     </div>
     <p id="status" role="status"></p>
@@ -62,7 +77,44 @@ const numberFormat = new Intl.NumberFormat('nl-NL');
 const status = document.querySelector('#status');
 let session;
 
+const breakdown = document.querySelector('#breakdown');
+const classes = document.querySelector('#classes');
+
+function addCell(row, tag, text, scope) {
+  const cell = row.appendChild(document.createElement(tag));
+  cell.textContent = text;
+  if (scope) cell.scope = scope;
+}
+
+function showClasses(data) {
+  classes.replaceChildren();
+  breakdown.hidden = !Array.isArray(data);
+  if (breakdown.hidden) return;
+  for (const klas of data) {
+    const group = document.createElement('section');
+    group.className = 'klas';
+    const title = group.appendChild(document.createElement('h3'));
+    title.textContent = klas.naam;
+    const summary = group.appendChild(document.createElement('p'));
+    summary.textContent = numberFormat.format(klas.keuzes) + ' keuzes · circa ' +
+      numberFormat.format(klas.profielen) + ' verschillende browsers';
+    const table = group.appendChild(document.createElement('table'));
+    table.className = 'tabel';
+    table.setAttribute('aria-label', 'Onderwerpen van de ' + klas.naam.toLowerCase());
+    const header = table.createTHead().insertRow();
+    for (const label of ['Onderwerp', 'Geopend', 'Goed', 'Fout']) addCell(header, 'th', label, 'col');
+    const body = table.createTBody();
+    for (const onderdeel of klas.onderdelen) {
+      const row = body.insertRow();
+      addCell(row, 'th', onderdeel.titel, 'row');
+      for (const key of ['keuzes', 'goed', 'fout']) addCell(row, 'td', numberFormat.format(onderdeel[key]));
+    }
+    classes.appendChild(group);
+  }
+}
+
 function showMetrics(data = {}) {
+  showClasses(data.klassen);
   for (const [key, element] of metrics) {
     const value = data[key];
     element.textContent = Number.isFinite(value) ? numberFormat.format(value) : '–';
@@ -92,8 +144,8 @@ async function refresh(current) {
     const data = await response.json();
     if (current !== session) return;
     showMetrics(data);
-    status.textContent = Number.isFinite(data.antwoorden) && Number.isFinite(data.bezoeken)
-      ? '' : 'De server gebruikt nog een oudere teller. Controleer of api/activiteit.mjs uit het nieuwste pakket is gepubliceerd.';
+    status.textContent = Array.isArray(data.klassen)
+      ? '' : 'Het overzicht per klas en onderwerp is nog niet beschikbaar.';
     dashboard.hidden = false;
     form.hidden = true;
   } catch {
