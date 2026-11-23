@@ -135,12 +135,14 @@ p{margin:0}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .chart .axis{fill:var(--muted);font-size:12px;font-family:var(--font-body)}
-.chart .bar{fill:var(--green)}
-.chart .bar.now{fill:var(--green);opacity:.55}
+.chart .bar,.chart .bar-outline{pointer-events:none}
+.chart .bar-outline{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
 .chart .hit{fill:transparent;cursor:default}
-.chart .hit:hover+.bar,.chart .bar.on{filter:brightness(1.15)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted)}
+.legend li,.tip-row{display:flex;align-items:center;gap:6px}
+.swatch{width:10px;height:10px;border-radius:2px;flex:none;background:var(--topic-color)}
 .chart .hl{fill:var(--surface-2)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));z-index:2}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;width:max-content;max-width:min(240px,100%);transform:translate(-50%,calc(-100% - 10px));z-index:2}
 .tip b{font-weight:700}
 .csum{font-size:14px;color:var(--muted);line-height:1.4}
 .empty{display:grid;place-items:center;min-height:180px;border:2px dashed var(--line);border-radius:var(--r-md);color:var(--muted);font-size:15px;text-align:center;padding:16px}
@@ -192,6 +194,13 @@ const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',ato
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer'};
 const KLAS={1:['elem','fasen','atoom','e118','reac1','begr1'],3:['ontl','niet','sys','reac3','dicht','begr3']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas'};
+const TOPIC_COLOR={
+  elem:'#2467bd',fasen:'#007e73',atoom:'#824cb9',e118:'#bd5c13',reac1:'#aa365f',begr1:'#637c25',
+  ontl:'#1f769e',niet:'#298451',sys:'#6752b3',reac3:'#a33c37',dicht:'#a66a08',begr3:'#c04780',
+  onbekend:'#788390'
+};
+const topicLabel=t=>TITEL[t]||'Zonder uitsplitsing';
+const swatch=t=>`<span class="swatch" aria-hidden="true" style="--topic-color:${TOPIC_COLOR[t]}"></span>`;
 const ICON={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
@@ -211,6 +220,19 @@ function demoTijdlijn(k){
     const n=Math.round(base*toets*(k===1?1.3:1)*(0.4+rnd()*1.2)); if(n>0) m[Math.floor(t/UUR)]=n; }
   return m;
 }
+function demoTopics(timeline){
+  const data={};
+  for(const k of Object.keys(KLAS)){
+    const topics=KLAS[k];
+    for(const [hour,n] of Object.entries(timeline[k])){
+      const first=Number(hour)%topics.length;
+      const other=(first+1)%topics.length;
+      (data[topics[first]]??={})[hour]=Math.ceil(n/2);
+      if(n>1) (data[topics[other]]??={})[hour]=Math.floor(n/2);
+    }
+  }
+  return data;
+}
 let view='lock', code='', D=null, demo=false, busy=false, err=null, lastOk=0, stale=false, timer=null, refreshing=false;
 
 function h(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -229,6 +251,7 @@ function normalize(r){
     split:!!(r.perKlas&&r.perOnderwerp),
     klas:{1:{keuzes:n(pk[1]&&pk[1].keuzes),browsers:n(pk[1]&&pk[1].browsers)},3:{keuzes:n(pk[3]&&pk[3].keuzes),browsers:n(pk[3]&&pk[3].browsers)}},
     tl:r.tijdlijn&&typeof r.tijdlijn==='object' ? {1:uurMap(r.tijdlijn[1]),3:uurMap(r.tijdlijn[3])} : null,
+    topicHours:Object.fromEntries(Object.keys(TITEL).map(t=>[t,uurMap(r.tijdlijnPerOnderwerp?.[t])])),
     tlSince:r.tijdlijnSinds?Number(r.tijdlijnSinds):null,
     topics:Object.fromEntries(Object.keys(TITEL).map(t=>{ const x=po[t]||{}; return [t,{geopend:n(x.geopend),goed:n(x.goed),fout:n(x.fout)}]; }))
   };
@@ -297,7 +320,7 @@ function klasCard(k){
     <div class="kfig"><div><b data-count="${K.keuzes}">${nf(K.keuzes)}</b><span>keer gekozen met de klasknop</span></div><div><b data-count="${K.browsers}">${nf(K.browsers)}</b><span>browsers, naar schatting</span></div></div>
     <ul class="meters">${rows.map(r=>`<li class="meter-row">
       <div class="mtop"><span class="mname">${h(TITEL[r.t])}</span>${low&&low.t===r.t?'<span class="pill bad">laagste score</span>':''}<span class="mpct">${r.p==null?'–':r.p+'%'}</span></div>
-      <div class="meter" role="img" aria-label="${h(TITEL[r.t])}: ${r.p==null?'nog geen antwoorden':r.p+' procent goed bij de eerste poging'}" title="${r.p==null?'Nog geen antwoorden':`${r.p}% goed: ${nf(r.x.goed)} goed en ${nf(r.x.fout)} fout`}"><i style="width:${r.p||0}%"></i></div>
+      <div class="meter" role="img" aria-label="${h(TITEL[r.t])}: ${r.p==null?'nog geen antwoorden':r.p+' procent goed bij de eerste poging'}" title="${r.p==null?'Nog geen antwoorden':`${r.p}% goed: ${nf(r.x.goed)} goed en ${nf(r.x.fout)} fout`}"><i style="width:${r.p||0}%;background:${TOPIC_COLOR[r.t]}"></i></div>
       <p class="msub">${nf(r.x.geopend)} keer geopend. Eerste antwoorden: ${nf(r.x.goed)} goed en ${nf(r.x.fout)} fout.</p>
     </li>`).join('')}</ul>
   </section>`;
@@ -323,9 +346,16 @@ function buckets(now){
   return out;
 }
 function series(k,now){
-  const m=(D.tl&&D.tl[k])||{}, bs=buckets(now);
-  const uren=Object.keys(m).map(Number);
-  return bs.map(b=>{ let n=0; for(const u of uren){ const t=u*UUR; if(t>=b.s&&t<b.e) n+=m[u]; } return {...b,n,now:now>=b.s&&now<b.e}; });
+  const totals=Object.entries(D.tl?.[k]||{});
+  const topics=KLAS[k].map(t=>[t,Object.entries(D.topicHours[t])]);
+  const count=(hours,b)=>hours.reduce((sum,[hour,n])=>hour*UUR>=b.s&&hour*UUR<b.e?sum+n:sum,0);
+  return buckets(now).map(b=>{
+    const n=count(totals,b);
+    const parts=topics.map(([t,hours])=>[t,count(hours,b)]).filter(([,amount])=>amount>0);
+    const known=parts.reduce((sum,[,amount])=>sum+amount,0);
+    if(n>known) parts.push(['onbekend',n-known]);
+    return {...b,n:Math.max(n,known),parts,now:now>=b.s&&now<b.e};
+  });
 }
 const WD=['zo','ma','di','wo','do','vr','za'], MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const dayLbl=ms=>{ const d=new Date(ms); return `${WD[d.getDay()]} ${d.getDate()} ${MND[d.getMonth()]}`; };
@@ -347,12 +377,16 @@ function niceMax(v){ const st=v/4; if(st<=1) return 4; const p=Math.pow(10,Math.
 function tlCard(k,ser,ymax){
   const tot=ser.reduce((a,b)=>a+b.n,0), top=ser.reduce((a,b)=>b.n>a.n?b:a,ser[0]);
   const unit=range==='dag'?'uur':range==='jaar'?'week':'dag';
-  const rows=ser.filter(b=>b.n).map(b=>`<tr><td>${h(bucketName(b))}</td><td>${nf(b.n)}</td></tr>`).join('');
+  const rows=ser.filter(b=>b.n).map(b=>`<tr><td>${h(bucketName(b))}</td><td>${nf(b.n)}</td><td>${b.parts.map(([t,n])=>`${h(topicLabel(t))} (${nf(n)})`).join(', ')}</td></tr>`).join('');
+  const labels=[...KLAS[k]];
+  if(ser.some(b=>b.parts.some(([t])=>t==='onbekend'))) labels.push('onbekend');
+  const legend=`<ul class="legend" aria-label="Kleuren per onderwerp">${labels.map(t=>`<li>${swatch(t)}${h(topicLabel(t))}</li>`).join('')}</ul>`;
   return `<section class="kcard" aria-labelledby="th${k}">
     <h3 class="section-h" id="th${k}">${KLAS_NAME[k]}</h3>
     ${tot?`<div class="chart" data-chart="${k}" role="img" aria-label="${KLAS_NAME[k]}: ${nf(tot)} eerste antwoorden, het meest ${h(bucketName(top))} met ${nf(top.n)}"></div>
-    <p class="csum">${nf(tot)} eerste antwoorden. Drukste ${unit}: ${h(bucketName(top))} (${nf(top.n)}).${ser.some(b=>b.now&&b.n)?` De lichte staaf is ${range==='dag'?'het uur':range==='jaar'?'de week':'de dag'} die nu nog bezig is.`:''}</p>
-    <details class="tbl"><summary>Bekijk als tabel</summary><div class="scroll"><table><thead><tr><th>${range==='dag'?'Uur':range==='jaar'?'Week':'Dag'}</th><th>Antwoorden</th></tr></thead><tbody>${rows}</tbody></table></div></details>`
+    ${legend}
+    <p class="csum">${nf(tot)} eerste antwoorden. Drukste ${unit}: ${h(bucketName(top))} (${nf(top.n)}).${ser.some(b=>b.now&&b.n)?` De gestippelde rand markeert ${range==='dag'?'het uur':range==='jaar'?'de week':'de dag'} die nu nog bezig is.`:''}</p>
+    <details class="tbl"><summary>Bekijk als tabel</summary><div class="scroll"><table><thead><tr><th>${range==='dag'?'Uur':range==='jaar'?'Week':'Dag'}</th><th>Antwoorden</th><th>Onderwerpen</th></tr></thead><tbody>${rows}</tbody></table></div></details>`
     :`<div class="empty">Nog geen antwoorden in deze periode.</div>`}
   </section>`;
 }
@@ -373,19 +407,25 @@ function drawCharts(){
   if(!TL) return;
   document.querySelectorAll('[data-chart]').forEach(el=>{
     const ser=TL[el.dataset.chart], W=Math.max(240,el.clientWidth), H=200, L=40, R=4, T=8, B=24, pw=W-L-R, ph=H-T-B, n=ser.length, step=pw/n;
-    const gap=Math.min(2+step*.2,8), bw=Math.max(2,step-gap), y=v=>T+ph-v/TL.ymax*ph, r=Math.min(4,bw/2);
+    const gap=Math.min(2+step*.2,8), bw=Math.max(2,step-gap), y=v=>T+ph-v/TL.ymax*ph;
     let g='';
     for(let i=0;i<=4;i++){ const v=TL.ymax*i/4, yy=y(v); g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L-6}" y="${yy+4}" text-anchor="end">${nf(Math.round(v))}</text>`; }
     let bars='';
     ser.forEach((b,i)=>{
       const x=L+i*step+gap/2, top=y(b.n), hgt=T+ph-top;
       bars+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${ph}"/>`;
-      if(b.n) bars+= hgt>r ? `<path class="bar${b.now?' now':''}" d="M${x},${T+ph}V${top+r}Q${x},${top} ${x+r},${top}H${x+bw-r}Q${x+bw},${top} ${x+bw},${top+r}V${T+ph}Z"/>` : `<rect class="bar${b.now?' now':''}" x="${x}" y="${top}" width="${bw}" height="${Math.max(1,hgt)}"/>`;
+      let running=0;
+      for(const [t,n] of b.parts){
+        const bottom=y(running);
+        running+=n;
+        bars+=`<rect class="bar" fill="${TOPIC_COLOR[t]}" x="${x}" y="${y(running)}" width="${bw}" height="${bottom-y(running)}"/>`;
+      }
+      if(b.n&&b.now) bars+=`<rect class="bar-outline" x="${x}" y="${top}" width="${bw}" height="${hgt}"/>`;
       const t=tickLbl(b,i,n); if(t) bars+=`<text class="axis" x="${range==='dag'?L+i*step:L+i*step+step/2}" y="${H-6}" text-anchor="${range==='jaar'?'start':'middle'}">${h(t)}</text>`;
     });
     el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}<line class="grid" x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" style="stroke:var(--muted)"/>${bars}</svg><div class="tip" hidden></div>`;
     const tip=el.querySelector('.tip');
-    const showTip=i=>{ const b=ser[i]; tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`; tip.hidden=false;
+    const showTip=i=>{ const b=ser[i]; tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}${b.parts.map(([t,n])=>`<div class="tip-row">${swatch(t)}${h(topicLabel(t))} · ${nf(n)}</div>`).join('')}`; tip.hidden=false;
       const cx=L+i*step+step/2, half=tip.offsetWidth/2+2; tip.style.left=Math.min(W-half,Math.max(half,cx))+'px'; tip.style.top=y(b.n)+'px'; };
     el.querySelectorAll('.hit').forEach(r=>{ r.addEventListener('pointerenter',()=>showTip(+r.dataset.i)); r.addEventListener('pointerdown',()=>showTip(+r.dataset.i)); });
     el.addEventListener('pointerleave',()=>{ tip.hidden=true; });
@@ -454,7 +494,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
-  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ DEMO.tijdlijn={1:demoTijdlijn(1),3:demoTijdlijn(3)}; DEMO.tijdlijnSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
+  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ DEMO.tijdlijn={1:demoTijdlijn(1),3:demoTijdlijn(3)}; DEMO.tijdlijnSinds=DEMO.sinds; DEMO.tijdlijnPerOnderwerp=demoTopics(DEMO.tijdlijn); } demo=true; err=null; D=normalize(DEMO); show('dash'); }
   if(el.dataset.act==='range'){ range=el.dataset.arg; render(false); }
   if(el.dataset.act==='lock'){ demo=false; D=null; show('lock'); }
 });
