@@ -179,7 +179,7 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 @media (prefers-reduced-motion:reduce){.ptzoom,.ptzoom.jump{transition:none}}
 .klas-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .klas{position:relative;text-align:left;border:0;border-radius:var(--r-lg);padding:18px;min-height:168px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:var(--green);color:var(--green-ink);box-shadow:var(--shadow);transition:transform .2s var(--ease-out),box-shadow .2s}
-.klas:nth-child(2){background:var(--surface);color:var(--ink);border:2px solid var(--green)}
+.klas[data-arg="3"]{background:var(--cell-3);color:var(--cell-3-ink)}
 @media (hover:hover){.klas:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}}
 .klas:active{transform:scale(.98);transition-duration:.08s}
 .klas .num{font-family:var(--font-display);font-weight:800;font-size:72px;line-height:.9;letter-spacing:-.04em}
@@ -642,7 +642,7 @@ const ICON = {
    OPSLAG (alleen in deze browser)
    ========================================================= */
 const KEY='stoftrainer-v1';
-function fresh(){ return {v:1, screen:{name:'home'}, counter:{goed:0,fout:0}, settings:{}, round:null, lesson:null, ch:null, best118:0, eq:{}, eqCur:null}; }
+function fresh(){ return {v:1, screen:{name:'home'}, counter:{goed:0,fout:0}, settings:{}, round:null, lesson:null, ch:null, best118:0, eq:{}, eqCur:null, tileFormulas:{}}; }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s && s.v===1) return Object.assign(fresh(),s); }catch(e){} return fresh(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 let S = load();
@@ -1021,19 +1021,20 @@ function renderTop(){
     <button class="reset" data-act="askReset" aria-label="Voortgang resetten">${ICON.reset}<span class="long">Voortgang resetten</span><span class="short">Reset</span></button>`;
 }
 function backBtn(label,act,arg){ return `<button class="back" data-act="${act}"${arg?` data-arg="${h(arg)}"`:''}>${ICON.back}${h(label)}</button>`; }
-function tileHTML(t){ const T=TOPICS[t]; const f = T.kind==='eq' ? randomTile(t, t==='reac1'?['A']:['A','B'], 5) : T.tile; return `<span class="tile" aria-hidden="true">${tf(f)}</span>`; }
+function tileHTML(t){ const T=TOPICS[t]; const f = T.kind==='eq' ? eqTileFormula(t, t==='reac1'?['A']:['A','B'], 5) : T.tile; return `<span class="tile" aria-hidden="true">${tf(f)}</span>`; }
 function tf(f){ const size = f.length<=3?19 : f.length<=5?16 : 13; return `<span class="tf" style="font-size:${size}px">${fmt(f)}</span>`; }
 // Tegels bij reactievergelijkingen: steeds een andere stof uit de opgaven van dat niveau
-const tileMemo={};
 function eqSpeciesOf(lists){ const set=new Set(); lists.forEach(l=>EQS[l].forEach(e=>{ const q=eqParse(e); q.L.concat(q.R).forEach(f=>set.add(f)); })); return set; }
 function tilePool(lists,maxLen,exclude){
   const ex=eqSpeciesOf(exclude||[]);
   return [...eqSpeciesOf(lists)].filter(f=>{ if(ex.has(f)||f.length>maxLen) return false; const c=Object.entries(parseFormula(f)); return !(c.length===1 && c[0][1]===1); });
 }
-function randomTile(key,lists,maxLen,exclude){
-  const pool=tilePool(lists,maxLen,exclude); let f=pick(pool);
-  if(pool.length>1) while(f===tileMemo[key]) f=pick(pool);
-  tileMemo[key]=f; return f;
+function eqTileFormula(key,lists,maxLen,exclude){
+  if(!S.tileFormulas[key]){
+    S.tileFormulas[key]=pick(tilePool(lists,maxLen,exclude));
+    save();
+  }
+  return S.tileFormulas[key];
 }
 
 function render(opts={}){
@@ -1563,7 +1564,7 @@ function vEqLevels(t){
   return `${vTopicHead(t)}
   <div class="cards">${T.levels.map(([id,name,list],i)=>{ const st=S.eq[eqKey(t,id)]||{solo:0,helped:0};
     const desc = list==='A'?'Twee elementen en weinig stoffen per kant.':list==='B'?'Meer stoffen per kant.':'Haakjes en grotere coëfficiënten.';
-    return `<button class="card" data-act="eqStart" data-arg="${t}|${id}"><span class="tile" aria-hidden="true">${tf(randomTile(t+':'+id,[list],7,list==='B'?['A']:list==='C'?['A','B']:[]))}</span><span class="body"><h3>${name}</h3><p>${desc}</p>${st.solo||st.helped||st.revealed?`<p><span class="pill good">${st.solo} zelfstandig</span> <span class="pill">${st.helped} met hulp</span>${st.revealed?` <span class="pill bad">${st.revealed} antwoord getoond</span>`:''}</p>`:''}</span><span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>
+    return `<button class="card" data-act="eqStart" data-arg="${t}|${id}"><span class="tile" aria-hidden="true">${tf(eqTileFormula(t+':'+id,[list],7,list==='B'?['A']:list==='C'?['A','B']:[]))}</span><span class="body"><h3>${name}</h3><p>${desc}</p>${st.solo||st.helped||st.revealed?`<p><span class="pill good">${st.solo} zelfstandig</span> <span class="pill">${st.helped} met hulp</span>${st.revealed?` <span class="pill bad">${st.revealed} antwoord getoond</span>`:''}</p>`:''}</span><span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>
   <p class="help">Na vier zelfstandig opgeloste vergelijkingen zie je het niveauoverzicht en kun je door naar het volgende niveau.</p>`;
 }
 function vEq(){
