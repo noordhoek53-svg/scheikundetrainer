@@ -1,6 +1,10 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const windowMs = 90_000;
+const hourMs = 3_600_000;
+const timelineHours = 400 * 24;
+const timelineKey = group => 'stoftrainer:tijd:klas' + group;
+const timelineSinceKey = 'stoftrainer:tijd-sinds';
 const activityKey = 'stoftrainer:activity:v1';
 const totalsKey = 'stoftrainer:totals:v1';
 const breakdownKey = 'stoftrainer:breakdown:v1';
@@ -11,6 +15,7 @@ const classes = {
     atom: 'De bouw van een atoom',
     uitdaging: 'De 118-elementenuitdaging',
     reacties1: 'Reactievergelijkingen kloppend maken',
+    begr1: 'Begrippentrainer',
   }},
   3: { naam: 'Derde klas', onderdelen: {
     ontleedbaar: 'Ontleedbare stoffen',
@@ -18,15 +23,18 @@ const classes = {
     systematisch: 'Systematische naamgeving',
     reacties3: 'Reactievergelijkingen kloppend maken',
     dicht: 'Volume en massa omrekenen',
+    begr3: 'Begrippentrainer',
   }},
 };
 const browserId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const profilesKey = group => breakdownKey + ':profielen:' + group;
 const classIds = Object.keys(classes);
+const classByTopic = Object.fromEntries(Object.entries(classes)
+  .flatMap(([group, { onderdelen }]) => Object.keys(onderdelen).map(topic => [topic, group])));
 const browserCountKey = 'stoftrainer:browsers';
 const newTopicIds = {
   elem: 'elementen39', fasen: 'phases', atoom: 'atom', e118: 'uitdaging', reac1: 'reacties1',
-  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht',
+  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht', begr1: 'begr1', begr3: 'begr3',
 };
 const answerEvent = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?::(goed|fout))?$/;
 
@@ -101,13 +109,18 @@ function readUpdatedEvent(event) {
   return null;
 }
 
-function readBreakdown(fields, profiles) {
+function hashEntries(fields) {
   const counts = new Map();
   if (Array.isArray(fields)) {
     for (let i = 0; i < fields.length; i += 2) counts.set(fields[i], Number(fields[i + 1]));
   } else if (fields) {
     for (const [key, value] of Object.entries(fields)) counts.set(key, Number(value));
   }
+  return counts;
+}
+
+function readBreakdown(fields, profiles) {
+  const counts = hashEntries(fields);
   const howMany = new Map(classIds.map((group, i) => [group, Number(profiles[i])]));
   return Object.entries(classes).map(([klas, { naam, onderdelen }]) => ({
     klas: Number(klas),
@@ -152,6 +165,7 @@ export default {
     if (!isWrite && !canView(request, code)) return reply({ error: 'Ongeldige docentcode' }, 401);
 
     const now = Date.now();
+    const currentHour = Math.floor(now / hourMs);
     const commands = [['ZREMRANGEBYSCORE', activityKey, '-inf', now - windowMs]];
     if (isWrite) {
       if (request.headers.get('sec-fetch-site') === 'cross-site') return reply({ error: 'Ongeldige herkomst' }, 403);
@@ -165,7 +179,11 @@ export default {
           commands.push(['ZADD', activityKey, 'GT', now, event.browser], ['PEXPIRE', activityKey, windowMs]);
         }
         if (event.resultaat) commands.push(['HINCRBY', totalsKey, event.resultaat, 1]);
-        if (event.onderdeel) commands.push(['HINCRBY', breakdownKey, event.onderdeel + ':' + event.resultaat, 1]);
+        if (event.onderdeel) {
+          commands.push(['HINCRBY', breakdownKey, event.onderdeel + ':' + event.resultaat, 1],
+            ['HINCRBY', timelineKey(classByTopic[event.onderdeel]), currentHour, 1],
+            ['SETNX', timelineSinceKey, now]);
+        }
       } else {
         const group = event.type === 'klas' ? String(event.klas) : event.onderdeel;
         commands.push(['HINCRBY', breakdownKey, group + ':keuzes', 1]);
@@ -174,16 +192,26 @@ export default {
     } else {
       commands.push(['ZCARD', activityKey], ['HMGET', totalsKey, 'goed', 'fout', 'bezoeken'],
         ['HGETALL', breakdownKey], ['PFCOUNT', browserCountKey],
-        ...classIds.map(group => ['PFCOUNT', profilesKey(group)]));
+        ...classIds.map(group => ['PFCOUNT', profilesKey(group)]),
+        ...classIds.map(group => ['HGETALL', timelineKey(group)]), ['GET', timelineSinceKey]);
     }
     try {
       const results = await execute(commands, url, token);
       if (isWrite) return reply({ ok: true });
-      const [, actief, totals, fields, browsers, ...profiles] = results;
+      const [, actief, totals, fields, browsers, ...details] = results;
+      const profiles = details.slice(0, classIds.length);
+      const tijdlijn = Object.fromEntries(classIds.map((group, i) => {
+        const entries = [...hashEntries(details[classIds.length + i])];
+        return [group, Object.fromEntries(entries.filter(([hour, count]) => {
+          const n = Number(hour);
+          return Number.isInteger(n) && n > currentHour - timelineHours && n <= currentHour && count > 0;
+        }))];
+      }));
+      const tijdlijnSinds = Number(details.at(-1)) || null;
       const [goed, fout, bezoeken] = totals.map(value => Number(value ?? 0));
       const klassen = readBreakdown(fields, profiles);
       return reply({
-        actief, antwoorden: goed + fout, totaal: goed + fout, goed, fout, bezoeken, klassen,
+        actief, antwoorden: goed + fout, totaal: goed + fout, goed, fout, bezoeken, klassen, tijdlijn, tijdlijnSinds,
         ...updatedDashboard(klassen, actief, browsers, now),
       });
     } catch {
