@@ -17,6 +17,7 @@ const classes = {
     nietontleedbaar: 'Niet-ontleedbare stoffen',
     systematisch: 'Systematische naamgeving',
     reacties3: 'Reactievergelijkingen kloppend maken',
+    dicht: 'Volume en massa omrekenen',
   }},
 };
 const browserId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -25,7 +26,7 @@ const classIds = Object.keys(classes);
 const browserCountKey = 'stoftrainer:browsers';
 const newTopicIds = {
   elem: 'elementen39', fasen: 'phases', atoom: 'atom', e118: 'uitdaging', reac1: 'reacties1',
-  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3',
+  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht',
 };
 const answerEvent = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?::(goed|fout))?$/;
 
