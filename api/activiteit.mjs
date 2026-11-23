@@ -4,6 +4,7 @@ const windowMs = 90_000;
 const hourMs = 3_600_000;
 const timelineHours = 400 * 24;
 const timelineKey = group => 'stoftrainer:tijd:klas' + group;
+const topicTimelineKey = group => timelineKey(group) + ':onderwerpen';
 const timelineSinceKey = 'stoftrainer:tijd-sinds';
 const activityKey = 'stoftrainer:activity:v1';
 const totalsKey = 'stoftrainer:totals:v1';
@@ -36,6 +37,7 @@ const newTopicIds = {
   elem: 'elementen39', fasen: 'phases', atoom: 'atom', e118: 'uitdaging', reac1: 'reacties1',
   ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht', begr1: 'begr1', begr3: 'begr3',
 };
+const topicIdByKey = Object.fromEntries(Object.entries(newTopicIds).map(([id, key]) => [key, id]));
 const answerEvent = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?::(goed|fout))?$/;
 
 function reply(data, status = 200) {
@@ -182,6 +184,7 @@ export default {
         if (event.onderdeel) {
           commands.push(['HINCRBY', breakdownKey, event.onderdeel + ':' + event.resultaat, 1],
             ['HINCRBY', timelineKey(classByTopic[event.onderdeel]), currentHour, 1],
+            ['HINCRBY', topicTimelineKey(classByTopic[event.onderdeel]), currentHour + ':' + event.onderdeel, 1],
             ['SETNX', timelineSinceKey, now]);
         }
       } else {
@@ -193,7 +196,8 @@ export default {
       commands.push(['ZCARD', activityKey], ['HMGET', totalsKey, 'goed', 'fout', 'bezoeken'],
         ['HGETALL', breakdownKey], ['PFCOUNT', browserCountKey],
         ...classIds.map(group => ['PFCOUNT', profilesKey(group)]),
-        ...classIds.map(group => ['HGETALL', timelineKey(group)]), ['GET', timelineSinceKey]);
+        ...classIds.map(group => ['HGETALL', timelineKey(group)]),
+        ...classIds.map(group => ['HGETALL', topicTimelineKey(group)]), ['GET', timelineSinceKey]);
     }
     try {
       const results = await execute(commands, url, token);
@@ -207,11 +211,21 @@ export default {
           return Number.isInteger(n) && n > currentHour - timelineHours && n <= currentHour && count > 0;
         }))];
       }));
+      const tijdlijnPerOnderwerp = {};
+      for (const [i, group] of classIds.entries()) {
+        for (const [field, count] of hashEntries(details[2 * classIds.length + i])) {
+          const [hour, topic] = field.split(':');
+          const n = Number(hour);
+          if (!Object.hasOwn(classByTopic, topic) || classByTopic[topic] !== group ||
+              !Number.isInteger(n) || n <= currentHour - timelineHours || n > currentHour || !(count > 0)) continue;
+          (tijdlijnPerOnderwerp[topicIdByKey[topic]] ??= {})[hour] = count;
+        }
+      }
       const tijdlijnSinds = Number(details.at(-1)) || null;
       const [goed, fout, bezoeken] = totals.map(value => Number(value ?? 0));
       const klassen = readBreakdown(fields, profiles);
       return reply({
-        actief, antwoorden: goed + fout, totaal: goed + fout, goed, fout, bezoeken, klassen, tijdlijn, tijdlijnSinds,
+        actief, antwoorden: goed + fout, totaal: goed + fout, goed, fout, bezoeken, klassen, tijdlijn, tijdlijnSinds, tijdlijnPerOnderwerp,
         ...updatedDashboard(klassen, actief, browsers, now),
       });
     } catch {
