@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"> 
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <!-- Leren met Noordhoek · leerlingenapp
      Lettertypes: Atkinson Hyperlegible en Bricolage Grotesque (SIL Open Font License 1.1).
      Ze zitten in dit bestand zelf, zodat de pagina geen verbinding met Google hoeft te maken. -->
@@ -22,7 +22,7 @@
   --bg:#EDF3EE; --surface:#FFFFFF; --surface-2:#E1EBE4; --ink:#0F2A1F; --muted:#4A6257; --line:#CCDBD2;
   --green:#147A49; --green-ink:#FFFFFF; --green-soft:#D3EDDC; --head-bg:#0D3B27; --head-ink:#EAF6EE; --head-muted:#A9CDB9;
   --lime:#D2F26A; --lime-ink:#1B2805;
-  --good:#147A49; --good-soft:#DCF1E3; --bad:#B3321E; --bad-soft:#FBE4DF; --hint:#7A5000; --hint-soft:#FCEFC9;
+  --good:#147A49; --good-soft:#DCF1E3; --bad:#B3321E; --bad-ink:#FFFFFF; --bad-soft:#FBE4DF; --hint:#7A5000; --hint-soft:#FCEFC9;
   --cell:#D3DFD7; --cell-on:#147A49; --cell-on-ink:#FFFFFF; --cell-3:#8EE0A8; --cell-3-ink:#0D3B27;
   --atom-H:#F4F7F5; --atom-O:#E5484D; --atom-C:#3A403C; --atom-N:#3E63DD; --atom-Cl:#46A758; --atom-S:#F2C230; --atom-stroke:#7F948A;
   --proton:#F28C28; --neutron:#8C9A93; --electron:#2F7DF6; --up:#7B61FF; --down:#0E9F9E; --proton-soft:#FDE6CF; --neutron-soft:#E3E8E5;
@@ -30,32 +30,40 @@
   --font-body:'Atkinson Hyperlegible',Verdana,'Segoe UI',system-ui,sans-serif;
   --r-lg:24px; --r-md:16px; --r-sm:12px;
   --shadow:0 1px 0 rgba(13,59,39,.06),0 8px 24px -12px rgba(13,59,39,.25);
+  --shadow-lift:0 1px 0 rgba(13,59,39,.06),0 14px 30px -14px rgba(13,59,39,.32);
+  --focus:#147A49;
+  --tile-1:#147A49; --pop-shadow:0 2px 6px -1px rgba(13,59,39,.28),0 18px 36px -12px rgba(13,59,39,.5);
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in:cubic-bezier(.4,0,1,1); --ease-std:cubic-bezier(.4,0,.2,1);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
-  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
+  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
   --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --neutron-soft:#24332C; --proton-soft:#3A2817;
-  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark}}
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); --shadow-lift:0 1px 0 rgba(0,0,0,.3),0 16px 34px -14px rgba(0,0,0,.8); --focus:#C8EB5C; --tile-1:#1E7B4E; --pop-shadow:0 2px 6px -1px rgba(0,0,0,.5),0 18px 36px -12px rgba(0,0,0,.8); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
-  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
+  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
   --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --neutron-soft:#24332C; --proton-soft:#3A2817;
-  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark}
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); --shadow-lift:0 1px 0 rgba(0,0,0,.3),0 16px 34px -14px rgba(0,0,0,.8); --focus:#C8EB5C; --tile-1:#1E7B4E; --pop-shadow:0 2px 6px -1px rgba(0,0,0,.5),0 18px 36px -12px rgba(0,0,0,.8); color-scheme:dark}
 
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 html,body{min-height:100%}
 body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head-bg)}
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--font-display);line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.015em}
-p{margin:0}
+p{margin:0;text-wrap:pretty}
+::selection{background:var(--lime);color:var(--lime-ink)}
 sub{font-size:.68em;line-height:0;vertical-align:-.28em}
-:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:8px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:is(.back,.linkbtn,.idk,.logo):focus-visible{border-radius:8px}
+.top :focus-visible{outline-color:var(--lime)}
 
 /* Kopbalk */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--head-bg);color:var(--head-ink)}
@@ -82,7 +90,8 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .wrap{max-width:620px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
 .back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font-weight:700;font-size:15px;padding:8px 2px;cursor:pointer;min-height:44px}
 .back:hover{color:var(--ink)}
-.back svg{width:18px;height:18px}
+.back svg{width:18px;height:18px;transition:transform .2s var(--ease-out)}
+@media (hover:hover){.back:hover svg{transform:translateX(-3px)}}
 .navrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .muted{color:var(--muted)}
 .title-xl{font-size:clamp(38px,10vw,56px);font-weight:800}
@@ -99,16 +108,80 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 
 .ptable text{font-family:var(--font-body);font-weight:700;fill:var(--cell-on-ink);pointer-events:none}
 
-@media (prefers-reduced-motion:no-preference){.fresh .ptable .c{animation:cellIn .5s both;animation-delay:calc(var(--d)*6ms)}@keyframes cellIn{from{opacity:0;transform:translateY(4px)}}}
+@media (prefers-reduced-motion:no-preference){.fresh .ptable .c{animation:cellIn .5s backwards;animation-delay:calc(var(--d)*6ms)}@keyframes cellIn{from{opacity:0;transform:translateY(4px)}}}
 .legend{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .legend i{width:12px;height:12px;border-radius:3px;background:var(--cell-on);display:inline-block}
 .legend i.k3{background:var(--cell-3)}
 .legend i.k13{background:linear-gradient(to bottom right,var(--cell-on) 50%,var(--cell-3) 50%)}
+.legend .pthint{display:inline;color:var(--muted)}
+@media (min-width:560px){.legend .pthint{margin-left:auto}}
+.pthint .tc{display:none}
+@media (hover:none){.pthint .hv{display:none}.pthint .tc{display:inline}}
+
+/* Periodiek systeem: een tegel wordt groter bij aanwijzen; aanklikken geeft een grote tegel met gegevens uit BINAS */
+.ptwrap{position:relative;container-type:inline-size}
+.ptable .c{cursor:pointer}
+@media (hover:none){.ptable{cursor:pointer}}
+.ptable:focus-visible{outline-offset:6px;border-radius:8px}
+.ptzoom{position:absolute;left:calc(var(--x)*100%);top:calc(var(--y)*100%);width:calc(100%*17/357);aspect-ratio:1;border-radius:20.6%;z-index:2;
+  display:grid;place-items:center;background:var(--cell);color:var(--ink);font-weight:700;line-height:1;
+  pointer-events:none;opacity:0;transform:scale(1);transform-origin:var(--ox,50%) var(--oy,50%);
+  box-shadow:0 0 0 1.5px var(--bg),var(--pop-shadow);
+  transition:transform .18s var(--ease-out),opacity .14s linear,left .11s var(--ease-out),top .11s var(--ease-out),transform-origin .11s var(--ease-out)}
+.ptzoom.on{opacity:1;transform:scale(1.9)}
+.ptzoom.jump{transition:transform .18s var(--ease-out),opacity .14s linear}
+.ptzoom.quick{transition:none}
+.ptzoom .z{position:absolute;top:9%;left:11%;font-size:7px;font-size:1.05cqw}
+.ptzoom .s{font-size:13px;font-size:2.35cqw;margin-top:22%}
+.ptzoom.k1{background:var(--cell-on);color:var(--cell-on-ink)}
+.ptzoom.k3{background:var(--cell-3);color:var(--cell-on-ink)}
+.ptzoom.k13{background:linear-gradient(to bottom right,var(--cell-on) 50%,var(--cell-3) 50%);color:var(--cell-on-ink)}
+
+.ptcard{--s:min(320px,calc(100vw - 40px));position:absolute;z-index:3;width:var(--s);min-height:var(--s);display:flex;flex-direction:column;
+  left:clamp(0px,calc(var(--cx)*100% - var(--s)/2),calc(100% - var(--s)));
+  top:clamp(0px,calc(var(--cy)*100% - var(--s)/2),calc(100% - var(--s)));
+  border-radius:var(--r-lg);overflow:hidden;transform-origin:0 0;
+  box-shadow:0 0 0 3px var(--bg),var(--pop-shadow);
+  background:var(--cell);
+  --h-bg:var(--cell);--h-ink:var(--ink);--b-bg:var(--cell);--b-ink:var(--ink);--b-muted:var(--muted)}
+.ptcard[hidden]{display:none}
+.ptcard.k1{background:var(--cell-on);--h-bg:var(--tile-1);--h-ink:#FFFFFF;--b-bg:var(--tile-1);--b-ink:#FFFFFF;--b-muted:rgba(255,255,255,.82)}
+.ptcard.k3{background:var(--cell-3);--h-bg:var(--cell-3);--h-ink:var(--cell-3-ink);--b-bg:var(--cell-3);--b-ink:var(--cell-3-ink);--b-muted:var(--cell-3-ink)}
+.ptcard.k13{background:linear-gradient(to bottom right,var(--cell-on) 50%,var(--cell-3) 50%);--h-bg:var(--tile-1);--h-ink:#FFFFFF;--b-bg:var(--cell-3);--b-ink:var(--cell-3-ink);--b-muted:var(--cell-3-ink)}
+.ptc-in{flex:1;display:flex;flex-direction:column}
+.ptc-head{flex:none;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"z . x" "sym sym sym" "name name name" "named named named";
+  justify-items:center;padding:8px 8px 9px;background:var(--h-bg);color:var(--h-ink);text-align:center}
+.ptc-z{grid-area:z;justify-self:start;align-self:center;margin-left:8px;font-weight:700;font-size:16px;line-height:1}
+.ptc-x{grid-area:x;justify-self:end;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+.ptc-x:active{transform:scale(.92)}
+@media (hover:hover){.ptc-x:hover{background:rgba(127,127,127,.2);background:color-mix(in srgb,currentColor 16%,transparent)}}
+.ptcard :focus-visible{outline-color:currentColor;outline-offset:1px}
+.ptc-sym{grid-area:sym;font-family:var(--font-display);font-weight:800;font-size:52px;line-height:.92;letter-spacing:-.02em;margin-top:-16px}
+.ptc-name{grid-area:name;font-weight:700;font-size:18px;line-height:1.2;margin-top:2px}
+.ptc-form{font-weight:400}
+.ptc-named{grid-area:named;font-size:14px;line-height:1.3;margin-top:1px;text-wrap:balance}
+.ptc-cat{display:inline-block;vertical-align:2px;margin-left:4px;font-size:12.5px;font-weight:700;line-height:1.35;padding:1px 9px;border-radius:999px;background:rgba(127,127,127,.2);background:color-mix(in srgb,currentColor 15%,transparent)}
+.ptc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 16px 7px;background:var(--b-bg);color:var(--b-ink);font-size:15px;line-height:1.3}
+.ptc-data{margin:0;display:grid}
+.ptc-data div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0;border-top:1px solid rgba(127,127,127,.3);border-top-color:color-mix(in srgb,currentColor 20%,transparent)}
+.ptc-data div:first-child{border-top:0}
+.ptc-data dt{color:var(--b-muted);flex:none}
+.ptc-data dd{margin:0;font-weight:700;white-space:nowrap}
+.ptc-data .unk{font-weight:400}
+.ptc-data .disc{align-items:flex-start}
+.ptc-data .disc dd{white-space:normal;text-align:right;font-weight:400;font-size:14px;line-height:1.25;text-wrap:balance;padding-top:1px}
+.ptc-data .disc dd b{font-weight:700}
+@media (max-width:359px){.ptc-sym{font-size:44px;margin-top:-12px}.ptc-head{padding-bottom:6px}.ptc-body{font-size:14px;padding:3px 14px 6px}.ptc-data .disc dd{font-size:13px}.ptc-note{font-size:11.5px}.ptc-data div{padding:1px 0}}
+.ptc-note{font-size:12px;line-height:1.25;color:var(--b-muted)}
+.ptcard.tight .ptc-head{padding-bottom:3px}.ptcard.tight .ptc-data div{padding:0}
+.ptcard.k3 .ptc-data dt,.ptcard.k3 .ptc-note,.ptcard.k13 .ptc-data dt,.ptcard.k13 .ptc-note{color:color-mix(in srgb,var(--cell-3-ink) 80%,transparent)}
+@media (prefers-reduced-motion:reduce){.ptzoom,.ptzoom.jump{transition:none}}
 .klas-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.klas{position:relative;text-align:left;border:0;border-radius:var(--r-lg);padding:18px;min-height:168px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:var(--green);color:var(--green-ink);box-shadow:var(--shadow);transition:transform .15s}
+.klas{position:relative;text-align:left;border:0;border-radius:var(--r-lg);padding:18px;min-height:168px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:var(--green);color:var(--green-ink);box-shadow:var(--shadow);transition:transform .2s var(--ease-out),box-shadow .2s}
 .klas:nth-child(2){background:var(--surface);color:var(--ink);border:2px solid var(--green)}
-.klas:hover{transform:translateY(-2px)}
+@media (hover:hover){.klas:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}}
+.klas:active{transform:scale(.98);transition-duration:.08s}
 .klas .num{font-family:var(--font-display);font-weight:800;font-size:72px;line-height:.9;letter-spacing:-.04em}
 .klas .num sup{font-size:.38em;vertical-align:top;margin-left:2px}
 .klas .lbl{font-family:var(--font-display);font-weight:700;font-size:21px}
@@ -116,12 +189,13 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 
 /* Kaarten / lijsten */
 .cards{display:flex;flex-direction:column;gap:10px}
-.card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:14px;cursor:pointer;min-height:76px;transition:border-color .15s,transform .15s}
-.card:hover{border-color:var(--green);transform:translateY(-1px)}
+.card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:14px;cursor:pointer;min-height:76px;transition:border-color .15s,transform .2s var(--ease-out),box-shadow .2s}
+@media (hover:hover){.card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow-lift)}.card:hover .chev{transform:translateX(3px);color:var(--green)}}
+.card:active{transform:scale(.985);transition-duration:.08s}
 .card .body{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .card h3{font-size:19px;font-weight:700}
 .card p{font-size:15px;color:var(--muted)}
-.card .chev{color:var(--muted);flex:none}
+.card .chev{color:var(--muted);flex:none;display:flex;transition:transform .2s var(--ease-out),color .15s}
 .tile{flex:none;width:56px;height:56px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:-.02em;position:relative}
 .tile small{position:absolute;top:3px;left:6px;font-size:9px;font-family:var(--font-body);font-weight:700;opacity:.8}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
@@ -135,17 +209,17 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .seg button{flex:1 1 auto;min-height:48px;border-radius:var(--r-sm);border:2px solid var(--line);background:var(--bg);padding:8px 14px;cursor:pointer;font-weight:700;font-size:15px}
 .seg button[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft);color:var(--ink)}
 .help{font-size:14px;color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 22px;border-radius:var(--r-md);border:0;cursor:pointer;font-weight:700;font-size:18px;background:var(--green);color:var(--green-ink);transition:transform .1s,filter .15s;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 22px;line-height:1.25;text-wrap:balance;border-radius:var(--r-md);border:0;cursor:pointer;font-weight:700;font-size:18px;background:var(--green);color:var(--green-ink);transition:transform .1s,filter .15s;text-align:center}
 .btn:hover{filter:brightness(1.06)}
-.btn:active{transform:scale(.98)}
+.btn:active:not(:disabled){transform:scale(.98)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .btn.ghost:hover{border-color:var(--green)}
 .btn.soft{background:var(--surface-2);color:var(--ink)}
 .btn.lime{background:var(--lime);color:var(--lime-ink)}
-.btn.danger{background:var(--bad);color:#fff}
+.btn.danger{background:var(--bad);color:var(--bad-ink)}
 .btn.wide{width:100%}
-.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn.small{min-height:44px;font-size:15px;padding:6px 14px}
 .btns{display:flex;flex-direction:column;gap:10px}
 .btns.row{flex-direction:row;flex-wrap:wrap}
 .btns.row .btn{flex:1 1 160px}
@@ -170,10 +244,17 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .ptile small{position:absolute;top:10px;left:12px;font-size:16px;font-weight:700;font-family:var(--font-body);opacity:.9}
 .sub-note{font-size:15px;color:var(--muted)}
 .note-box{font-size:15px;background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opts.long{grid-template-columns:1fr}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.long{grid-template-columns:minmax(0,1fr)}
 .opt{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;font-size:20px;font-weight:700;transition:border-color .12s,background .12s}
 .opt:hover:not(:disabled){border-color:var(--green)}
+/* Met een muis: alles wat je kunt aanklikken reageert op dezelfde rustige manier */
+@media (hover:hover){
+  .opt:hover:not(:disabled){background:var(--surface)}
+  .seg button:hover:not([aria-pressed="true"]){border-color:var(--green)}
+  .ntile:hover:not([aria-pressed="true"]){background:var(--green-soft)}
+  .idk:hover,.linkbtn:hover{color:var(--ink)}
+}
 .opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-size:14px;color:var(--muted);font-family:var(--font-body)}
 .opt .t{min-width:0;overflow-wrap:break-word}
 .opt.name{font-size:18px}
@@ -181,6 +262,10 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft);text-decoration:line-through;text-decoration-thickness:2px;opacity:.8}
 .opt.right{border-color:var(--good);background:var(--good-soft)}
 .opt.picked{border-color:var(--green);background:var(--green-soft)}
+/* Smalle schermen: de cijfertjes (sneltoetsen voor een toetsenbord) vallen weg, zodat een lange naam als
+   magnesium altijd in de knop past. Op heel smalle telefoons staan de knoppen onder elkaar. */
+@media (max-width:440px){.opt .k{display:none}}
+@media (max-width:340px){.opts{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:no-preference){.opt.right.pop{animation:pop .35s}.shake{animation:shake .35s}
 @keyframes pop{50%{transform:scale(1.04)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
 .typein{display:flex;gap:10px;flex-wrap:wrap}
@@ -276,7 +361,7 @@ td.f{font-weight:700;font-size:17px}
 .overlay{position:fixed;inset:0;z-index:40;background:rgba(5,20,13,.55);display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
 @media (min-width:560px){.overlay{place-items:center}}
 .dialog{background:var(--surface);color:var(--ink);border-radius:var(--r-lg);padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;background:var(--head-bg);color:var(--head-ink);padding:12px 18px;border-radius:99px;font-weight:700;font-size:15px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);z-index:45;background:var(--head-bg);color:var(--head-ink);padding:12px 18px;border-radius:99px;font-weight:700;font-size:15px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
 /* Beweging */
 .tile .tf{display:block;white-space:nowrap;line-height:1}
 .fb strong{display:flex;align-items:center;gap:8px}
@@ -290,61 +375,78 @@ td.f{font-weight:700;font-size:17px}
 .seg button{transition:border-color .15s,background .15s,transform .12s}
 .seg button:active{transform:scale(.97)}
 .top{view-transition-name:topbar}
+.toast{view-transition-name:toast}
+.overlay.closing{pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
-  @keyframes vtOutL{to{opacity:0;transform:translateX(-36px)}}
-  @keyframes vtInR{from{opacity:0;transform:translateX(48px)}}
-  @keyframes vtOutR{to{opacity:0;transform:translateX(36px)}}
-  @keyframes vtInL{from{opacity:0;transform:translateX(-48px)}}
-  @keyframes vtFadeOut{to{opacity:0}}
-  @keyframes vtFadeIn{from{opacity:0;transform:translateY(10px)}}
-  html[data-vt="fwd"]::view-transition-old(root){animation:vtOutL .2s cubic-bezier(.4,0,1,1) both}
-  html[data-vt="fwd"]::view-transition-new(root){animation:vtInR .38s cubic-bezier(.2,.8,.2,1) both}
-  html[data-vt="back"]::view-transition-old(root){animation:vtOutR .2s cubic-bezier(.4,0,1,1) both}
-  html[data-vt="back"]::view-transition-new(root){animation:vtInL .38s cubic-bezier(.2,.8,.2,1) both}
-  html[data-vt="fade"]::view-transition-old(root){animation:vtFadeOut .16s both}
-  html[data-vt="fade"]::view-transition-new(root){animation:vtFadeIn .32s cubic-bezier(.2,.8,.2,1) both}
+  /* Paginawissel (gedeelde as): de oude pagina is binnen 0,1 s weg, de nieuwe schuift er direct daarna in.
+     Zo staan oud en nieuw nooit half doorzichtig over elkaar. Vooruit komt van rechts, terug van links. */
+  @keyframes vtOut{to{opacity:0}}
+  @keyframes vtIn{from{opacity:0}}
+  @keyframes vtToL{to{transform:translateX(-24px)}}
+  @keyframes vtToR{to{transform:translateX(24px)}}
+  @keyframes vtFromR{from{transform:translateX(32px)}}
+  @keyframes vtFromL{from{transform:translateX(-32px)}}
+  @keyframes vtFromB{from{transform:translateY(10px)}}
+  html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){mix-blend-mode:normal}
+  html[data-vt="fwd"]::view-transition-old(root){animation:vtOut .1s linear both,vtToL .3s var(--ease-std) both}
+  html[data-vt="fwd"]::view-transition-new(root){animation:vtIn .24s .08s var(--ease-out) both,vtFromR .36s var(--ease-out) both}
+  html[data-vt="back"]::view-transition-old(root){animation:vtOut .1s linear both,vtToR .3s var(--ease-std) both}
+  html[data-vt="back"]::view-transition-new(root){animation:vtIn .24s .08s var(--ease-out) both,vtFromL .36s var(--ease-out) both}
+  html[data-vt="fade"]::view-transition-old(root){animation:vtOut .1s linear both}
+  html[data-vt="fade"]::view-transition-new(root){animation:vtIn .24s .08s var(--ease-out) both,vtFromB .34s var(--ease-out) both}
+  /* Volgende vraag: alleen de vraagkaart wisselt, de rest van het scherm staat stil */
   html[data-vt="next"] .qcard{view-transition-name:qcard}
   html[data-vt="next"]::view-transition-old(root){animation:none;opacity:0}
   html[data-vt="next"]::view-transition-new(root){animation:none}
-  ::view-transition-group(qcard){animation-duration:.36s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-  ::view-transition-old(qcard){animation:vtOutL .2s cubic-bezier(.4,0,1,1) both}
-  ::view-transition-new(qcard){animation:vtInR .36s cubic-bezier(.2,.8,.2,1) both}
+  html[data-vt="next"]::view-transition-group(qcard){animation:none}
+  html[data-vt="next"]::view-transition-old(qcard){animation:vtOut .1s linear both,vtToL .3s var(--ease-std) both}
+  html[data-vt="next"]::view-transition-new(qcard){animation:vtIn .22s .07s var(--ease-out) both,vtFromR .34s var(--ease-out) both}
 
-  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>*,.fresh .panel,.fresh .etiles,.fresh .tablebox{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
-  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(2){animation-delay:.05s}
-  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(3){animation-delay:.1s}
-  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(4){animation-delay:.15s}
-  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(5){animation-delay:.2s}
-  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(n+6){animation-delay:.25s}
-  .fresh .tiles>:nth-child(n+6){animation-delay:.28s}
+  /* Onderdelen van een nieuw scherm komen kort na elkaar binnen */
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>*,.fresh .panel,.fresh .etiles,.fresh .tablebox{animation:rise .4s var(--ease-out) backwards}
+  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(2){animation-delay:.04s}
+  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(3){animation-delay:.08s}
+  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(4){animation-delay:.12s}
+  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(5){animation-delay:.16s}
+  .fresh :is(.cards,.opts,.klas-grid,.stats,.review,.btns,.tiles)>:nth-child(n+6){animation-delay:.2s}
+  .fresh .tiles>:nth-child(n+6){animation-delay:.22s}
 
-  @keyframes fbIn{from{opacity:0;transform:translateY(-8px) scale(.98)}}
-  .fb{animation:fbIn .34s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
-  .fb + .btn{animation:rise .34s .08s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes fbIn{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+  .fb{animation:fbIn .32s var(--ease-out) backwards;transform-origin:top center}
+  .fb + .btn{animation:rise .32s .08s var(--ease-out) backwards}
   .still .fb,.still .fb + .btn{animation:none}
   @keyframes draw{from{stroke-dashoffset:22}}
   .tick path{animation:draw .45s .12s cubic-bezier(.6,0,.2,1) both}
   .still .tick path{animation:none}
 
   @keyframes bump{30%{transform:scale(1.4)}}
-  .tally b.bump{animation:bump .45s cubic-bezier(.2,.8,.2,1)}
+  .tally b.bump{animation:bump .45s var(--ease-out)}
   @keyframes segPop{from{transform:scaleY(.3);opacity:.3}}
-  .segbar i.just{animation:segPop .35s cubic-bezier(.2,.8,.2,1)}
+  .segbar i.just{animation:segPop .35s var(--ease-out)}
   @keyframes barFrom{from{width:var(--from)}}
-  .bar i{animation:barFrom .55s cubic-bezier(.2,.8,.2,1)}
+  .bar i{animation:barFrom .55s var(--ease-out)}
   @keyframes coefPop{40%{transform:scale(1.14)}}
-  .coef.pop{animation:coefPop .3s cubic-bezier(.2,.8,.2,1)}
+  .coef.pop{animation:coefPop .3s var(--ease-out)}
   @keyframes atomPop{40%{transform:scale(1.12)}}
-  .model .tapped-good,.model .tapped-bad{transform-box:fill-box;transform-origin:center;animation:atomPop .4s cubic-bezier(.2,.8,.2,1)}
+  .model .tapped-good,.model .tapped-bad{transform-box:fill-box;transform-origin:center;animation:atomPop .4s var(--ease-out)}
+
+  /* Venster en melding: rustig erin, snel en zacht eruit */
   @keyframes fadeIn{from{opacity:0}}
+  @keyframes fadeOut{to{opacity:0}}
   @keyframes sheetUp{from{opacity:0;transform:translateY(24px) scale(.98)}}
-  .overlay{animation:fadeIn .2s both}
-  .dialog{animation:sheetUp .32s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes sheetDown{to{opacity:0;transform:translateY(16px) scale(.98)}}
+  .overlay{animation:fadeIn .2s backwards}
+  .dialog{animation:sheetUp .32s var(--ease-out) backwards}
+  .overlay.closing{animation:fadeOut .18s var(--ease-in) both}
+  .overlay.closing .dialog{animation:sheetDown .18s var(--ease-in) both}
   @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}}
-  .toast{animation:toastIn .28s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes toastOut{to{opacity:0;transform:translate(-50%,8px)}}
+  .toast{animation:toastIn .28s var(--ease-out) backwards}
+  .toast.out{animation:toastOut .2s var(--ease-in) both}
 }
-.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;transition:opacity .35s var(--ease-in)}
+.confetti.out{opacity:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -360,6 +462,25 @@ td.f{font-weight:700;font-size:17px}
    ========================================================= */
 const PT_SYM = "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(' ');
 const PT_NAME = "waterstof helium lithium beryllium boor koolstof stikstof zuurstof fluor neon natrium magnesium aluminium silicium fosfor zwavel chloor argon kalium calcium scandium titaan vanadium chroom mangaan ijzer kobalt nikkel koper zink gallium germanium arseen seleen broom krypton rubidium strontium yttrium zirkonium niobium molybdeen technetium ruthenium rodium palladium zilver cadmium indium tin antimoon telluur jood xenon cesium barium lanthaan cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantaal wolfraam renium osmium iridium platina goud kwik thallium lood bismut polonium astaat radon francium radium actinium thorium protactinium uraan neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson".split(' ');
+// Gegevens per element uit BINAS tabel 40A: relatieve atoommassa, smeltpunt en kookpunt (in K).
+// Codes: d = alleen onder hoge druk, s = sublimatiepunt, ~ = afgerond op twee cijfers, - = niet bekend.
+const PT_DATA = "1,00795 14 20.4|4,0026 1.5d 4.2|6,941 454 1615|9,0122 1560 2744|10,811 2348 4273|12,01115 3823 4098s|14,0067 63 77|15,9994 54 90|18,9984 54 85|20,180 25 27|22,9898 371 1156|24,305 923 1363|26,9815 933 2792|28,086 1687 3538|30,9738 317 554|32,065 388 718|35,453 172 239|39,948 84 87|39,098 337 1032|40,078 1115 1757|44,956 1814 3109|47,867 1941 3560|50,942 2183 3680|51,996 2180 2944|54,938 1519 2334|55,845 1811 3134|58,9332 1768 3200|58,693 1728 3186|63,546 1358 2835|65,38 693 1180|69,723 303 2477|72,64 1211 3106|74,9216 1090d 889s|78,96 494 958|79,904 266 332|83,798 116 120|85,468 312 961|87,62 1050 1655|88,905 1795 3618|91,224 2128 4682|92,906 2750 5017|95,94 2896 4912|(98) 2430 4538|101,07 2606 4423|102,906 2237 3968|106,42 1828 3236|107,868 1235 2435|112,411 594 1040|114,818 430 2345|118,710 505 2875|121,760 904 1860|127,60 723 1261|126,9045 387 458|131,293 161 165|132,905 302 944|137,327 1000 2170|138,906 1193 3737|140,116 1072 3716|140,908 1204 3793|144,242 1289 3347|(145) 1315 3273|150,36 1345 2067|151,964 1099 1802|157,25 1586 3546|158,925 1632 3503|162,500 1685 2840|164,930 1745 2973|167,259 1802 3141|168,934 1818 2223|173,04 1097 1469|174,967 1936 3675|178,49 2506 4876|180,948 3290 5731|183,84 3695 5828|186,207 3458 5869|190,23 3306 5285|192,217 2719 4701|195,084 2041 4098|196,967 1337 3129|200,59 234 630|204,383 577 1746|207,2 601 2022|208,980 545 1837|(209) 527 1235|(210) 575 610|(222) 202 211|(223) 300 950|(226) 969 1413|(227) 1323 3471|232,038 2023 5061|(231) 1845 4400~|238,029 1408 4404|(237) 917 4200~|(244) 913 3501|(243) 1449 2284|(247) 1618 3400~|(247) 1259 2900~|(251) 1173 1700~|(252) 1133 1800~|(257) 1800~ -|(258) 1100~ -|(259) 1100~ -|(262) 1900~ -|(267) - -|(268) - -|(269) - -|(270) - -|(269) - -|(278) - -|(281) - -|(281) - -|(285) - -|(286) - -|(289) - -|(288) - -|(293) - -|(294) - -|(294) - -".split('|');
+// BINAS tabel 99: metalloïden en niet-metalen; de rest is metaal. 113, 115, 117 en 118 zijn daar niet ingedeeld.
+const PT_METALLOID = new Set([5,14,32,33,51,52,84,85]);
+const PT_NONMETAL = new Set([1,2,6,7,8,9,10,15,16,17,18,34,35,36,53,54,86]);
+const PT_NOCAT = new Set([113,115,117,118]);
+// Vorm waarvoor de gegevens in tabel 40A gelden
+const PT_FORM = {6:'grafiet',15:'wit',16:'monoklien',33:'grijs',34:'grijs',50:'wit',51:'grijs'};
+// Jaartal en ontdekker uit BINAS tabel 40B (stappen gescheiden door ;). Duidelijke drukfouten verbeterd:
+// darmstadtium 1944 → 1994, lawrencium 1959 → 1961, Moisson → Moissan, Klemen → Klemm, Gahring → Göhring, Gregory → Gregor;
+// bij stikstof is '1850 Lavoisier' weggelaten (Lavoisier overleed in 1794). 113, 115, 117 en 118: erkende ontdekking volgens IUPAC.
+const PT_DISC = "1766 Cavendish; 1789 Paets v. Troostwijk|1868 Lockyer/Janssen; 1895 Ramsay/Travers|1817 Arfvedson; 1818 Brandé/Davy|1798 Vauquelin; 1828 Wöhler, Bussy|oudheid; 1807 Davy; 1892 Moissan|oudheid|1772 Rutherford|1598 Drebbel; 1774 Priestley; Scheele|1771 Scheele; 1886 Moissan|1898 Ramsay/Travers|oudheid; 1807 Davy|oudheid; 1755 Black; 1808 Davy|1825 Oersted; 1827 Wöhler|oudheid; 1823 Berzelius; 1854 Sainte-Claire Deville|1669 Brand; 1690 Boyle|oudheid|1774 Scheele; 1807 Davy|1894 Ramsay/Rayleigh|1736 Duhamel du Monceau; 1807 Davy; Gay-Lussac/Thénard|1755 Black; 1808 Davy|1879 Nilson; 1881 Cleve|1791 Gregor; 1795 Klaproth; 1825 Berzelius|1801 del Rio; 1831 Sefström|1798 Vauquelin|1740 Pott; 1774 Scheele/Bergman/Gahn|oudheid|1735 Brandt|oudheid; 1751 Cronstedt; 1775 Bergman|oudheid|13e eeuw, China; 1746 Marggraf|1875 Boisbaudran|1886 Winkler|1250 Albertus Magnus|1817 Berzelius/Gahn|1825 Balard/Löwig|1898 Ramsay/Travers|1860 Bunsen/Kirchhoff|1790 Crawford; 1793 Klaproth; 1808 Davy|1843 Mosander; 1935 West/Hopkins|1789 Klaproth; 1824 Berzelius|1801 Hatchett; 1866 Blomstrand|1778 Scheele; 1781 Hjelm|1937 Perrier/Segrè|1828 Osann; 1844 Klaus|1803 Wollaston|1803 Wollaston|oudheid|1817 Stromeyer|1863 Reich/Richter; 1867 Winkler|oudheid|oudheid|1782 Müller v. Reichenstein; 1798 Klaproth|1811 Courtois|1898 Ramsay/Travers|1861 Bunsen/Kirchhoff; 1882 Setterberg|1774 Scheele; 1808 Davy|1839 Mosander|1803 Klaproth; Berzelius/Hisinger; 1825 Mosander|1885 Auer von Welsbach|1841 Mosander; 1885 Auer von Welsbach|1942 Wu/Segrè/Bethe|1879 Boisbaudran; 1901 Demarçay|1896 Demarçay; 1897 Boisbaudran|1880 de Marignac; Boisbaudran|1843 Mosander|1886 Boisbaudran|1878 Delafontaine/Soret; 1879 Cleve|1842 Mosander; 1934 Klemm/Bommer|1879 Cleve|1878 de Marignac/Auer von Welsbach|1907 Urbain/Auer von Welsbach/James|1923 Coster/von Hevesy/Jantzen|1802 Ekeberg; 1866 de Marignac|1779 Woulfe; 1781 Scheele/Bergman|1925 Walther en Ida Noddack/Berg|1804 Tennant|1804 Tennant|1735 de Ulloa; 1750 Watson; 1803 Wollaston|oudheid|oudheid|1861 Crookes/Lang; 1862 Lamy|oudheid|oudheid; 1739 Pott/Bergman|1898 Marie Curie-Sklodowska|1940 Corson/McKenzie/Segrè|1900 Dorn; 1902 Rutherford/Soddy; 1910 Ramsay|1939 Marguerite Perey|1898 Becquerel/Marie en Pierre Curie|1899 Debierne; 1902 Giesel|1828 Berzelius|1913 Fajans/Göhring; 1917 Russell; Hahn/Lise Meitner|1789 Klaproth; 1841 Péligot|1940 McMillan/Abelson|1940 Seaborg e.a., Berkeley|1944 Seaborg e.a., Chicago|1944 Seaborg e.a., Chicago|1949 Thompson e.a., Berkeley|1950 Thompson e.a., Berkeley|1952 Ghiorso e.a., Berkeley|1952 Ghiorso e.a., Berkeley|1955 Ghiorso e.a., Berkeley|1958 Ghiorso e.a., Berkeley|1961 Ghiorso e.a., Berkeley|1964 Flerov e.a.; 1969 Ghiorso e.a., Berkeley|1967 Flerov e.a., Dubna; 1970 Ghiorso e.a., Berkeley|1974 Ghiorso e.a., Berkeley; Flerov e.a., Dubna|1976 Flerov e.a., Dubna|1984 Armbruster e.a., Darmstadt|1982 Armbruster e.a., Darmstadt|1994 Armbruster e.a., Darmstadt|1994 Hofmann, Darmstadt|1996 Hofmann e.a., Darmstadt|2004 team van RIKEN, Japan|1999 team Flerov laboratoria, Dubna|2003 team in Dubna en Livermore|2000 team van het JINR, Dubna|2010 team in Dubna, Oak Ridge en Livermore|2002 team in Dubna en Livermore".split('|');
+// Herkomst van de naam uit BINAS tabel 40B, alleen als een element naar een plaats of een persoon is vernoemd
+// (niet naar planeten, goden of eigenschappen). 113, 115, 117 en 118: naamgeving volgens IUPAC.
+const PT_NAMED = {12:'Magnesia, Thessalië',21:'Scandinavië (Scandia)',29:'Cyprus (Kupros)',31:'Frankrijk (Gallia)',32:'Duitsland (Germania)',38:'Strontian, Schotland',39:'Ytterby, Zweden',44:'Rusland (Ruthenia)',62:'Samarski',64:'Johan Gadolin',65:'Ytterby, Zweden',67:'Stockholm (Holmia)',68:'Ytterby, Zweden',69:'Scandinavië (Thule)',70:'Ytterby, Zweden',71:'Parijs (Lutetia)',72:'Kopenhagen (Hafnia)',75:'de Rijn (Rhenus)',84:'Polen (Polonia)',87:'Frankrijk (Francia)',95:'Amerika',96:'Marie en Pierre Curie',97:'Berkeley, Californië',98:'Californië',99:'Albert Einstein',100:'Enrico Fermi',101:'Dmitri Mendelejev',102:'Alfred Nobel',103:'Ernest O. Lawrence',104:'Ernest Rutherford',105:'Dubna, Rusland',106:'Glenn T. Seaborg',107:'Niels Bohr',108:'Hessen, Duitsland',109:'Lise Meitner',110:'Darmstadt, Duitsland',111:'Wilhelm Röntgen',112:'Nicolaas Copernicus',113:'Japan (Nihon)',114:'Georgy Flyorov',115:'de regio Moskou, Rusland',116:'Lawrence Livermore National Laboratory, Californië',117:'Tennessee, VS',118:'Joeri Oganesjan'};
+// Waar bekende elementen in voorkomen: voorbeelden uit BINAS tabel 40B in gewone woorden, aangevuld met bekende
+// voorbeelden (de zon, bloed, botten). Alleen als er een voorbeeld is dat leerlingen van 11 tot 16 begrijpen.
+const PT_OCCUR = {1:'water, de zon en alles wat leeft',2:'de zon, aardgas en de lucht (heel weinig)',3:'mineraalwater (heel weinig)',4:'de edelstenen smaragd en aquamarijn',6:'diamant, grafiet en alles wat leeft',7:'de lucht (78%) en eiwitten',8:'de lucht (21%), water en zand',9:'tanden, botten en zeewater',10:'de lucht (heel weinig)',11:'zeewater en keukenzout',12:'zeewater en bladgroen',13:'klei, robijn en saffier',14:'zand, kwarts en kiezelstenen',15:'botten en tanden',16:'de buurt van vulkanen en in gips',17:'zeewater en keukenzout',18:'de lucht (bijna 1%)',19:'bananen en gesteente',20:'kalksteen, schelpen en botten',26:'ijzererts, de kern van de aarde en je bloed',29:'kopererts, soms als puur metaal',35:'zeewater',36:'de lucht (heel weinig)',47:'zilvererts, soms als puur metaal',53:'zeewater en zeewier',54:'de lucht (heel weinig)',79:'de natuur als puur metaal (goudklompjes)'};
 const Z_OF = Object.fromEntries(PT_SYM.map((s,i)=>[s,i+1]));
 const NAME_OF = Object.fromEntries(PT_SYM.map((s,i)=>[s,PT_NAME[i]]));
 const ALT_NAMES = {jood:['jodium']};
@@ -387,14 +508,14 @@ const EQS = {
 };
 
 const TOPICS = {
-  elem:{klas:1,title:'Elementnamen en symbolen',goal:'Je kent de namen en symbolen van 39 elementen.',kind:'list',tile:'Fe',z:26,overview:true,dirs:[['n2s','Naam → symbool'],['s2n','Symbool → naam']],forms:['mc']},
+  elem:{klas:1,title:'Elementnamen en symbolen',goal:'Je kent de namen en symbolen van 39 elementen.',kind:'list',tile:'Fe',z:26,overview:true,dirs:[['n2s','Naam → symbool'],['s2n','Symbool → naam']],ex:['ijzer','Fe'],forms:['mc']},
   fasen:{klas:1,title:'Fasen en faseovergangen',goal:'Je benoemt de zes faseovergangen en kent het smelt- en kookpunt van water.',kind:'lesson',tile:'H2O'},
   atoom:{klas:1,title:'De bouw van een atoom',goal:'Je zoomt in van molecuul naar atoom, kern en quarks.',kind:'lesson',tile:'He',z:2},
   e118:{klas:1,title:'De 118-elementenuitdaging',goal:'Ken je alle 118 elementen? Je mag maar een paar fouten maken.',kind:'challenge',tile:'118',overview:true},
   reac1:{klas:1,title:'Reactievergelijkingen kloppend maken',goal:'Je zet getallen voor de formules, zodat links en rechts evenveel atomen staan.',kind:'eq',tile:'2H2',levels:[['instap','Instap','A'],['gemiddeld','Gemiddeld','B']]},
-  ontl:{klas:3,title:'Ontleedbare stoffen',goal:'Je koppelt de namen en formules van 16 ontleedbare stoffen.',kind:'list',tile:'CO2',overview:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],forms:['mc','type']},
-  niet:{klas:3,title:'Niet-ontleedbare stoffen',goal:'Je kent de stofformules van 36 niet-ontleedbare stoffen, ook de HOFBrINCl-stoffen.',kind:'list',tile:'O2',overview:true,dirs:[['n2f','Naam → stofformule'],['f2n','Stofformule → naam'],['n2s','Naam → symbool']],forms:['mc','type']},
-  sys:{klas:3,title:'Systematische naamgeving',goal:'Je zet namen met mono, di, tri en tetra om in formules en terug.',kind:'list',tile:'N2O4',overview:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],forms:['mc','type']},
+  ontl:{klas:3,title:'Ontleedbare stoffen',goal:'Je koppelt de namen en formules van 16 ontleedbare stoffen.',kind:'list',tile:'CO2',overview:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['water','H2O'],forms:['mc','type']},
+  niet:{klas:3,title:'Niet-ontleedbare stoffen',goal:'Je kent de stofformules van 36 niet-ontleedbare stoffen, ook de HOFBrINCl-stoffen.',kind:'list',tile:'O2',overview:true,dirs:[['n2f','Naam → stofformule'],['f2n','Stofformule → naam']],ex:['zuurstof','O2'],forms:['mc','type']},
+  sys:{klas:3,title:'Systematische naamgeving',goal:'Je zet namen met mono, di, tri en tetra om in formules en terug.',kind:'list',tile:'N2O4',overview:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['koolstofdioxide','CO2'],forms:['mc','type']},
   reac3:{klas:3,title:'Reactievergelijkingen kloppend maken',goal:'Van twee elementen tot haakjes en grote coëfficiënten.',kind:'eq',tile:'3O2',levels:[['startpunt','Startpunt','A'],['doorbouwen','Doorbouwen','B'],['meesterproef','Meesterproef','C']]}
 };
 const KLAS = {1:['elem','fasen','atoom','e118','reac1'], 3:['ontl','niet','sys','reac3']};
@@ -513,6 +634,7 @@ const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5
 const ICON = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   chev:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   reset:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
 };
 
@@ -555,6 +677,7 @@ function track(kind,a,ok){
 }
 const DEPTH={home:0,menu:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,results:4,eqdone:4};
 function go(screen,kind){
+  stopConfetti();
   const prevName=S.screen.name;
   if(screen.name==='menu' && prevName==='home') track('klas',screen.klas);
   if(screen.name==='topic' && prevName==='menu') track('open',screen.topic);
@@ -562,12 +685,17 @@ function go(screen,kind){
   if(!kind) kind = to>from?'fwd':to<from?'back':'fade';
   transition(kind,()=>{ S.screen=screen; save(); render({fresh:true}); window.scrollTo(0,0); });
 }
+function reducedMotion(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+let vtSeq=0;
 function transition(kind,fn){
-  const reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce || !document.startViewTransition){ fn(); return; }
-  const root=document.documentElement; root.dataset.vt=kind;
-  try{ const t=document.startViewTransition(fn); t.finished.finally(()=>{ if(root.dataset.vt===kind) delete root.dataset.vt; }); }
-  catch(e){ delete root.dataset.vt; fn(); }
+  if(reducedMotion() || !document.startViewTransition){ fn(); return; }
+  const root=document.documentElement, id=++vtSeq; root.dataset.vt=kind;
+  try{
+    // Een venster dat nog aan het sluiten is, gaat mee met de oude pagina en staat niet over de nieuwe
+    const t=document.startViewTransition(()=>{ document.querySelectorAll('.overlay.closing').forEach(o=>o.remove()); fn(); });
+    t.ready.catch(()=>{});   // een overgang die wordt overgeslagen (snel dubbel klikken) is geen fout
+    t.finished.catch(()=>{}).then(()=>{ if(vtSeq===id) delete root.dataset.vt; });
+  }catch(e){ delete root.dataset.vt; fn(); }
 }
 
 /* =========================================================
@@ -665,7 +793,11 @@ function hintFor(q,given){
 }
 
 /* ---------- Rondes ---------- */
-function settingsOf(t){ const T=TOPICS[t]; return Object.assign({mode:'oefen',dir:'mix',form:T.forms[0]}, S.settings[t]||{}); }
+function settingsOf(t){
+  const T=TOPICS[t], st=Object.assign({mode:'oefen',dir:'mix',form:T.forms[0]}, S.settings[t]||{});
+  if(st.dir!=='mix' && !T.dirs.some(d=>d[0]===st.dir)) st.dir='mix';   // bijvoorbeeld de vervallen richting naam → symbool
+  return st;
+}
 function newRound(topic, keys){
   const st=settingsOf(topic), all=items(topic), T=TOPICS[topic];
   let picks;
@@ -686,7 +818,8 @@ function answerRound(given){
   if(R.mode==='zelf'){
     q.given=[given]; q.status='saved'; R.i++;
     if(R.i>=R.qs.length) R.phase='zdone';
-    save(); render(); toast('Antwoord opgeslagen'); return;
+    transition('next',()=>{ save(); render({fresh:true}); window.scrollTo(0,0); });
+    toast('Antwoord opgeslagen'); return;
   }
   const ok=checkAns(q,given); q.given.push(given);
   if(R.phase==='ask'){
@@ -701,9 +834,10 @@ function answerRound(given){
   if(!ok) shakeCard();
 }
 function nextQ(){
-  const R=S.round; R.i++; R.phase='ask'; R.hint=null;
+  const R=S.round; if(!R || R.phase!=='feedback') return;   // dubbel tikken slaat geen vraag over
+  R.i++; R.phase='ask'; R.hint=null;
   if(R.i>=R.qs.length){ go({name:'results',topic:R.topic}); return; }
-  transition('next',()=>{ save(); render({fresh:true}); });
+  transition('next',()=>{ save(); render({fresh:true}); window.scrollTo(0,0); });
 }
 function revealZelftest(){
   const R=S.round;
@@ -711,7 +845,7 @@ function revealZelftest(){
   const first=!R.counted;
   if(!R.counted){ R.qs.forEach(q=>count(q.status==='goed',R.topic)); R.counted=true; }
   go({name:'results',topic:R.topic});
-  if(first && R.qs.length>=10 && R.qs.every(q=>q.status==='goed')) setTimeout(confetti,450);
+  if(first && R.qs.length>=10 && R.qs.every(q=>q.status==='goed')) setTimeout(()=>{ if(S.screen.name==='results') confetti(); },450);
 }
 
 /* ---------- Leskaarten (fasen, atoom) ---------- */
@@ -732,7 +866,8 @@ function answerLesson(ok, given){
   if(ok===false) shakeCard();
 }
 function nextLesson(){
-  const L=S.lesson; L.phase='ask'; L.ok=null; L.sel={}; L.tap=null; L.given=null; L.near=null;
+  const L=S.lesson; if(!L || L.phase!=='feedback') return;
+  L.phase='ask'; L.ok=null; L.sel={}; L.tap=null; L.given=null; L.near=null;
   if(!L.queue.length){ L.phase='end'; } else L.cur=L.queue.shift();
   transition(L.phase==='end'?'fwd':'next',()=>{ save(); render({fresh:true}); window.scrollTo(0,0); });
 }
@@ -773,9 +908,9 @@ function answerChallenge(given){
   if(!ok) shakeCard();
 }
 function nextChallenge(){
-  const C=S.ch; if(C.status!=='playing') return;
+  const C=S.ch; if(!C || C.status!=='playing' || C.phase==='ask') return;
   C.cur=C.queue.shift(); C.asked++; C.phase='ask'; C.given=null; C.opts=chOptions(C.cur,chDir());
-  transition('next',()=>{ save(); render({fresh:true}); });
+  transition('next',()=>{ save(); render({fresh:true}); window.scrollTo(0,0); });
 }
 
 /* ---------- Reactievergelijkingen ---------- */
@@ -860,7 +995,8 @@ function checkEq(){
   if(type!=='ok') shakeCard();
 }
 function nextEq(){
-  const E=S.eqCur, st=eqState(E.topic,E.level);
+  const E=S.eqCur; if(!E || !E.solved) return;
+  const st=eqState(E.topic,E.level);
   if(st.solo>=4 && !st.shown){ st.shown=true; go({name:'eqdone',topic:E.topic,level:E.level}); return; }
   startEq(E.topic,E.level);
 }
@@ -924,9 +1060,23 @@ function render(opts={}){
   app.innerHTML=html;
   const auto=app.querySelector('[data-autofocus]'); if(auto) auto.focus({preventScroll:true});
   if(opts.fresh) countUp(app);
+  else if(!opts.still) revealFeedback(app);
+}
+// Na een antwoord: zorg dat de feedback en de knop eronder zichtbaar zijn (vooral op kleine telefoons).
+function revealFeedback(app){
+  const fb=app.querySelector('.fb'); if(!fb) return;
+  const nxt=fb.nextElementSibling, last=nxt && nxt.matches('.btn') ? nxt : fb;
+  // Posities uit de opmaak zelf, zodat de inschuif-animatie van de feedback de meting niet verstoort
+  const docTop=el=>{ let y=0; for(let e=el;e;e=e.offsetParent) y+=e.offsetTop; return y; };
+  const head=document.querySelector('.top'), headB=head ? head.getBoundingClientRect().bottom : 0;
+  const top=docTop(fb)-window.scrollY, bottom=docTop(last)+last.offsetHeight-window.scrollY, room=window.innerHeight-16;
+  let dy=0;
+  if(bottom>room) dy=bottom-room;
+  if(top-dy<headB+12) dy=top-headB-12;   // het begin van de feedback nooit onder de kopbalk schuiven
+  if(dy>4) window.scrollBy({top:dy,behavior:reducedMotion()?'auto':'smooth'});
 }
 function countUp(root){
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(reducedMotion()) return;
   root.querySelectorAll('[data-count]').forEach(el=>{
     const end=+el.dataset.count; if(!end) return;
     const t0=performance.now(), dur=Math.min(900,300+end*40);
@@ -944,21 +1094,28 @@ function ptPos(z){
   if(z<=56) return [z-54,6]; if(z<=71) return [z-54,8.6]; if(z<=86) return [z-68,6];
   if(z<=88) return [z-86,7]; if(z<=103) return [z-86,9.6]; return [z-100,7];
 }
+let PT_K=null;
+function ptKlas(z){
+  if(!PT_K){
+    const k1=new Set(E1.map(e=>Z_OF[e[1]])), k3=new Set(NIET.concat(HOF).map(e=>Z_OF[e[1]]));
+    PT_K=[''];
+    for(let i=1;i<=118;i++) PT_K.push(k1.has(i)&&k3.has(i)?'k13':k1.has(i)?'k1':k3.has(i)?'k3':'');
+  }
+  return PT_K[z];
+}
 function vPTable(){
-  const k1=new Set(E1.map(e=>Z_OF[e[1]])), k3=new Set(NIET.concat(HOF).map(e=>Z_OF[e[1]]));
   let r='';
   for(let z=1;z<=118;z++){
-    const [c,row]=ptPos(z), x=(c-1)*20, y=(row-1)*20, sym=PT_SYM[z-1];
-    const cls = k1.has(z)&&k3.has(z)?'k13':k1.has(z)?'k1':k3.has(z)?'k3':'';
+    const [c,row]=ptPos(z), x=(c-1)*20, y=(row-1)*20, sym=PT_SYM[z-1], cls=ptKlas(z);
     const half = cls==='k13' ? `<path class="dk" d="M${x} ${y+17}L${x} ${y}L${x+17} ${y}Z" clip-path="url(#ptclip)"/>` : '';
-    r+=`<g class="c ${cls}" style="--d:${z}"><title>${PT_NAME[z-1]} (${sym})</title><rect x="${x}" y="${y}" width="17" height="17" rx="3.5"/>${half}${cls?`<text x="${x+8.5}" y="${y+11.6}" text-anchor="middle" font-size="${sym.length>1?7.6:9}">${sym}</text>`:''}</g>`;
+    r+=`<g class="c ${cls}" style="--d:${z}"><rect x="${x}" y="${y}" width="17" height="17" rx="3.5"/>${half}${cls?`<text x="${x+8.5}" y="${y+11.6}" text-anchor="middle" font-size="${sym.length>1?7.6:9}">${sym}</text>`:''}</g>`;
   }
-  return `<svg class="ptable" viewBox="0 0 357 189" role="img" aria-label="Periodiek systeem. Donkergroen: elementen van klas 1. Lichtgroen: elementen van klas 3. Een vakje dat schuin in tweeën is gedeeld, hoort bij allebei."><defs><clipPath id="ptclip" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".206" ry=".206"/></clipPath></defs>${r}</svg>`;
+  return `<svg class="ptable" viewBox="0 0 357 189" tabindex="0" role="application" aria-label="Periodiek systeem. Donkergroen: elementen van klas 1. Lichtgroen: elementen van klas 3. Een vakje dat schuin in tweeën is gedeeld, hoort bij allebei. Kies een element met de pijltjestoetsen en druk op Enter voor de gegevens uit BINAS."><defs><clipPath id="ptclip" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".206" ry=".206"/></clipPath></defs><g aria-hidden="true">${r}</g></svg>`;
 }
 function vHome(){
   return `<section class="hero">
-    ${vPTable()}
-    <p class="legend"><span><i></i>Klas 1</span><span><i class="k3"></i>Klas 3</span><span><i class="k13"></i>Allebei</span></p>
+    <div class="ptwrap">${vPTable()}<div class="ptzoom" aria-hidden="true"></div><div class="ptcard" hidden></div><p class="vh" aria-live="polite" data-ptlive></p></div>
+    <p class="legend"><span><i></i>Klas 1</span><span><i class="k3"></i>Klas 3</span><span><i class="k13"></i>Allebei</span><span class="pthint"><span class="hv">Klik</span><span class="tc">Tik</span> op een element voor gegevens uit BINAS</span></p>
     <h1 class="title-xl">Wat ga je oefenen?</h1>
     <p class="lead">Kies je klas. Je voortgang blijft bewaard in deze browser.</p>
   </section>
@@ -966,6 +1123,164 @@ function vHome(){
     <button class="klas" data-act="menu" data-arg="1"><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${KLAS[1].length} onderwerpen</span></span></button>
     <button class="klas" data-act="menu" data-arg="3"><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${KLAS[3].length} onderwerpen</span></span></button>
   </div>`;
+}
+/* ---------- Periodiek systeem: aanwijzen, aanklikken en toetsenbord ---------- */
+const PT_W=357, PT_H=189;
+const PT_CELLS=Array.from({length:118},(_,i)=>{ const [c,row]=ptPos(i+1); return {z:i+1,c,row,x:(c-1)*20,y:(row-1)*20}; });
+let ptCur=1, ptHover=0;
+function ptWrap(){ return S.screen.name==='home' ? document.querySelector('.ptwrap') : null; }
+function ptPoint(svg,e){ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*PT_W/r.width,(e.clientY-r.top)*PT_H/r.height]; }
+// Het dichtstbijzijnde vakje, zodat ook een tik tussen twee vakjes raak is
+function ptNearest(ux,uy,max){
+  let best=null, bd=max*max;
+  for(const p of PT_CELLS){ const dx=ux-p.x-8.5, dy=uy-p.y-8.5, d=dx*dx+dy*dy; if(d<bd){ bd=d; best=p; } }
+  return best;
+}
+function ptCellRect(wrap,z){
+  const r=wrap.querySelector('.ptable').getBoundingClientRect(), k=r.width/PT_W, p=PT_CELLS[z-1];
+  return {left:r.left+p.x*k, top:r.top+p.y*k, width:17*k, height:17*k};
+}
+function ptZoomTo(wrap,p){
+  const zm=wrap.querySelector('.ptzoom'); if(!zm) return;
+  const was=zm.classList.contains('on');
+  if(was && zm.dataset.z===String(p.z)) return;
+  zm.dataset.z=p.z;
+  zm.className='ptzoom '+ptKlas(p.z)+(was?'':' jump');   // jump: niet vanaf een oude plek naar hier schuiven
+  zm.style.setProperty('--x',p.x/PT_W); zm.style.setProperty('--y',p.y/PT_H);
+  zm.style.setProperty('--ox',p.c===1?'0%':p.c===18?'100%':'50%');   // aan de randen groeit de tegel naar binnen
+  zm.style.setProperty('--oy',p.row===1?'0%':p.row>9?'100%':'50%');
+  zm.innerHTML=`<span class="z">${p.z}</span><span class="s">${PT_SYM[p.z-1]}</span>`;
+  if(!was) zm.getBoundingClientRect();
+  zm.classList.add('on');
+}
+function ptZoomOff(wrap){ const zm=wrap && wrap.querySelector('.ptzoom'); if(zm) zm.classList.remove('on'); }
+function ptAnnounce(wrap,z){ const l=wrap.querySelector('[data-ptlive]'); if(l) l.textContent=`${PT_NAME[z-1]}, ${PT_SYM[z-1]}, atoomnummer ${z}`; }
+
+// BINAS-temperatuur in K omzetten naar tekst in °C
+function ptTemp(v){
+  if(!v || v==='-') return null;
+  const K=parseFloat(v), approx=v.includes('~');
+  let c=K-273.15;
+  if(approx){ const m=Math.pow(10,Math.floor(Math.log10(Math.abs(c)))-1); c=Math.round(c/m)*m; }
+  else c=Math.round(c);
+  return {K, d:v.includes('d'), s:v.includes('s'), t:(approx?'ca. ':'')+(c<0?'−':'')+Math.abs(c)+'&nbsp;°C'};
+}
+// Fase bij 20 °C, afgeleid uit het smelt- en kookpunt
+function ptPhase(mp,bp){
+  const T=293.15;
+  if(bp && bp.s) return bp.K>T?'vast':'gas';
+  if(!mp) return null;
+  if(!mp.d && mp.K>T) return 'vast';
+  if(!bp) return null;
+  return bp.K>T?'vloeibaar':'gas';
+}
+// Ontdekking: elke stap met het jaartal vet, gescheiden door een punt
+function ptDisc(z){
+  // vaste spaties: een jaartal blijft bij de naam erna, en de punt blijft achter de vorige stap
+  return PT_DISC[z-1].split(';').map(t=>{ t=t.trim(); return t==='oudheid' ? 'in&nbsp;de&nbsp;oudheid' : h(t).replace(/\//g,'/<wbr>').replace(/^(\d{4}|\d+e eeuw)/,y=>'<b>'+y.replace(' ','&nbsp;')+'</b>').replace('</b> ','</b>&nbsp;'); }).join('&nbsp;· ');
+}
+function ptCardHTML(z){
+  const [mass,mpS,bpS]=PT_DATA[z-1].split(' '), mp=ptTemp(mpS), bp=ptTemp(bpS);
+  const cat=PT_NOCAT.has(z)?'':PT_METALLOID.has(z)?'metalloïde':PT_NONMETAL.has(z)?'niet-metaal':'metaal';
+  const unk='<span class="unk">onbekend</span>', notes=[];
+  let mpT=mp?mp.t:unk;
+  if(mp && mp.d){ mpT+='*'; notes.push('* alleen onder hoge druk'); }
+  if(mass[0]==='(') notes.push('(…) = massagetal van de stabielste isotoop');
+  const row=(dt,dd)=>`<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  return `<div class="ptc-in">
+    <div class="ptc-head">
+      <span class="ptc-z"><span class="vh">Atoomnummer </span>${z}</span>
+      <button class="ptc-x" data-act="ptClose" aria-label="Sluiten">${ICON.close}</button>
+      <span class="ptc-sym"><span class="vh">Symbool </span>${PT_SYM[z-1]}</span>
+      <span class="ptc-name"><span id="ptc-name">${h(PT_NAME[z-1])}${PT_FORM[z]?` <span class="ptc-form">(${PT_FORM[z]})</span>`:''}</span>${cat?` <span class="ptc-cat">${cat}</span>`:''}</span>
+      ${PT_NAMED[z]?`<span class="ptc-named">vernoemd naar ${h(PT_NAMED[z])}</span>`:''}
+    </div>
+    <div class="ptc-body">
+      <dl class="ptc-data" id="ptc-data">
+        ${row('Atoommassa',`${mass}&nbsp;u`)}
+        ${!mp && !bp ? row('Smelt- en kookpunt',unk) : `${row('Smeltpunt',mpT)}
+        ${row(bp&&bp.s?'Sublimatiepunt':'Kookpunt',bp?bp.t:unk)}
+        ${row('Fase bij 20&nbsp;°C',ptPhase(mp,bp)||unk)}`}
+        <div class="disc"><dt>Ontdekt</dt><dd>${ptDisc(z)}</dd></div>
+        ${PT_OCCUR[z]?`<div class="disc"><dt>Komt voor in</dt><dd>${h(PT_OCCUR[z])}</dd></div>`:''}
+      </dl>
+      ${notes.map(n=>`<p class="ptc-note">${n}</p>`).join('')}
+    </div>
+  </div>`;
+}
+function ptIsOpen(card){ return card && !card.hidden && !card.dataset.closing; }
+function ptOpen(z,opts={}){
+  const wrap=ptWrap(); if(!wrap) return;
+  const card=wrap.querySelector('.ptcard'), zm=wrap.querySelector('.ptzoom'), p=PT_CELLS[z-1];
+  ptCur=z;
+  const wasOpen=ptIsOpen(card), before=wasOpen ? card.getBoundingClientRect() : null;
+  // Beginpunt: de vergrote tegel onder de muis, anders het vakje zelf
+  const from = !wasOpen && zm && zm.classList.contains('on') && zm.dataset.z===String(z) ? zm.getBoundingClientRect() : ptCellRect(wrap,z);
+  if(zm) zm.className='ptzoom quick';
+  ptHover=0;
+  card.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  delete card.dataset.closing;
+  card.className='ptcard '+ptKlas(z);
+  card.dataset.z=z;
+  card.setAttribute('role','dialog');
+  card.setAttribute('aria-labelledby','ptc-name');
+  card.setAttribute('aria-describedby','ptc-data');
+  card.style.setProperty('--cx',(p.x+8.5)/PT_W); card.style.setProperty('--cy',(p.y+8.5)/PT_H);
+  card.innerHTML=ptCardHTML(z);
+  card.hidden=false;
+  // Past de inhoud net niet in het vierkant (smal scherm, veel regels)? Dan iets minder witruimte.
+  if(card.offsetHeight>card.offsetWidth+0.5) card.classList.add('tight');
+  if(!reducedMotion()){
+    const to=card.getBoundingClientRect(), ease='cubic-bezier(.2,.8,.2,1)', inner=card.firstElementChild;
+    if(wasOpen){
+      // Een ander element gekozen: de tegel schuift naar de nieuwe plek
+      card.animate([{transform:`translate(${before.left-to.left}px,${before.top-to.top}px)`},{transform:'none'}],{duration:240,easing:ease});
+      inner.animate([{opacity:0},{opacity:1}],{duration:160,easing:'linear'});
+    }else{
+      const k=from.width/to.width;
+      card.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${k})`,borderRadius:`${to.width*.206}px`},{transform:'none',borderRadius:'24px'}],{duration:320,easing:ease});
+      inner.animate([{opacity:0},{opacity:1}],{duration:180,delay:120,easing:'linear',fill:'backwards'});
+    }
+  }
+  if(opts.focus) card.querySelector('.ptc-x').focus({preventScroll:true});
+}
+function ptClose(opts={}){
+  const wrap=ptWrap(), card=wrap && wrap.querySelector('.ptcard'); if(!ptIsOpen(card)) return;
+  const svg=wrap.querySelector('.ptable'), z=+card.dataset.z;
+  const done=()=>{ card.hidden=true; card.innerHTML=''; delete card.dataset.closing; };
+  if(opts.focus) svg.focus({preventScroll:true});
+  if(reducedMotion()){ done(); return; }
+  card.dataset.closing='1';
+  // De tegel krimpt terug naar zijn vakje
+  const to=card.getBoundingClientRect(), from=ptCellRect(wrap,z), k=from.width/to.width;
+  card.firstElementChild.animate([{opacity:1},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'});
+  const a=card.animate([{transform:'none',borderRadius:'24px'},{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${k})`,borderRadius:`${to.width*.206}px`}],{duration:220,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  a.onfinish=()=>{ done(); card.getAnimations({subtree:true}).forEach(x=>x.cancel()); };
+}
+// Pijltjestoetsen: naar het volgende vakje in dezelfde rij of kolom
+function ptStep(key){
+  const dir={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[key]; if(!dir) return null;
+  const cur=PT_CELLS[ptCur-1]; let best=null, bd=1e9;
+  for(const p of PT_CELLS){
+    const ax=p.x-cur.x, ay=p.y-cur.y, along=dir[0]?ax*dir[0]:ay*dir[1], across=Math.abs(dir[0]?ay:ax);
+    if(along>0 && across<10 && along<bd){ bd=along; best=p; }
+  }
+  return best;
+}
+function ptKey(e){
+  const wrap=ptWrap(); if(!wrap) return false;
+  const inCard=!!e.target.closest('.ptcard'), onTable=e.target.classList && e.target.classList.contains('ptable');
+  if(!inCard && !onTable) return false;
+  if(e.key.startsWith('Arrow')){
+    e.preventDefault();
+    const p=ptStep(e.key); if(!p) return true;
+    ptCur=p.z;
+    if(inCard) ptOpen(p.z,{focus:true});
+    else { ptZoomTo(wrap,p); ptAnnounce(wrap,p.z); if(ptIsOpen(wrap.querySelector('.ptcard'))) ptOpen(p.z); }
+    return true;
+  }
+  if(onTable && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); ptOpen(ptCur,{focus:true}); return true; }
+  return false;
 }
 function vMenu(k){
   return `${backBtn('Klassen','home')}
@@ -986,7 +1301,7 @@ function vTopic(t){
 }
 function vSettings(t){
   const T=TOPICS[t], st=settingsOf(t);
-  const seg=(name,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-act="set" data-arg="${t}|${name}|${v}" aria-pressed="${cur===v}">${h(l)}</button>`).join('')}</div>`;
+  const seg=(name,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l,html])=>`<button data-act="set" data-arg="${t}|${name}|${v}" aria-pressed="${cur===v}">${html||h(l)}</button>`).join('')}</div>`;
   const R=S.round, resume = R && R.topic===t && R.phase!=='zdone' && R.i<R.qs.length && R.i>0;
   return `${vTopicHead(t)}
   ${T.overview?`<button class="btn ghost wide" data-act="overview" data-arg="${t}">Overzicht oefenstof</button>`:''}
@@ -994,7 +1309,7 @@ function vSettings(t){
     <div class="field"><span>Manier van oefenen</span>${seg('mode',[['oefen','Oefenen'],['zelf','Zelftest']],st.mode)}
       <p class="help">${st.mode==='oefen'?'Na een fout krijg je een hint en een tweede poging.':'Je ziet pas aan het eind wat goed en fout is.'}</p></div>
     ${st.mode==='zelf'?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden. Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</div>`:`
-    <div class="field"><span>Vraagrichting</span>${seg('dir',[...T.dirs,['mix','Door elkaar']],st.dir)}</div>
+    <div class="field"><span>Vraagrichting</span>${seg('dir',[...T.dirs.map(([v,l])=>[v,l,dirLabel(T,v,l)]),['mix','Door elkaar']],st.dir)}</div>
     ${T.forms.length>1?`<div class="field"><span>Vraagvorm</span>${seg('form',[['mc','Meerkeuze'],['type','Typen']],st.form)}
       ${st.form==='type'?`<p class="help">Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</p>`:''}</div>`:''}`}
   </div>
@@ -1002,6 +1317,11 @@ function vSettings(t){
     ${resume?`<button class="btn lime wide" data-act="resume">Ga verder met je ronde (${R.i}/${R.qs.length})</button>`:''}
     <button class="btn wide" data-act="newRound" data-arg="${t}">Start nieuwe ronde · 10 vragen</button>
   </div>`;
+}
+// Vraagrichting als voorbeeld uit de oefenstof: "zuurstof → O₂" zegt meer dan "Naam → stofformule"
+function dirLabel(T,v,l){
+  const [name,f]=T.ex, fromName=v[0]==='n';
+  return `<span class="vh">${h(l)}, bijvoorbeeld </span>${fromName? `${h(name)} → ${fmt(f)}` : `${fmt(f)} → ${h(name)}`}`;
 }
 function vLessonMenu(t){
   const L=LESSONS[t];
@@ -1023,7 +1343,7 @@ function vOverview(t){
     body=`<p class="lead">16 stoffen. De fase geldt bij kamertemperatuur.</p>${table(['Stof','Formule','Typ zo','Fase'],ONTL.map(([n,f,p])=>[h(n),`<span class="f">${fmt(f)}</span>`,h(f),PHASE[p]]),[1])}
     <p class="help">Typ de cijfers gewoon, bijvoorbeeld H2O. Gebruik de hoofdletters precies zoals hierboven.</p>`;
   } else if(t==='niet'){
-    body=`<p class="lead">36 stoffen. De fase geldt bij kamertemperatuur.</p>${table(['Stof','Symbool','Stofformule','Fase'],NIET.map(([n,s,f,p])=>[h(n),h(s),fmt(f),PHASE[p]]),[2])}
+    body=`<p class="lead">36 stoffen. De fase geldt bij kamertemperatuur.</p>${table(['Stof','Symbool','Fase'],NIET.map(([n,s,f,p])=>[h(n),h(s),PHASE[p]]),[1])}
     <h2 class="section-h">De zeven HOFBrINCl-stoffen</h2>
     <p>In hun elementaire vorm bestaan deze stoffen uit moleculen met twee gelijke atomen. O is het symbool van zuurstof, O₂ is de formule van zuurstofgas. Het molecuul bevat één atoomsoort, dus de stof is niet-ontleedbaar.</p>
     ${table(['Stof','Symbool','Stofformule','Fase'],HOF.map(([n,s,f,p])=>[h(n),h(s),fmt(f),PHASE[p]]),[2])}`;
@@ -1305,13 +1625,23 @@ function vEqDone(t,level){
 
 /* ---------- Toast, modal, effecten ---------- */
 let toastT, lastBar=0;
-function toast(msg){ const l=document.getElementById('layer'); let t=l.querySelector('.toast'); if(!t){ t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); l.appendChild(t);} t.textContent=msg; clearTimeout(toastT); toastT=setTimeout(()=>t.remove(),1400); }
+function toast(msg){
+  const l=document.getElementById('layer'); let t=l.querySelector('.toast');
+  if(!t){ t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); l.appendChild(t); }
+  t.classList.remove('out'); t.textContent=msg; clearTimeout(toastT);
+  toastT=setTimeout(()=>{ t.classList.add('out'); toastT=setTimeout(()=>t.remove(),reducedMotion()?0:200); },1500);
+}
+let modalOpener=null;
 function modal(title,text,okLabel,act){
+  modalOpener=document.activeElement;
   document.getElementById('layer').insertAdjacentHTML('beforeend',`<div class="overlay" data-act="closeModal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt" class="section-h">${title}</h2><p>${text}</p><div class="btns row"><button class="btn ghost" data-act="closeModal">Annuleren</button><button class="btn danger" data-act="${act}">${okLabel}</button></div></div></div>`);
-  document.querySelector('.overlay .btn.ghost').focus();
+  document.querySelector('.overlay:not(.closing) .btn.ghost').focus();
+}
+function stopConfetti(){
+  document.querySelectorAll('canvas.confetti:not(.out)').forEach(c=>{ c.classList.add('out'); setTimeout(()=>c.remove(),360); });
 }
 function confetti(){
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(reducedMotion()) return;
   document.querySelectorAll('canvas.confetti').forEach(c=>c.remove());
   const c=document.createElement('canvas'); c.className='confetti'; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
   const W=innerWidth, H=innerHeight, dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1322,6 +1652,7 @@ function confetti(){
   const ps=Array.from({length:N},()=>({x:Math.random()*W,y:-20-Math.random()*H*.55,w:6+Math.random()*6,h:9+Math.random()*8,vy:95+Math.random()*70,sway:14+Math.random()*26,freq:1+Math.random()*1.6,ph:Math.random()*6.3,rot:Math.random()*6.3,vr:(Math.random()-.5)*3,flip:Math.random()*6.3,vf:2.5+Math.random()*3.5,col:cols[Math.floor(Math.random()*cols.length)]}));
   const t0=performance.now(); let last=t0;
   function frame(t){
+    if(!c.isConnected) return;
     const dt=Math.min(.05,(t-last)/1000), el=(t-t0)/1000; last=t;
     g.clearRect(0,0,W,H); let alive=0;
     g.globalAlpha = el>9 ? Math.max(0,1-(el-9)) : 1;
@@ -1335,7 +1666,12 @@ function confetti(){
   }
   requestAnimationFrame(frame);
 }
-function closeModal(){ document.querySelectorAll('.overlay').forEach(o=>o.remove()); }
+function closeModal(){
+  const open=document.querySelectorAll('.overlay:not(.closing)'); if(!open.length) return;
+  open.forEach(o=>{ if(reducedMotion()) o.remove(); else { o.classList.add('closing'); setTimeout(()=>o.remove(),180); } });
+  const back=modalOpener; modalOpener=null;
+  if(back && back.isConnected && back.focus) back.focus({preventScroll:true});
+}
 function shakeCard(){ const c=document.getElementById('qcard'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
 
 /* =========================================================
@@ -1374,12 +1710,16 @@ const ACT = {
   eqWork:()=>{ S.eqCur.showWork=!S.eqCur.showWork; save(); render({still:true}); },
   askReset:()=>modal('Voortgang resetten?','Je antwoorden, scores en oefenvoortgang in deze browser worden gewist. Ook je poging en beste score van de 118-elementenuitdaging verdwijnen.','Ja, wis alles','doReset'),
   doReset:()=>{ closeModal(); try{ localStorage.removeItem(KEY); }catch(e){} S=fresh(); go({name:'home'}); toast('Voortgang gewist'); },
-  closeModal:()=>closeModal()
+  closeModal:()=>closeModal(),
+  ptClose:()=>{ const a=document.activeElement; ptClose({focus:!!(a && a.closest && a.closest('.ptcard') && a.matches(':focus-visible'))}); }
 };
 document.addEventListener('click',e=>{
   const ov=e.target.closest('.overlay'); if(ov && e.target!==ov && !e.target.closest('[data-act]')) return;
   const el=e.target.closest('[data-act]');
   if(el && !el.disabled){ ACT[el.dataset.act]?.(el.dataset.arg); return; }
+  // Periodiek systeem op het startscherm: het aangeklikte (of dichtstbijzijnde) element groot tonen
+  const pt=e.target.closest('.ptable');
+  if(pt){ const [ux,uy]=ptPoint(pt,e), p=ptNearest(ux,uy,13); if(p) ptOpen(p.z); else ptClose(); return; }
   // Leskaart: aantikken in model
   const part=e.target.closest('.model [data-part]');
   if(part && S.screen.name==='lesson'){
@@ -1402,7 +1742,10 @@ document.addEventListener('submit',e=>{
   if(f.dataset.form==='ltype'){ const L=S.lesson,q=L.qs[L.cur],r=lessonTypeCheck(q,v); L.near=r.ok?null:r.near; answerLesson(r.ok,v); }
 });
 document.addEventListener('keydown',e=>{
-  if(document.querySelector('.overlay')){ if(e.key==='Escape') closeModal(); return; }
+  if(document.querySelector('.overlay:not(.closing)')){ if(e.key==='Escape') closeModal(); return; }
+  const ptc=document.querySelector('.ptcard:not([hidden])');
+  if(e.key==='Escape' && ptIsOpen(ptc)){ ptClose({focus:ptc.contains(document.activeElement)}); return; }
+  if(ptKey(e)) return;
   const tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input') { if(e.key==='Enter' && e.target.classList.contains('coef')){ e.preventDefault(); checkEq(); } return; }
   if(/^[1-4]$/.test(e.key)){
@@ -1413,6 +1756,29 @@ document.addEventListener('keydown',e=>{
 // Coëfficiënten typen
 document.addEventListener('input',e=>{ if(e.target.classList.contains('coef')) setCoef(+e.target.dataset.i,e.target.value); });
 document.addEventListener('keydown',e=>{ if(e.target.classList && e.target.classList.contains('coef') && e.key==='Backspace'){ e.preventDefault(); setCoef(+e.target.dataset.i,''); } });
+
+// Periodiek systeem: tegel vergroten onder de muis
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse' || S.screen.name!=='home') return;
+  const wrap=ptWrap(); if(!wrap) return;
+  const svg=e.target.closest && e.target.closest('.ptable');
+  const p=svg ? ptNearest(...ptPoint(svg,e),12.5) : null;
+  if(p){ ptHover=p.z; ptZoomTo(wrap,p); }
+  else if(ptHover){ ptHover=0; ptZoomOff(wrap); }
+});
+document.addEventListener('pointerout',e=>{ if(!e.relatedTarget && ptHover){ ptHover=0; ptZoomOff(ptWrap()); } });
+document.addEventListener('mousedown',e=>{ if(e.target.closest && e.target.closest('.ptable')) e.preventDefault(); });
+// Ergens anders tikken of klikken sluit de grote tegel (pointerdown werkt ook op iPhone)
+document.addEventListener('pointerdown',e=>{
+  const card=document.querySelector('.ptcard:not([hidden])');
+  if(ptIsOpen(card) && !e.target.closest('.ptcard,.ptable')) ptClose();
+});
+document.addEventListener('focusin',e=>{
+  if(!(e.target.classList && e.target.classList.contains('ptable')) || !e.target.matches(':focus-visible')) return;
+  const wrap=ptWrap(); if(!wrap) return;
+  ptZoomTo(wrap,PT_CELLS[ptCur-1]); ptAnnounce(wrap,ptCur);
+});
+document.addEventListener('focusout',e=>{ if(e.target.classList && e.target.classList.contains('ptable') && !ptHover) ptZoomOff(ptWrap()); });
 
 // Getal kiezen, slepen en neerzetten
 let drag=null;
