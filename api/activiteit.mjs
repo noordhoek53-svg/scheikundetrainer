@@ -24,6 +24,7 @@ const classes = {
     systematisch: 'Systematische naamgeving',
     reacties3: 'Reactievergelijkingen kloppend maken',
     dicht: 'Volume en massa omrekenen',
+    mv: 'Rekenen met massaverhoudingen',
     begr3: 'Begrippentrainer',
   }},
 };
@@ -35,7 +36,7 @@ const classByTopic = Object.fromEntries(Object.entries(classes)
 const browserCountKey = 'stoftrainer:browsers';
 const newTopicIds = {
   elem: 'elementen39', fasen: 'phases', atoom: 'atom', e118: 'uitdaging', reac1: 'reacties1',
-  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht', begr1: 'begr1', begr3: 'begr3',
+  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht', mv: 'mv', begr1: 'begr1', begr3: 'begr3',
 };
 const topicIdByKey = Object.fromEntries(Object.entries(newTopicIds).map(([id, key]) => [key, id]));
 const answerEvent = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?::(goed|fout))?$/;
