@@ -417,6 +417,14 @@ td.f{font-weight:700;font-size:17px}
 .gform{display:flex;flex-direction:column;gap:10px}
 .gfield,.gpart{display:flex;align-items:center;gap:8px}
 .gtpl{display:flex;flex-wrap:wrap;gap:8px 10px}
+.mvr{display:block;margin:8px 0;font-weight:700}
+.vtab{border-collapse:collapse;margin:10px 0;font-size:16px;width:100%;max-width:420px;table-layout:fixed}
+.vtab th,.vtab td{border:2px solid var(--line);padding:6px 6px;text-align:center;overflow-wrap:anywhere;hyphens:auto;white-space:normal}
+.vtab th:first-child{width:38%}
+.vtab tr th:first-child{font-size:14px;padding:6px 4px}
+.vtab tr:first-child th{font-weight:700}
+.vtab tr th:first-child{text-align:left;font-weight:700;color:var(--muted)}
+.vtab tr:first-child th:first-child{border-top-color:transparent;border-left-color:transparent}
 .gpart{flex:1 1 150px;min-width:0}
 .gtpl .gl{min-width:48px;text-align:right}
 .gtpl .gop{min-width:48px;text-align:center;font-size:34px;line-height:1}
@@ -609,10 +617,12 @@ const TOPICS = {
   reac3:{klas:3,title:'Reactievergelijkingen kloppend maken',goal:'Van twee elementen tot haakjes en grote coëfficiënten.',kind:'eq',tile:'3O2',levels:[['startpunt','Startpunt','A'],['doorbouwen','Doorbouwen','B'],['meesterproef','Meesterproef','C']]},
   dicht:{klas:3,title:'Volume en massa omrekenen',goal:'Je rekent met de dichtheid een volume om naar een massa, en een massa naar een volume.',kind:'calc',tile:'ρ',
     levels:[['startpunt','Startpunt',1,'cm³','De dichtheid staat in de tekst. Je rekent met gram en cm³.'],['binas','BINAS gebruiken',2,'ρ','Je zoekt de dichtheid zelf op in BINAS.'],['eenheden','Eenheden omrekenen',3,'L','Je rekent ook met liters, milliliters, dm³ en kilogrammen.'],['meesterproef','Meesterproef',4,'m³','Grote hoeveelheden in m³, en gassen.']]},
+  mv:{klas:3,title:'Rekenen met massaverhoudingen',goal:'Je rekent met massaverhoudingen: kruislings vermenigvuldigen, overmaat en ondermaat, en met volume en BINAS.',kind:'calc',model:'mv',tile:'7:4',
+    levels:[['instap','Instap',1,'7:4','Je kent de massaverhouding en de massa van één stof. Je rekent kruislings.'],['overmaat','Overmaat en ondermaat',2,'over','Je hebt van twee stoffen een massa. Je rekent de overmaat of de ondermaat uit.'],['volume','Met volume en BINAS',3,'ρ','Je krijgt het volume van een stof. Met de dichtheid uit BINAS reken je verder.']]},
   begr1:{klas:1,title:'Begrippentrainer',goal:'Je oefent de begrippen uit NOVA hoofdstuk 2 en uit WBDDU hoofdstuk 1. Klaar voor de toets?',kind:'begrip',tile:'Aa'},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','begr1'], 3:['ontl','niet','sys','reac3','dicht','begr3']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas'};
 
 /* ---------- Oefenrondes fasen en atoombouw ---------- */
@@ -1266,6 +1276,7 @@ function calcState(topic,level){
   return S.calc[k];
 }
 function calcInfo(C){
+  if(C.mv){ const M=C.mv; return {T:{unit:M.unit,lvl:0,ask:M.ask,text:()=>M.story},ans:M.ans,alt:NaN}; }
   const T=CALC[C.k], [rs,tab]=RHO[T.s], rho=+rs.replace(',','.'), gas=tab==='12';
   const giveU=T.dims?'m³':T.give[3], giveVal=T.dims?C.vals.reduce((a,b)=>a*b,1):C.vals[0];
   const si=gas||giveU==='m³'||T.unit==='m³';
@@ -1289,6 +1300,7 @@ function calcFormula(find){ return find==='m' ? 'ρ = m / V, dus m = ρ × V' : 
 function calcAsked(T){ return `${T.find==='m'?'de massa m':'het volume V'} in ${T.unit}`; }
 // Uitwerking: gegevens, gevraagd, formule, invullen, rekenen, eenheid
 function calcSteps(C){
+  if(C.mv) return C.mv.guide.map(s=>[s.n,s.ok]);
   const I=calcInfo(C), T=I.T, U=calcUnits(I), f=U.find, nb='&nbsp;';
   let rhoTxt, rhoShow, rhoNum;
   if(I.gas){ rhoNum=I.rho; rhoShow=I.rs; rhoTxt=`ρ = ${I.rs}${nb}kg/m³ (BINAS tabel 12, bij 0${nb}°C)`; }
@@ -1319,6 +1331,7 @@ function calcSteps(C){
 }
 // Hint na een fout antwoord: eerst wat er mis lijkt te gaan, dan dezelfde stappen als aanwijzing (zonder het antwoord)
 function calcHint(C){
+  if(C.mv){ const R=C.res||{}; return {lead: R.msg?[R.msg] : R.type==='near'?['Je zit er dichtbij, maar het klopt nog niet precies. Rond pas aan het eind af.']:[], steps:C.mv.hint}; }
   const I=calcInfo(C), T=I.T, U=calcUnits(I), f=U.find, R=C.res, nb='&nbsp;', lead=[];
   if(R.type==='inverse') lead.push(f==='m' ? 'Je hebt gedeeld door de dichtheid. Voor de massa moet je juist vermenigvuldigen.' : 'Je hebt vermenigvuldigd. Voor het volume moet je de massa delen door de dichtheid.');
   else if(R.type==='big'||R.type==='small') lead.push(`Je antwoord is ${R.f} keer te ${R.type==='big'?'groot':'klein'}. Kijk goed naar de eenheden.`);
@@ -1366,7 +1379,204 @@ function calcJudge(nums,I){
   if(near(x,a,0.1)) return {type:'near'};
   return {type:'wrong'};
 }
+/* ---------- Massaverhoudingen (3e klas) ----------
+   Drie niveaus: 1 kruislings vermenigvuldigen, 2 overmaat en ondermaat, 3 met volume en dichtheid uit BINAS.
+   Elke opgave wordt bij de start gemaakt (andere reactie en andere getallen) en bewaard in S.calcCur.mv,
+   met de uitwerking, het stappenplan en de hulpstappen erbij. */
+// Massaverhoudingen uit de atoommassa's, afgerond op kleine hele getallen zoals in het boek.
+// sp: stoffen in de volgorde van de verhouding; nr: aantal beginstoffen (de rest zijn reactieproducten)
+const MV_R = [
+  {id:'fes', sp:['ijzer','zwavel','ijzersulfide'], r:[7,4,11], nr:2, story:'Bij een practicum verhit je ijzerpoeder met zwavel. Er ontstaat ijzersulfide.'},
+  {id:'zns', sp:['zink','zwavel','zinksulfide'], r:[2,1,3], nr:2, story:'Je docent laat zinkpoeder met zwavel reageren. Er ontstaat zinksulfide.'},
+  {id:'cus', sp:['koper','zwavel','kopersulfide'], r:[4,1,5], nr:2, story:'Een koperdraad wordt verhit in zwaveldamp. Er ontstaat kopersulfide.'},
+  {id:'mgo', sp:['magnesium','zuurstof','magnesiumoxide'], r:[3,2,5], nr:2, story:'Je verbrandt magnesiumlint. Het magnesium reageert met zuurstof tot magnesiumoxide.'},
+  {id:'h2o', sp:['waterstof','zuurstof','water'], r:[1,8,9], nr:2, story:'In de motor van een raket reageert waterstof met zuurstof. Er ontstaat water.'},
+  {id:'co2', sp:['koolstof','zuurstof','koolstofdioxide'], r:[3,8,11], nr:2, story:'Houtskool bestaat bijna helemaal uit koolstof. Bij een barbecue verbrandt de koolstof volledig tot koolstofdioxide.'},
+  {id:'alo', sp:['aluminium','zuurstof','aluminiumoxide'], r:[9,8,17], nr:2, story:'Aluminiumpoeder verbrandt fel in zuurstof. Er ontstaat aluminiumoxide.'},
+  {id:'cao', sp:['calcium','zuurstof','calciumoxide'], r:[5,2,7], nr:2, story:'Calcium reageert met zuurstof. Er ontstaat calciumoxide.'},
+  {id:'cuo', sp:['koper','zuurstof','koperoxide'], r:[4,1,5], nr:2, story:'Je verhit koper in een brander. Het koper reageert met zuurstof tot zwart koperoxide.'},
+  {id:'so2', sp:['zwavel','zuurstof','zwaveldioxide'], r:[1,1,2], nr:2, story:'Zwavel verbrandt met een blauwe vlam. Er ontstaat zwaveldioxide.'},
+  {id:'nh3', sp:['stikstof','waterstof','ammoniak'], r:[14,3,17], nr:2, story:'In een fabriek reageert stikstof met waterstof. Er ontstaat ammoniak.'},
+  {id:'ontl', sp:['water','waterstof','zuurstof'], r:[9,1,8], nr:1, story:'Met elektrolyse ontleed je water in waterstof en zuurstof.'}
+];
+// Dichtheden uit BINAS (zelfde getallen als in de tabellen bij de opgave). Gassen: kg/m³ bij 0 °C, en dat is ook g/L.
+const MV_RHO = {
+  ijzer:['7,87','8'], zink:['7,2','8'], koper:['8,96','8'], magnesium:['1,74','8'], aluminium:['2,70','8'], calcium:['1,55','8'],
+  zwavel:['2,07','10A','zwavel (rombisch)'], water:['0,9982','11'], zuurstof:['1,43','12'], waterstof:['0,090','12']
+};
+const mvNum=s=>+s.replace(',','.');
+function mvRand(lo,hi,step){ const n=Math.round((hi-lo)/step), d=decOf(step); return +(lo+step*Math.floor(Math.random()*(n+1))).toFixed(d); }
+const mvIsReact=(R,i)=>i<R.nr;
+function mvRatioTxt(R){ return `${R.sp.join(' : ')} = ${R.r.join(' : ')}`; }
+function mvTable(cols,top,bot,unit){ return `<table class="vtab"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr><tr><th>verhou&shy;ding</th>${top.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>massa (${unit||'g'})</th>${bot.map(v=>`<td>${v}</td>`).join('')}</tr></table>`; }
+const mvG=v=>`${v}${'&nbsp;'}g`;
+// De vraag bij een gevraagde massa
+function mvAskMass(R,g,a){
+  if(!mvIsReact(R,a)) return `Bereken hoeveel gram ${R.sp[a]} er ontstaat.`;
+  return mvIsReact(R,g) ? `Bereken hoeveel gram ${R.sp[a]} er nodig is.` : `Bereken hoeveel gram ${R.sp[a]} er heeft gereageerd.`;
+}
+// Stap: welke twee getallen uit de verhouding horen bij elkaar
+function mvRatioStep(R,g,a,seed){
+  const o=[0,1,2].find(i=>i!==g&&i!==a), right=`${R.sp[g]} : ${R.sp[a]} = ${R.r[g]} : ${R.r[a]}`;
+  const cand=[`${R.sp[g]} : ${R.sp[a]} = ${R.r[a]} : ${R.r[g]}`, `${R.sp[g]} : ${R.sp[a]} = ${R.r[g]} : ${R.r[o]}`, `${R.sp[g]} : ${R.sp[a]} = ${R.r[o]} : ${R.r[a]}`];
+  const wrong=[...new Set(cand)].filter(t=>t!==right).slice(0,2);
+  return {n:'Verhouding',task:`Zoek in de massaverhouding de getallen van ${R.sp[g]} en ${R.sp[a]}.`,q:`Weet je welke getallen uit de massaverhouding bij ${R.sp[g]} en ${R.sp[a]} horen?`,ok:right,
+    opts:guideChoices(right,wrong,seed),how:`In de massaverhouding ${mvRatioTxt(R)} hoort ${R.r[g]} bij ${R.sp[g]} en ${R.r[a]} bij ${R.sp[a]}.`};
+}
+// Stappen: verhoudingstabel, kruislings vermenigvuldigen en uitrekenen
+function mvCrossSteps(R,g,a,mShow,mVal,res){
+  const tab=mvTable([R.sp[g],R.sp[a]],[R.r[g],R.r[a]],[mShow,'x']);
+  return [
+    {n:'Invullen',task:`Zet de getallen in een verhoudingstabel en vermenigvuldig kruislings.${tab}`,q:'Weet je welke getallen je kruislings vermenigvuldigt?',tq:'Typ de drie getallen uit de tabel op de goede plek.',
+      ok:`${tab}x = ${mShow} × ${R.r[a]} / ${R.r[g]}`,tpl:true,swap:true,
+      fields:[{lab:'x =',ph:'getal',val:mVal,aria:`Massa van ${R.sp[g]} in g`},{op:'×',ph:'getal',val:R.r[a],aria:`Getal van ${R.sp[a]} uit de verhouding`},{op:'/',ph:'getal',val:R.r[g],aria:`Getal van ${R.sp[g]} uit de verhouding`}],
+      how:`${mShow} en ${R.r[a]} staan schuin tegenover elkaar. Die vermenigvuldig je met elkaar. Daarna deel je door het getal dat overblijft: ${R.r[g]}.`},
+    {n:'Rekenen',task:'Reken het uit met je rekenmachine. Rond nog niet af.',q:'Weet je hoe je dit uitrekent?',ok:`x = ${nlNum(res)}`,
+      fields:[{lab:'x =',val:res,aria:'Uitkomst van je rekenmachine'}],how:`Typ op je rekenmachine: <span class="nw">${mShow} × ${R.r[a]} ÷ ${R.r[g]} =</span>`}
+  ];
+}
+function mvAnswerStep(txt,ans,unit,why){
+  return {n:'Antwoord',task:'Schrijf het antwoord op met de goede eenheid.',q:'Weet je in welke eenheid je antwoord is?',ok:`${txt} <b>${nlAns(ans)}&nbsp;${unit}</b>`,
+    how:`${why} ${Math.abs(ans)>=100?'Rond af op een heel getal.':'Rond af op drie cijfers.'}`};
+}
+function mvAskStep(right,wrong,ask,seed){
+  return {n:'Gevraagd',task:'Lees de vraag in de opgave nog eens goed.',q:'Weet je wat er wordt gevraagd en welke eenheid daarbij hoort?',ok:right,opts:guideChoices(right,wrong,seed),how:`Lees de vraag: “${ask}” Je moet dus ${right} berekenen.`};
+}
+
+// Niveau 1: massaverhouding en de massa van één stof gegeven
+function mvGen1(R){
+  const g=pick([0,1,2]), a=pick([0,1,2].filter(i=>i!==g)), o=[0,1,2].find(i=>i!==g&&i!==a);
+  const m=Math.random()<0.6 ? mvRand(2,60,0.1) : mvRand(10,250,1), mShow=nlFixed(m,decOf(m%1?0.1:1)), ans=m*R.r[a]/R.r[g];
+  const giv = !mvIsReact(R,g) ? `Er ontstaat ${mvG(mShow)} ${R.sp[g]}.` : R.nr===1 ? `Je ontleedt ${mvG(mShow)} ${R.sp[g]}.` : `Je laat ${mvG(mShow)} ${R.sp[g]} volledig reageren.`;
+  const ask=mvAskMass(R,g,a), seed=Math.floor(m*10);
+  const guide=[
+    mvRatioStep(R,g,a,seed),
+    mvAskStep(`de massa van ${R.sp[a]} in g`,[`de massa van ${R.sp[o]} in g`,`de massa van ${R.sp[a]} in kg`],ask,seed+1),
+    ...mvCrossSteps(R,g,a,mShow,m,ans),
+    mvAnswerStep(`Er ${mvIsReact(R,a)?(mvIsReact(R,g)?'is':'heeft'):'ontstaat'}`,ans,'g','Je rekende met grammen, dus je antwoord is in gram.')
+  ];
+  guide[guide.length-1].ok = `${cap(R.sp[a])}: <b>${nlAns(ans)}&nbsp;g</b>`;
+  return {story:`${R.story} <span class="mvr">Massaverhouding: ${mvRatioTxt(R)}</span>${giv}`, ask, unit:'g', ans,
+    wrongs:[[m*R.r[g]/R.r[a],'Je hebt de verhouding omgedraaid. Kijk goed welk getal bij welke stof hoort.']],
+    hint:[['Verhouding',`Zoek in de massaverhouding het getal van ${R.sp[g]} en het getal van ${R.sp[a]}.`],
+      ['Verhoudingstabel','Zet de getallen uit de verhouding in de bovenste rij. Zet de massa die je weet eronder, en x op de plek van wat je zoekt.'],
+      ['Kruislings','Vermenigvuldig de twee getallen die schuin tegenover elkaar staan. Deel dan door het derde getal.'],
+      ['Antwoord','Rond af op drie cijfers en zet er g achter.']],
+    guide};
+}
+
+// Niveau 2: twee beginstoffen met elk een massa. Gevraagd: wat er overblijft (overmaat) of wat er te weinig is (ondermaat).
+function mvGen2(R){
+  const [A,B]=R.sp, [a,b]=R.r;
+  let mA,mB,needB,f;
+  do{ mA=mvRand(4,60,0.1); needB=mA*b/a; f=Math.random()<0.5 ? 0.45+Math.random()*0.4 : 1.2+Math.random()*0.7; mB=+(needB*f).toFixed(1); }
+  while(mB<0.5 || Math.abs(mB/needB-1)<0.15);
+  const bOver=mB>needB, X=bOver?1:0, Y=1-X;            // X in overmaat, Y in ondermaat
+  const m=[mA,mB], show=m.map(v=>nlOut(String(v))), sp=R.sp, r=R.r;
+  const needX=m[Y]*r[X]/r[Y], needY=m[X]*r[Y]/r[X];
+  const type=Math.random()<0.6?'over':'onder';
+  const ans= type==='over' ? m[X]-needX : needY-m[Y];
+  const ask= type==='over' ? `${cap(sp[X])} is in overmaat. Bereken hoeveel gram ${sp[X]} er in overmaat is.` : `${cap(sp[Y])} is in ondermaat. Bereken hoeveel gram ${sp[Y]} er in ondermaat is, dus hoeveel gram ${sp[Y]} er te weinig is.`;
+  const seed=Math.floor(mA*10);
+  // Met welke stof reken je de benodigde massa uit
+  const [from,to,need] = type==='over' ? [Y,X,needX] : [X,Y,needY];
+  const tab=mvTable([sp[from],sp[to]],[r[from],r[to]],[show[from],'x']);
+  const guide=[
+    mvRatioStep(R,from,to,seed),
+    {n:'Nodig',task:`Bereken hoeveel gram ${sp[to]} er nodig is om alle ${mvG(show[from])} ${sp[from]} te laten reageren.`,q:`Weet je hoe je uitrekent hoeveel gram ${sp[to]} er nodig is?`,
+      ok:`${tab}x = ${show[from]} × ${r[to]} / ${r[from]} = ${nlNum(need)}&nbsp;g ${sp[to]}`,fields:[{lab:`${sp[to]} =`,unit:'g',val:need,aria:`Benodigde massa ${sp[to]} in g`}],
+      how:`Maak een verhoudingstabel met ${sp[from]} en ${sp[to]}. Vermenigvuldig kruislings: ${show[from]} × ${r[to]} / ${r[from]}.`},
+    {n:'Vergelijken',task:`Vergelijk wat er nodig is met wat er is: ${mvG(show[to])} ${sp[to]}.`,q:'Weet je welke stof in ondermaat is?',
+      ok:`Nodig: ${nlNum(need)}&nbsp;g ${sp[to]}. Er is ${mvG(show[to])}. ${cap(sp[Y])} is in ondermaat, ${sp[X]} is in overmaat.`,
+      opts:guideChoices(`${sp[Y]} is in ondermaat`,[`${sp[X]} is in ondermaat`],seed+2),
+      how:`Er is ${type==='over'?'meer':'minder'} ${sp[to]} (${mvG(show[to])}) dan nodig (${nlNum(need)}&nbsp;g). ${type==='over'?`Dus ${sp[to]} blijft over: ${sp[X]} is in overmaat. Al het ${sp[Y]} reageert: ${sp[Y]} is in ondermaat.`:`Dus ${sp[to]} is op voordat alles heeft gereageerd: ${sp[Y]} is in ondermaat.`}`},
+    type==='over'
+      ? {n:'Rekenen',task:`Bereken hoeveel gram ${sp[X]} er in overmaat is.`,q:'Weet je hoe je de overmaat uitrekent?',ok:`overmaat = ${show[X]} − ${nlNum(needX)} = ${nlNum(ans)}&nbsp;g`,
+          fields:[{lab:'overmaat =',unit:'g',val:ans,aria:`Overmaat ${sp[X]} in g`}],how:`Er is ${mvG(show[X])} ${sp[X]}, en er reageert ${nlNum(needX)}&nbsp;g. De overmaat is wat er overblijft, het verschil: ${show[X]} − ${nlNum(needX)}.`}
+      : {n:'Rekenen',task:`Bereken hoeveel gram ${sp[Y]} er in ondermaat is.`,q:'Weet je hoe je de ondermaat uitrekent?',ok:`ondermaat = ${nlNum(needY)} − ${show[Y]} = ${nlNum(ans)}&nbsp;g`,
+          fields:[{lab:'ondermaat =',unit:'g',val:ans,aria:`Ondermaat ${sp[Y]} in g`}],how:`Er is ${nlNum(needY)}&nbsp;g ${sp[Y]} nodig en er is ${mvG(show[Y])}. De ondermaat is wat er te weinig is, het verschil: ${nlNum(needY)} − ${show[Y]}.`},
+    mvAnswerStep(type==='over'?`Er blijft over:`:`Er moet nog bij:`,ans,'g','Je rekende met grammen, dus je antwoord is in gram.')
+  ];
+  guide[guide.length-1].ok = type==='over' ? `Er is <b>${nlAns(ans)}&nbsp;g ${sp[X]}</b> in overmaat.` : `Er is <b>${nlAns(ans)}&nbsp;g ${sp[Y]}</b> in ondermaat.`;
+  return {story:`${R.story} <span class="mvr">Massaverhouding: ${sp[0]} : ${sp[1]} = ${r[0]} : ${r[1]}</span>Je laat ${mvG(show[0])} ${sp[0]} reageren met ${mvG(show[1])} ${sp[1]}.`, ask, unit:'g', ans,
+    wrongs: type==='over' ? [[needX,`Dat is hoeveel gram ${sp[X]} er reageert. De overmaat is wat er overblijft: wat er is, min wat er reageert.`],[m[Y]*r[Y]/r[X],'Je hebt de verhouding omgedraaid. Kijk goed welk getal bij welke stof hoort.']]
+                          : [[needY,`Dat is hoeveel gram ${sp[Y]} er in totaal nodig is. Er is al ${mvG(show[Y])}. De ondermaat is wat er te weinig is.`],[m[X]*r[X]/r[Y]-m[Y],'Je hebt de verhouding omgedraaid. Kijk goed welk getal bij welke stof hoort.']],
+    hint:[['Verhouding',`Zoek de getallen van ${sp[0]} en ${sp[1]} in de massaverhouding.`],
+      ['Nodig',`Reken met een verhoudingstabel uit hoeveel gram ${sp[to]} er nodig is voor alle ${sp[from]}.`],
+      ['Vergelijken','Vergelijk wat er nodig is met wat er is. Welke stof is in overmaat en welke in ondermaat?'],
+      ['Verschil', type==='over' ? 'De overmaat is: wat er is, min wat er reageert.' : 'De ondermaat is: wat er nodig is, min wat er al is.'],
+      ['Antwoord','Rond af op drie cijfers en zet er g achter.']],
+    guide};
+}
+
+// Niveau 3: het volume van een stof gegeven. Met de dichtheid uit BINAS naar de massa, dan kruislings.
+const MV3 = MV_R.flatMap(R=>R.sp.map((s,g)=>({R,g})).filter(x=>mvIsReact(x.R,x.g) && MV_RHO[x.R.sp[x.g]] && MV_RHO[x.R.sp[x.g]][1]!=='12'));
+function mvGen3(){
+  const {R,g}=pick(MV3), a=pick([0,1,2].filter(i=>i!==g)), sp=R.sp, r=R.r;
+  const [rsG,tabG,nameG]=MV_RHO[sp[g]], rhoG=mvNum(rsG), liq=tabG==='11', gU=liq?'mL':'cm³';
+  const V= liq ? mvRand(10,200,1) : mvRand(1,15,0.1), Vs=nlFixed(V,liq?0:1), mG=rhoG*V, mA=mG*r[a]/r[g];
+  const volOk=MV_RHO[sp[a]] && Math.random()<0.5, gasA=volOk && MV_RHO[sp[a]][1]==='12';
+  const [rsA,tabA,nameA]=volOk?MV_RHO[sp[a]]:[];
+  const rhoA=volOk?mvNum(rsA):0, ans= volOk ? mA/rhoA : mA, unit= volOk ? (gasA?'L':'cm³') : 'g';
+  const giv = R.nr===1 ? `Je ontleedt ${Vs}&nbsp;${gU} ${sp[g]}.` : `Je laat ${Vs}&nbsp;${gU} ${sp[g]} volledig reageren.`;
+  const verb = mvIsReact(R,a) ? 'er nodig is' : 'er ontstaat';
+  const ask = volOk ? (gasA ? `Bereken hoeveel liter ${sp[a]} ${verb}. Ga uit van gas van 0&nbsp;°C.` : `Bereken hoeveel cm³ ${sp[a]} ${verb}.`) : mvAskMass(R,g,a);
+  const note = sp[g]==='zwavel'||(volOk&&sp[a]==='zwavel') ? ' Ga uit van rombische zwavel.' : '';
+  const seed=Math.floor(V*10);
+  const rhoHow=(nm,tab,rs)=>`Open tabel ${tab} hieronder bij BINAS en zoek ${nm}. Daar staat ${rs}. Dat is de dichtheid in 10³&nbsp;kg/m³. Hetzelfde getal is de dichtheid in g/cm³.`;
+  const mShow=nlNum(mG);
+  const guide=[
+    {n:'Dichtheid',task:`Zoek de dichtheid van ${sp[g]} op in BINAS tabel ${tabG}.`,q:'Weet je hoe je de dichtheid opzoekt?',ok:`ρ = ${rsG}&nbsp;g/cm³ (BINAS tabel ${tabG})`,
+      fields:[{lab:'ρ =',unit:'g/cm³',val:rhoG,tol:0.005,aria:`Dichtheid van ${sp[g]} in g/cm³`}],how:rhoHow(nameG||sp[g],tabG,rsG)},
+    {n:'Massa',task:`Bereken de massa van ${Vs}&nbsp;${gU} ${sp[g]}.`,q:`Weet je hoe je de massa van ${sp[g]} uitrekent?`,ok:`m = ρ × V = ${rsG} × ${Vs} = ${mShow}&nbsp;g ${sp[g]}`,
+      fields:[{lab:'m =',unit:'g',val:mG,aria:`Massa ${sp[g]} in g`}],how:`Gebruik m = ρ × V. ${liq?'1&nbsp;mL = 1&nbsp;cm³, dus ':''}Met ρ in g/cm³ en V in cm³ krijg je de massa in g: ${rsG} × ${Vs}.`},
+    mvRatioStep(R,g,a,seed),
+    ...mvCrossSteps(R,g,a,mShow,mG,mA).map(s=>s.n==='Rekenen'&&volOk?{...s,task:`Reken de massa van ${sp[a]} uit. Rond nog niet af.`}:s)
+  ];
+  if(volOk){
+    guide.push(gasA
+      ? {n:'Dichtheid',task:`Zoek de dichtheid van ${sp[a]} op in BINAS tabel 12.`,q:'Weet je hoe je de dichtheid van een gas opzoekt?',ok:`ρ = ${rsA}&nbsp;kg/m³ = ${rsA}&nbsp;g/L (BINAS tabel 12, bij 0&nbsp;°C)`,
+          fields:[{lab:'ρ =',unit:'g/L',val:rhoA,tol:0.005,aria:`Dichtheid van ${sp[a]} in g/L`}],how:`Tabel 12 geeft de dichtheid van gassen in kg/m³, bij 0&nbsp;°C. Bij ${sp[a]} staat ${rsA}. Omdat 1&nbsp;kg = 1000&nbsp;g en 1&nbsp;m³ = 1000&nbsp;L, is dat ook ${rsA}&nbsp;g/L.`}
+      : {n:'Dichtheid',task:`Zoek de dichtheid van ${sp[a]} op in BINAS tabel ${tabA}.`,q:'Weet je hoe je de dichtheid opzoekt?',ok:`ρ = ${rsA}&nbsp;g/cm³ (BINAS tabel ${tabA})`,
+          fields:[{lab:'ρ =',unit:'g/cm³',val:rhoA,tol:0.005,aria:`Dichtheid van ${sp[a]} in g/cm³`}],how:rhoHow(nameA||sp[a],tabA,rsA)});
+    guide.push({n:'Volume',task:`Reken de massa van ${sp[a]} om naar het volume.`,q:'Weet je hoe je van massa naar volume gaat?',ok:`V = m / ρ = ${nlNum(mA)} / ${rsA} = ${nlNum(ans)}&nbsp;${unit}`,
+      fields:[{lab:'V =',unit,val:ans,aria:`Volume ${sp[a]} in ${unit}`}],how:`Gebruik V = m / ρ: ${nlNum(mA)} / ${rsA}. Met m in g en ρ in ${gasA?'g/L':'g/cm³'} krijg je het volume in ${unit}.`});
+  }
+  guide.push(mvAnswerStep('',ans,unit, volOk ? (gasA?'Je deelde grammen door g/L, dus je antwoord is in liter.':'Je deelde grammen door g/cm³, dus je antwoord is in cm³.') : 'Je rekende met grammen, dus je antwoord is in gram.'));
+  guide[guide.length-1].ok = `${cap(sp[a])}: <b>${nlAns(ans)}&nbsp;${unit}</b>`;
+  const wrongs=[[V*r[a]/r[g]/(volOk?rhoA:1),'Je rekende met het volume alsof het de massa is. Reken eerst de massa uit met de dichtheid: m = ρ × V.'],[mG*r[g]/r[a]/(volOk?rhoA:1),'Je hebt de verhouding omgedraaid. Kijk goed welk getal bij welke stof hoort.']];
+  if(volOk) wrongs.push([mA,`Dit is de massa van ${sp[a]} in gram. Gevraagd is het volume: deel nog door de dichtheid.`],[mA*rhoA,'Voor het volume deel je de massa door de dichtheid: V = m / ρ.']);
+  return {story:`${R.story} <span class="mvr">Massaverhouding: ${mvRatioTxt(R)}</span>${giv}${note}`, ask, unit, ans, tabs:[...new Set([tabG,volOk?tabA:null].filter(Boolean))], wrongs,
+    hint:[['Dichtheid',`Zoek de dichtheid van ${sp[g]} op in BINAS tabel ${tabG}.`],['Massa',`Reken de massa van ${sp[g]} uit met m = ρ × V.`],
+      ['Kruislings',`Reken met de massaverhouding en een verhoudingstabel de massa van ${sp[a]} uit.`],
+      ...(volOk?[['Volume',`Zoek de dichtheid van ${sp[a]} op${gasA?' in tabel 12 (bij 0&nbsp;°C, in kg/m³ = g/L)':''} en reken uit: V = m / ρ.`]]:[]),
+      ['Antwoord',`Rond af op drie cijfers en zet er ${unit} achter.`]],
+    guide};
+}
+function mvGen(lvl,avoid){
+  let M, tries=0;
+  do{ M = lvl===1 ? mvGen1(pick(MV_R)) : lvl===2 ? mvGen2(pick(MV_R.filter(R=>R.nr===2))) : mvGen3(); M.key=M.story.slice(0,30); }
+  while(M.key===avoid && ++tries<10);
+  // een typische fout die toevallig hetzelfde getal geeft (bij 1 : 1) is geen fout
+  M.wrongs=M.wrongs.filter(([v])=>Math.abs(v/M.ans-1)>=0.03);
+  return M;
+}
+function mvJudge(nums,M){
+  const near=(x,y,t)=>Math.abs(x-y)<=t*Math.abs(y), p2=x=>+(+x).toPrecision(2);
+  if(nums.some(x=>near(x,M.ans,0.02)||p2(x)===p2(M.ans))) return {type:'ok'};
+  const x=nums[0];
+  for(const [v,msg] of M.wrongs) if(near(x,v,0.02)) return {type:'wrong',msg};
+  if(near(x,M.ans*1000,0.02)||near(x,M.ans/1000,0.02)) return {type:'wrong',msg:'Je antwoord is 1000 keer te groot of te klein. Kijk goed naar de eenheden.'};
+  if(near(x,M.ans,0.1)) return {type:'near'};
+  return {type:'wrong'};
+}
+
 function startCalc(topic,level){
+  if(TOPICS[topic].model==='mv'){
+    const st=calcState(topic,level), M=mvGen(levelDef(topic,level)[2],st.lastKey); st.lastKey=M.key;
+    S.calcCur={topic,level,mv:M,disp:[''],tries:0,phase:'ask',res:null,last:''};
+    go({name:'calc',topic,level}, S.screen.name==='calc'?'next':undefined); return;
+  }
   const st=calcState(topic,level), ld=levelDef(topic,level);
   const list=CALC.map((q,i)=>q.lvl===ld[2]?i:-1).filter(i=>i>=0);
   // Alle opgaven van het niveau in willekeurige volgorde; opnieuw schudden als de lijst op is of als er opgaven bij zijn gekomen
@@ -1391,7 +1601,7 @@ function answerCalc(raw){
   const C=S.calcCur; if(!C || (C.phase!=='ask'&&C.phase!=='hint')) return;
   const nums=calcParse(raw);
   if(!nums){ C.res={type:'nan',prev:C.res}; save(); render(); return; }
-  const I=calcInfo(C), r=calcJudge(nums,I), st=calcState(C.topic,C.level);
+  const I=calcInfo(C), r=C.mv ? mvJudge(nums,C.mv) : calcJudge(nums,I), st=calcState(C.topic,C.level);
   C.last=String(raw).trim().slice(0,24);
   if(C.tries===0) count(r.type==='ok',C.topic);
   C.tries++; C.res=r;
@@ -2499,6 +2709,7 @@ function convOp(a,b){ const k=UF[a]/UF[b]; return k===1 ? 'het getal blijft hetz
 function guideChoices(right,wrong,seed){ const o=[right,...wrong].map((t,j)=>({t,ok:j===0})), r=seed%o.length; return o.slice(r).concat(o.slice(0,r)); }
 const OTHER_UNIT={g:'kg',kg:'g','cm³':'L',mL:'L',L:'mL','dm³':'cm³','m³':'L'};
 function calcGuide(C){
+  if(C.mv) return C.mv.guide;
   const I=calcInfo(C), T=I.T, U=calcUnits(I), f=U.find, nb='&nbsp;', rows=calcSteps(C).map(r=>r[1]);
   const giv=rows[0].split('<br>'), rhoRow=giv.pop(), qRows=giv.join('<br>');
   const qName=U.q==='V'?'het volume':'de massa', sub=rname(T.s), conv=!T.dims && I.giveU!==U.sysU;
@@ -2588,7 +2799,7 @@ function checkGuide(i,vals){
   const nums=vals.map(guideNum);
   if(nums.some(n=>!n)){ g.err=i; g.draft=vals.map(v=>String(v).slice(0,24)); save(); render(); return; }
   const fit=(order)=>order.every((F,j)=>guideFieldOk(nums[j],F));
-  const ok=fit(s.fields) || (s.swap && fit([...s.fields].reverse()));
+  const ok=fit(s.fields) || (s.swap && fit(s.fields.length===3 ? [s.fields[1],s.fields[0],s.fields[2]] : [...s.fields].reverse()));
   g.ans[i]=ok?'goed':'fout'; (g.typed=g.typed||{})[i]=vals.map(v=>String(v).trim().slice(0,16));
   delete g.err; delete g.draft;
   g.pos++; save(); render(); guideScroll();
@@ -2624,7 +2835,7 @@ function guideYours(s,i,g){
   const nb='&nbsp;';
   if(s.opts){ const j=(g.picked||{})[i]; return s.opts[j] ? ` Jij koos: ${s.opts[j].t}.` : ''; }
   const t=(g.typed||{})[i]; if(!t) return '';
-  if(s.tpl) return ` Jij vulde in: <span class="nw">${s.fields[0].lab} ${h(t[0])} ${s.fields[1].op} ${h(t[1])}</span>.`;
+  if(s.tpl) return ` Jij vulde in: <span class="nw">${s.fields[0].lab} ${s.fields.map((F,j)=>(j?F.op+' ':'')+h(t[j]||'')).join(' ')}</span>.`;
   return ' Jij typte '+s.fields.map((F,j)=>`<span class="nw">${F.lab} ${h(t[j])}${F.unit?nb+F.unit:''}</span>`).join(' en ')+'.';
 }
 function vGuide(C){
@@ -2635,7 +2846,7 @@ function vGuide(C){
     const a=g.ans[i];
     let body;
     if(!a) body=`<p class="gq">${s.q}</p><div class="gbtns"><button class="btn" data-act="guideStep" data-arg="ja" data-autofocus>Ja</button><button class="btn ghost" data-act="guideStep" data-arg="nee">Nee</button></div>`;
-    else if(a==='try') body=`<p class="gq">${s.tpl?`Typ de getallen op de plek van ${s.fields[0].ph} en ${s.fields[1].ph}.`:s.fields?'Vul je antwoord in.':'Kies het goede antwoord.'}</p>${guideInput(s,i,g)}<button class="idk gmore" data-act="guideStep" data-arg="nee">Ik weet het toch niet</button>`;
+    else if(a==='try') body=`<p class="gq">${s.tq?s.tq:s.tpl?`Typ de getallen op de plek van ${s.fields[0].ph} en ${s.fields[1].ph}.`:s.fields?'Vul je antwoord in.':'Kies het goede antwoord.'}</p>${guideInput(s,i,g)}<button class="idk gmore" data-act="guideStep" data-arg="nee">Ik weet het toch niet</button>`;
     else if(a==='goed') body=`<p class="gok">Top, dat klopt!</p><div class="gres">${s.ok}</div>`;
     else if(a==='fout') body=`<p class="gbad">Dat klopt nog niet.${guideYours(s,i,g)}</p><p class="ghow">${s.how}</p><div class="gres">${s.ok}</div>`;
     else if(a==='ja') body=`<p class="gok">Top, kom jij ook uit op dit antwoord?</p><div class="gres">${s.ok}</div><button class="idk gmore" data-act="guideExplain" data-arg="${i}">Nee, ik kom ergens anders uit</button>`;
@@ -2654,6 +2865,17 @@ function calcPills(st){
 }
 function vCalcLevels(t){
   const T=TOPICS[t];
+  const help = T.model==='mv' ? `<div class="panel calc-help">
+    <h2 class="section-h">Zo reken je</h2>
+    <p class="help">Stoffen reageren altijd in een vaste massaverhouding. Bij ijzer : zwavel = 7 : 4 reageert 7&nbsp;g ijzer met precies 4&nbsp;g zwavel.</p>
+    ${mvTable(['ijzer','zwavel'],[7,4],['21','x'])}
+    <p class="help">Kruislings vermenigvuldigen: x = 21 × 4 / 7 = 12&nbsp;g zwavel.</p>
+    <p class="help">Is er van een beginstof meer dan nodig, dan blijft er iets over: die stof is in <b>overmaat</b>. De stof die helemaal opreageert, is in <b>ondermaat</b>. De overmaat in gram is wat er overblijft. De ondermaat in gram is wat er te weinig is.</p>
+  </div>` : '';
+  if(help) return `${vTopicHead(t)}
+  <div class="cards">${T.levels.map(([id,name,,tile,desc])=>`<button class="card" data-act="calcStart" data-arg="${t}|${id}"><span class="tile" aria-hidden="true">${tf(tile)}</span><span class="body"><h3>${name}</h3><p>${desc}</p>${calcPills(S.calc[t+':'+id])}</span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>
+  <p class="help">Na vier opgaven die je in één keer goed hebt, zie je het niveauoverzicht en kun je door naar het volgende niveau.</p>
+  ${help}`;
   return `${vTopicHead(t)}
   <div class="cards">${T.levels.map(([id,name,,tile,desc])=>`<button class="card" data-act="calcStart" data-arg="${t}|${id}"><span class="tile" aria-hidden="true">${tf(tile)}</span><span class="body"><h3>${name}</h3><p>${desc}</p>${calcPills(S.calc[t+':'+id])}</span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>
   <p class="help">Na vier opgaven die je in één keer goed hebt, zie je het niveauoverzicht en kun je door naar het volgende niveau.</p>
@@ -2702,13 +2924,14 @@ function vCalc(){
   <div class="navrow"><div class="dots" aria-label="${st.solo} van 4 in één keer goed${st.revealed?`, ${st.revealed} keer stap voor stap geholpen`:''}">${dots}</div><span class="help">${st.solo} zelfstandig · ${st.helped} met hulp${st.revealed?` · ${st.revealed} stap voor stap`:''}</span></div>
   <div class="qcard" id="qcard">
     <p class="story">${T.dims?T.text(...C.disp):T.text(C.disp[0])}</p>
+    ${C.mv&&C.mv.tabs?`<p class="binas-ref"><span class="pill">Zoek de dichtheid op in BINAS tabel ${C.mv.tabs.join(' en ')}</span></p>`:''}
     ${T.lvl===2||T.lvl===3?`<p class="binas-ref"><span class="pill">Zoek de dichtheid op in BINAS tabel ${I.tab}</span></p>`:''}
     <p class="calc-ask">${T.ask}</p>
     ${open?`<form class="typein calcin" data-form="calc" autocomplete="off"><label class="vh" for="cans">Jouw antwoord in ${u}</label><span class="unitwrap"><input id="cans" name="ans" inputmode="decimal" enterkeyhint="done" autocorrect="off" spellcheck="false" placeholder="Antwoord" data-autofocus><span class="unit" aria-hidden="true">${u}</span></span><button class="btn" type="submit">Controleer</button></form>
     <button class="idk" data-act="calcReveal">Help me stap voor stap</button>`:''}
     ${fb}
   </div>
-  ${vBinas(C)}`;
+  ${!C.mv||C.mv.tabs?vBinas(C):''}`;
 }
 function vCalcDone(t,level){
   const T=TOPICS[t], st=calcState(t,level), i=T.levels.findIndex(l=>l[0]===level), next=T.levels[i+1];
