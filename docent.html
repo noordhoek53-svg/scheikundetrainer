@@ -191,12 +191,12 @@ details.tbl .scroll{max-height:260px;overflow:auto}
    Zolang de pagina open is, ververst het overzicht elke 5 seconden. */
 const API='/api/activiteit', VERVERS_MS=5000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
 const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',
-  ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','begr1'],3:['ontl','niet','sys','reac3','dicht','begr3']};
+  ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',mv:'Rekenen met massaverhoudingen',begr3:'Begrippentrainer',begr1:'Begrippentrainer'};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas'};
 const TOPIC_COLOR={
   elem:'#2467bd',fasen:'#007e73',atoom:'#824cb9',e118:'#bd5c13',reac1:'#aa365f',begr1:'#637c25',
-  ontl:'#1f769e',niet:'#298451',sys:'#6752b3',reac3:'#a33c37',dicht:'#a66a08',begr3:'#c04780',
+  ontl:'#1f769e',niet:'#298451',sys:'#6752b3',reac3:'#a33c37',dicht:'#a66a08',mv:'#247775',begr3:'#c04780',
   onbekend:'#788390'
 };
 const topicLabel=t=>TITEL[t]||'Zonder uitsplitsing';
