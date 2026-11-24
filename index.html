@@ -88,6 +88,12 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 @media (max-width:559px){.reset .short{display:none}.reset{padding:0 11px}}
 @media (max-width:479px){.top-in{gap:8px}}
 @media (max-width:419px){.logo-word{display:none}}
+/* Tweekoloms blokken: op een telefoon onder elkaar */
+.split,.split>.split-a,.split>.split-b{display:flex;flex-direction:column;gap:18px;min-width:0}
+.split>.split-b.pg-list{gap:12px}
+.tl-title{display:flex;gap:14px;align-items:center}
+.hero-pt,.hero-txt{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hero-txt .klas-grid{margin-top:4px}
 
 /* Pagina */
 .wrap{max-width:620px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
@@ -614,6 +620,75 @@ td.f{font-weight:700;font-size:17px}
 .confetti,.fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;transition:opacity .35s var(--ease-in)}
 .confetti.out,.fireworks.out{opacity:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* =========================================================
+   Brede schermen: tablet en pc
+   ========================================================= */
+@media (min-width:760px){
+  .top-in,.wrap{max-width:740px}
+  /* Startscherm en klasmenu houden hun eigen smalle kolom */
+  #app:is([data-screen="home"],[data-screen="menu"]){max-width:620px}
+}
+@media (min-width:960px){
+  .top-in,.wrap{max-width:1240px;padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
+  .top-in{padding-block:12px;gap:16px}
+  .wrap{padding-block:28px 72px;gap:22px}
+  #app:is([data-screen="home"],[data-screen="menu"]){max-width:652px;padding-block:20px 56px;gap:18px}
+  .reset .long{display:inline}.reset .short{display:none}.reset{padding:0 14px}
+  .lw-s{max-width:none}
+  /* Oefenschermen: één rustige kolom */
+  #app:is([data-screen="quiz"],[data-screen="lesson"],[data-screen="ch"],[data-screen="eq"],[data-screen="beg"],[data-screen="eqdone"],[data-screen="calcdone"]){max-width:880px}
+  #app:is([data-screen="overview"],[data-screen="beglist"]){max-width:1000px}
+  .qcard{padding:28px 30px;gap:20px}
+  /* Twee kolommen */
+  .split{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:28px 56px;align-items:start}
+  .split.rev{grid-template-columns:minmax(0,1fr) minmax(340px,400px);gap:28px 32px}
+  .split.cs>.split-a{gap:18px}
+  .tl-head .tl-title{flex-direction:column;align-items:flex-start;gap:18px}
+  .tl-head .tile{width:96px;height:96px;border-radius:20px}
+  .tl-head .tile .tf{transform:scale(1.6)}
+  .tl-head .title-l{font-size:42px}
+  .tl-head .lead{font-size:19px}
+}
+@media (min-width:960px) and (min-height:700px){
+  .split.tl>.split-a,.split.vg>.split-a,.split.res>.split-a{position:sticky;top:112px}
+}
+/* Startscherm op een breed scherm: groter periodiek systeem, moleculen in de ruimte ernaast */
+.home-main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mols{display:none}
+.mol-defs{position:absolute;width:0;height:0;overflow:hidden}
+@media (min-width:1100px){
+  /* De kolom in het midden blijft precies zo breed als eerst; de moleculen staan in de ruimte ernaast */
+  #app[data-screen="home"]{max-width:1680px}
+  .home-wrap{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,588px) minmax(190px,1fr);gap:24px}
+  .mols{display:block;position:relative;min-height:420px}
+  .mol{position:absolute;left:calc((100% - var(--w)) * var(--fx));top:calc((100% - var(--h)) * var(--fy))}
+}
+.mol{background:none;border:0;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:18px;color:var(--muted);transform:rotate(var(--rot,0deg));transition:background .15s}
+.mol svg{display:block;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.14))}
+.mol:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+@media (prefers-reduced-motion:no-preference){
+  .mol:hover svg,.mol:focus-visible svg{animation:tril .3s linear infinite}
+  @keyframes tril{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-2px,1px) rotate(-4deg)}40%{transform:translate(2px,-1px) rotate(4deg)}60%{transform:translate(-1px,-2px) rotate(-3deg)}80%{transform:translate(1px,2px) rotate(3deg)}}
+}
+@media (prefers-reduced-motion:reduce){.mol:hover svg,.mol:focus-visible svg{transform:scale(1.06)}}
+.molcard{max-width:480px;max-height:calc(100svh - 32px);padding:12px 6px 12px 0;overflow:hidden}
+/* Alleen de binnenkant scrolt. De schuifbalk staat iets van de rand, zodat alle vier de hoeken rond blijven. */
+.molcard-in{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:10px 8px 10px 22px;display:flex;flex-direction:column;gap:14px}
+.molcard-in::-webkit-scrollbar{width:8px}
+.molcard-in::-webkit-scrollbar-track{background:transparent}
+.molcard-in::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:8px}
+.molcard-in::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+@supports (-moz-appearance:none){.molcard-in{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}}
+.molcard-pic{display:grid;place-items:center;background:var(--surface-2);border-radius:var(--r-md);padding:18px}
+.molcard-pic svg{width:auto;height:auto;max-width:100%;max-height:150px;min-height:70px;overflow:visible}
+.molcard .mcf{font-weight:700;color:var(--muted);margin-left:4px}
+.moldl{margin:0;display:flex;flex-direction:column}
+.moldl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.moldl dt{color:var(--muted);font-size:15px}
+.moldl dd{margin:0;font-weight:700}
+.molstory{background:var(--green-soft);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:420px){.moldl div{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1751,13 +1826,14 @@ function render(opts={}){
       case 'eqdone': html=vEqDone(s.topic,s.level); break;
       case 'calc': html=S.calcCur? vCalc() : vTopic(s.topic); break;
       case 'calcdone': html=vCalcDone(s.topic,s.level); break;
-      case 'beg': html=S.beg&&S.beg.cur&&(S.beg.topic||'begr3')===s.topic? vBeg() : vBegSettings(s.topic); break;
+      case 'beg': html=S.beg&&S.beg.cur&&(S.beg.topic||'begr3')===s.topic? vBeg() : vTopic(s.topic); break;
       case 'begdone': html=vBegDone(); break;
       case 'beglist': html=vBegList(); break;
       case 'voortgang': html=vVoortgang(); break;
       default: html=vHome();
     }
   }catch(err){ console.error(err); S.screen={name:'home'}; html=vHome(); }
+  app.dataset.screen=S.screen.name;
   app.classList.toggle('fresh',!!opts.fresh);
   app.classList.toggle('still',!!opts.still);
   app.innerHTML=html;
@@ -1816,7 +1892,7 @@ function vPTable(){
   return `<svg class="ptable" viewBox="0 0 357 189" tabindex="0" role="application" aria-label="Periodiek systeem. Donkergroen: elementen van klas 1. Lichtgroen: elementen van klas 3. Een vakje dat schuin in tweeën is gedeeld, hoort bij allebei. Kies een element met de pijltjestoetsen en druk op Enter voor de gegevens uit BINAS."><defs><clipPath id="ptclip" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".206" ry=".206"/></clipPath></defs><g aria-hidden="true">${r}</g></svg>`;
 }
 function vHome(){
-  return `<section class="hero">
+  return `<div class="home-wrap">${molAside('l')}<div class="home-main"><section class="hero">
     <div class="ptwrap">${vPTable()}<div class="ptzoom" aria-hidden="true"></div><div class="ptcard" hidden></div><p class="vh" aria-live="polite" data-ptlive></p></div>
     <p class="legend"><span><i></i>Klas 1</span><span><i class="k3"></i>Klas 3</span><span><i class="k13"></i>Allebei</span><span class="pthint"><span class="hv">Klik</span><span class="tc">Tik</span> op een element voor gegevens uit BINAS</span></p>
     <h1 class="title-xl">Wat ga je oefenen?</h1>
@@ -1825,7 +1901,7 @@ function vHome(){
   <div class="klas-grid">
     <button class="klas" data-act="menu" data-arg="1"><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${KLAS[1].length} onderwerpen</span></span></button>
     <button class="klas" data-act="menu" data-arg="3"><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${KLAS[3].length} onderwerpen</span></span></button>
-  </div>`;
+  </div></div>${molAside('r')}</div>`;
 }
 /* ---------- Periodiek systeem: aanwijzen, aanklikken en toetsenbord ---------- */
 const PT_W=357, PT_H=189;
@@ -1992,17 +2068,14 @@ function vMenu(k){
 }
 
 /* ---------- Onderwerp: instellingen / oefenkeuzes ---------- */
+// Opent een tweekoloms indeling (op een telefoon gewoon onder elkaar). vTopic sluit hem weer af.
 function vTopicHead(t){ const T=TOPICS[t]; return `${backBtn('Oefenmenu','menu',String(T.klas))}
-  <div style="display:flex;gap:14px;align-items:center">${tileHTML(t)}<div style="min-width:0"><h1 class="title-l">${h(T.title)}</h1></div></div>
-  <p class="lead">${h(T.goal)}</p>`; }
+  <div class="split tl"><div class="split-a tl-head">
+  <div class="tl-title">${tileHTML(t)}<div style="min-width:0"><h1 class="title-l">${h(T.title)}</h1></div></div>
+  <p class="lead">${h(T.goal)}</p></div><div class="split-b">`; }
 function vTopic(t){
-  const T=TOPICS[t];
-  if(T.kind==='list') return vSettings(t);
-  if(T.kind==='lesson') return vLessonMenu(t);
-  if(T.kind==='challenge') return vChallengeSetup();
-  if(T.kind==='eq') return vEqLevels(t);
-  if(T.kind==='calc') return vCalcLevels(t);
-  if(T.kind==='begrip') return vBegSettings(t);
+  const T=TOPICS[t], v={list:vSettings,lesson:vLessonMenu,challenge:vChallengeSetup,eq:vEqLevels,calc:vCalcLevels,begrip:vBegSettings}[T.kind];
+  return v(t)+'</div></div>';
 }
 function vSettings(t){
   const T=TOPICS[t], st=settingsOf(t);
@@ -2121,6 +2194,7 @@ function vResults(){
       ${zelf||q.status!=='first'?`<span>${explainQ(q)}</span>`:''}</div>`;
   }).join('');
   return `${backBtn('Instellingen','topic',R.topic)}
+  <div class="split res"><div class="split-a">
   <h1 class="title-l">${zelf?'Resultaat zelftest':'Ronde klaar'}</h1>
   <div class="score"><span class="n"><span data-count="${first}">${first}</span>/${R.qs.length}</span><span class="muted">${zelf?'goed':'in één keer goed'}</span></div>
   ${stats}
@@ -2129,7 +2203,8 @@ function vResults(){
     <div class="btns row"><button class="btn wide" data-act="newRound" data-arg="${R.topic}">Nieuwe ronde</button><button class="btn ghost wide" data-act="topic" data-arg="${R.topic}">Instellingen</button></div>
   </div>
   ${zelf && first===R.qs.length && R.qs.length>=10?'<p class="lead">Alle 10 goed. Knap gedaan!</p>':''}
-  ${list?`<h2 class="section-h">${zelf?'Alle antwoorden met uitleg':'Deze vragen gingen de eerste keer fout'}</h2><div class="review">${list}</div>`:'<p class="lead">Alles in één keer goed. Sterk gedaan!</p>'}`;
+  </div><div class="split-b">
+  ${list?`<h2 class="section-h">${zelf?'Alle antwoorden met uitleg':'Deze vragen gingen de eerste keer fout'}</h2><div class="review">${list}</div>`:'<p class="lead">Alles in één keer goed. Sterk gedaan!</p>'}</div></div>`;
 }
 
 /* ---------- Begrippentrainer ---------- */
@@ -2431,13 +2506,15 @@ function vBegDone(){
   const ids=Object.keys(B.res), first=ids.filter(i=>B.res[i]==='first'), miss=ids.filter(i=>B.res[i]!=='first');
   const list=miss.map(id=>{ if(B.dir==='toe'){ const Q=TOE.find(x=>x.id===id); return `<div class="rv ${B.res[id]==='hint'?'hint':'bad'}"><span class="q">${h(Q.name)}</span></div>`; } const c=begCard(id); return `<div class="rv ${B.res[id]==='hint'?'hint':'bad'}"><span class="q">${h(c.term)}</span><span>${h(c.def)}</span></div>`; }).join('');
   return `${backBtn('Begrippentrainer','topic',t)}
+  <div class="split res"><div class="split-a">
   <h1 class="title-l">Ronde klaar</h1>
   <div class="score"><span class="n"><span data-count="${first.length}">${first.length}</span>/${ids.length}</span><span class="muted">in één keer goed</span></div>
   <div class="btns">
     ${miss.length?`<button class="btn lime wide" data-act="begRepeat">Oefen de lastige begrippen (${miss.length})</button>`:''}
     <div class="btns row"><button class="btn wide" data-act="begStart">Nieuwe ronde</button><button class="btn ghost wide" data-act="topic" data-arg="${t}">Kies hoofdstuk</button></div>
   </div>
-  ${list?`<h2 class="section-h">${B.dir==='toe'?'Deze vragen':'Deze begrippen'} gingen de eerste keer niet goed</h2><div class="review">${list}</div>`:'<p class="lead">Alles in één keer goed. Sterk gedaan!</p>'}`;
+  </div><div class="split-b">
+  ${list?`<h2 class="section-h">${B.dir==='toe'?'Deze vragen':'Deze begrippen'} gingen de eerste keer niet goed</h2><div class="review">${list}</div>`:'<p class="lead">Alles in één keer goed. Sterk gedaan!</p>'}</div></div>`;
 }
 function vBegSettings(t){
   t=t||begT(); const st=begSettings(t), S0=BEG_SETS[st.set], n=sel=>begIds(st.set,sel).length, nToe=toeIds(st.set,st.sel).length;
@@ -2994,7 +3071,8 @@ function vCalc(){
   else if(C.phase==='guide') fb=vGuide(C);
   const hist=st.hist.slice(-16), empty=Math.max(0,4-st.solo), just=!open&&(C.phase==='shown'||C.phase==='guide'||C.tries===1)?hist.length-1:-1;
   const dots=hist.map((d,i)=>`<i class="${d==='g'?'on':'red'}${i===just?' just':''}"></i>`).join('')+'<i></i>'.repeat(empty);
-  return `<div class="qhead">${backBtn('Niveaus','topic',C.topic)}<span class="prog">${ld[1]}</span></div>
+  return `<div class="split rev cs"><div class="split-a">
+  <div class="qhead">${backBtn('Niveaus','topic',C.topic)}<span class="prog">${ld[1]}</span></div>
   <div class="navrow"><div class="dots" aria-label="${st.solo} van 4 in één keer goed${st.revealed?`, ${st.revealed} keer stap voor stap geholpen`:''}">${dots}</div><span class="help">${st.solo} zelfstandig · ${st.helped} met hulp${st.revealed?` · ${st.revealed} stap voor stap`:''}</span></div>
   <div class="qcard" id="qcard">
     <p class="story">${T.dims?T.text(...C.disp):T.text(C.disp[0])}</p>
@@ -3005,8 +3083,10 @@ function vCalc(){
     <button class="idk" data-act="calcReveal">Help me stap voor stap</button>`:''}
     ${fb}
   </div>
+  </div><div class="split-b side">
   ${vRekenmachine()}
-  ${!C.mv||C.mv.tabs?vBinas(C):''}`;
+  ${!C.mv||C.mv.tabs?vBinas(C):''}
+  </div></div>`;
 }
 function vCalcDone(t,level){
   const T=TOPICS[t], st=calcState(t,level), i=T.levels.findIndex(l=>l[0]===level), next=T.levels[i+1];
@@ -3022,7 +3102,7 @@ function vCalcDone(t,level){
 /* ---------- Rekenmachine bij de rekenopdrachten ----------
    Eenvoudig: + − × ÷, haakjes en een komma. Rekent zelf (geen eval). De knoppen werken alleen het
    rekenmachinevak bij, zodat een half ingetypt antwoord in het antwoordvak blijft staan. */
-const RM={open:false, expr:'', res:null, done:false, err:false};
+const RM={open:!!(window.matchMedia && matchMedia('(min-width:960px)').matches), expr:'', res:null, done:false, err:false};
 function rmParse(src){
   const t=src.replace(/,/g,'.').match(/\d*\.?\d+|[-+×÷()]/g)||[]; let i=0;
   const peek=()=>t[i], next=()=>t[i++];
@@ -3183,6 +3263,7 @@ function vVoortgang(){
         <button class="btn ghost wide" data-act="topic" data-arg="${x.t}">Ga oefenen</button></div></details>
     </section>`).join('');
   return `${backBtn('Terug','progBack')}
+  <div class="split vg"><div class="split-a">
   <h1 class="title-l">Jouw voortgang</h1>
   <p class="lead">Hier zie je per onderdeel wat je al kunt. Dit staat alleen in deze browser op dit apparaat.</p>
   ${seg}
@@ -3191,8 +3272,110 @@ function vVoortgang(){
     ${pgBar(all,'Totale voortgang '+KLAS_NAME[k]+': '+all+' procent')}
     <div class="stats"><div class="stat"><b>${list.filter(x=>x.started).length}<small>/${list.length}</small></b><span>onderdelen gestart</span></div><div class="stat good"><b>${g}</b><span>Goed</span></div><div class="stat bad"><b>${f}</b><span>Fout</span></div></div>
   </section>
-  <div class="pg-list">${cards}</div>
-  <p class="help">Beheerst betekent: de laatste keer had je het in één keer goed. Goed en Fout tellen je eerste antwoorden sinds deze versie van de app. Met Voortgang resetten wis je ook dit overzicht.</p>`;
+  <p class="help">Beheerst betekent: de laatste keer had je het in één keer goed. Goed en Fout tellen je eerste antwoorden sinds deze versie van de app. Met Voortgang resetten wis je ook dit overzicht.</p>
+  </div><div class="split-b pg-list">${cards}</div></div>`;
+}
+
+/* ---------- Moleculen naast het periodiek systeem (alleen op brede schermen) ----------
+   15 stoffen. Bij elke keer laden staan er 4 andere aan de zijkanten, op andere plekken. Aanwijzen: het molecuul trilt.
+   Aanklikken: stofeigenschappen en een verhaaltje. Smelt- en kookpunt bij normale luchtdruk uit BINAS: elementen (ook ozon) uit tabel 40A, verbindingen uit tabel 42A en 42B,
+   omgerekend van kelvin naar °C (min 273,15) en afgerond op hele graden.
+   Atomen: [element, x, y]; de laatste staan vooraan. */
+const STOF = {
+  h2o:{name:'water',f:'H2O',mp:0,bp:100,atoms:[['H',-44,32],['H',44,32],['O',0,0]],
+    extra:'Kleurloos en zonder geur. 1 cm³ water heeft een massa van ongeveer 1 gram.',
+    story:'Water is bijzonder: als het bevriest, zet het uit. IJs is daardoor lichter dan water en blijft drijven. Zo bevriest een sloot van boven naar beneden en kunnen vissen onder het ijs blijven leven.'},
+  co2:{name:'koolstofdioxide',f:'CO2',subl:-78,atoms:[['O',-58,0],['O',58,0],['C',0,0]],
+    extra:'Kleurloos gas zonder geur. Je toont het aan met kalkwater: dat wordt troebel.',
+    story:'Je ademt koolstofdioxide uit. Planten nemen het op en maken er met zonlicht glucose en zuurstof van. Vast koolstofdioxide heet droogijs. Droogijs smelt niet, maar wordt meteen gas: het sublimeert.'},
+  o2:{name:'zuurstof',f:'O2',mp:-219,bp:-183,atoms:[['O',-26,0],['O',26,0]],
+    extra:'Kleurloos gas zonder geur. Ongeveer 21 procent van de lucht is zuurstof.',
+    story:'Zonder zuurstof geen vuur. Houd je een gloeiende houtspaander in zuurstof, dan vlamt hij weer op. Zo toon je zuurstof aan. Vloeibare zuurstof is lichtblauw.'},
+  n2:{name:'stikstof',f:'N2',mp:-210,bp:-196,atoms:[['N',-25,0],['N',25,0]],
+    extra:'Kleurloos gas zonder geur. Ongeveer 78 procent van de lucht is stikstof.',
+    story:'Vloeibare stikstof is −196 °C koud. Een bloem die je erin doopt, wordt zo hard dat hij breekt als glas. Zakjes chips worden met stikstof gevuld, zodat de chips niet oud worden.'},
+  h2:{name:'waterstof',f:'H2',mp:-259,bp:-253,atoms:[['H',-17,0],['H',17,0]],
+    extra:'Het lichtste gas dat er bestaat. Je toont het aan met de knalgasproef: je hoort een plopje.',
+    story:'Als waterstof verbrandt, ontstaat er alleen water. Er komt geen koolstofdioxide vrij. Daarom rijden er al bussen en auto’s op waterstof.'},
+  ch4:{name:'methaan',f:'CH4',mp:-182,bp:-161,atoms:[['H',0,-52],['H',-52,0],['H',52,0],['H',0,52],['C',0,0]],
+    extra:'Kleurloos gas zonder geur. Aardgas bestaat vooral uit methaan.',
+    story:'Methaan ruikt nergens naar. Daarom voegt men aan aardgas een stof toe die sterk ruikt. Zo merk je het meteen als er een gaslek is. Koeien boeren ook methaan uit.'},
+  nh3:{name:'ammoniak',f:'NH3',mp:-78,bp:-33,atoms:[['H',-46,30],['H',46,30],['H',0,52],['N',0,0]],
+    extra:'Kleurloos gas met een scherpe, stekende geur.',
+    story:'Fabrieken maken van ammoniak kunstmest voor boeren. Ammoniak opgelost in water heet ammonia: dat is een schoonmaakmiddel. Je ruikt ammoniak ook in een stal of een vieze wc.'},
+  co:{name:'koolstofmono-oxide',f:'CO',mp:-205,bp:-191,atoms:[['C',-28,0],['O',28,0]],
+    extra:'Kleurloos gas zonder geur, en heel giftig.',
+    story:'Brandt een kachel of cv-ketel met te weinig zuurstof, dan ontstaat koolstofmono-oxide. Je ziet en ruikt het niet. Daarom hangen veel mensen thuis een CO-melder op.'},
+  o3:{name:'ozon',f:'O3',mp:-193,bp:-111,atoms:[['O',-50,18],['O',50,18],['O',0,-12]],
+    extra:'Lichtblauw gas met een scherpe geur. Net als zuurstof bestaat ozon alleen uit zuurstofatomen.',
+    story:'Hoog in de lucht ligt de ozonlaag. Die houdt een groot deel van de uv-straling van de zon tegen. Zonder ozonlaag zou je veel sneller verbranden in de zon.'},
+  h2o2:{name:'waterstofperoxide',f:'H2O2',mp:0,bp:150,atoms:[['H',-62,30],['H',62,-30],['O',-28,0],['O',28,0]],
+    extra:'Kleurloze vloeistof. Waterstofperoxide ontleedt langzaam in water en zuurstof.',
+    story:'In de winkel koop je waterstofperoxide als oplossing in water, bijvoorbeeld om haar te bleken. Het zit in een donkere fles, want licht laat het sneller ontleden.'},
+  so2:{name:'zwaveldioxide',f:'SO2',mp:-75,bp:-10,atoms:[['O',-56,30],['O',56,30],['S',0,0]],
+    extra:'Kleurloos gas met een prikkelende geur. Het ontstaat als zwavel verbrandt.',
+    story:'Steenkool en olie bevatten een beetje zwavel. Bij het verbranden ontstaat zwaveldioxide, en dat zorgt voor zure regen. In heel kleine hoeveelheden houdt het gedroogd fruit langer goed (E220).'},
+  etoh:{name:'ethanol',f:'C2H6O',mp:-114,bp:78,atoms:[['H',-108,-8],['H',-74,58],['H',-62,-40],['H',8,-62],['H',10,38],['H',102,-16],['C',-62,10],['C',0,-12],['O',60,12]],
+    extra:'Kleurloze vloeistof die brandt met een bijna onzichtbare blauwe vlam.',
+    story:'Ethanol is de alcohol in bier en wijn. Het ontstaat als gist suiker omzet: dat heet gisting. Ethanol zit ook in handgel, omdat het bacteriën doodt.'},
+  c3h8:{name:'propaan',f:'C3H8',mp:-187,bp:-42,atoms:[['H',-108,-6],['H',-74,60],['H',-62,-38],['H',0,-62],['H',0,38],['H',108,-6],['H',74,60],['H',62,-38],['C',-62,12],['C',0,-12],['C',62,12]],
+    extra:'Kleurloos gas. Het zit in de gasfles van een barbecue of campingbrander.',
+    story:'In de gasfles staat propaan onder druk en is het vloeibaar. Draai je de kraan open, dan verdampt het en kun je het gas aansteken. Bij de verbranding ontstaan koolstofdioxide en water.'},
+  azijn:{name:'azijnzuur',f:'C2H4O2',mp:17,bp:118,atoms:[['H',-102,-8],['H',-66,58],['H',-56,-40],['H',104,-10],['C',-56,10],['C',6,-12],['O',6,-72],['O',64,14]],
+    extra:'Kleurloze vloeistof met een scherpe, zure geur.',
+    story:'Azijn is water met een klein beetje azijnzuur erin, ongeveer 4 procent. Daardoor smaakt azijn zuur. Zuiver azijnzuur wordt al vast bij 17 °C. Daarom heet het ook ijsazijn.'},
+  c2h4:{name:'etheen',f:'C2H4',mp:-169,bp:-104,atoms:[['H',-62,-40],['H',-62,40],['H',62,-40],['H',62,40],['C',-32,0],['C',32,0]],
+    extra:'Kleurloos gas. Van etheen maakt men het plastic polyetheen.',
+    story:'Rijpe bananen en appels geven etheen af. Dat gas laat ander fruit sneller rijp worden. Leg je een harde avocado naast een rijpe banaan, dan is hij eerder zacht.'}
+};
+const MOL_R={H:24,C:34,N:34,O:34,S:38};
+const MOL_EL={H:'waterstof',C:'koolstof',N:'stikstof',O:'zuurstof',S:'zwavel'};
+// Gradiënten één keer in de pagina, zodat alle tekeningen ze kunnen gebruiken
+document.body.insertAdjacentHTML('beforeend',`<svg class="mol-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${Object.keys(MOL_R).map(e=>`<radialGradient id="mg${e}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="var(--atom-${e})"/><stop offset="1" stop-color="var(--atom-${e})"/></radialGradient>`).join('')}</defs></svg>`);
+function molSVG(M,scale,noLabels){
+  const pad=3, xs=M.atoms.map(a=>[a[1]-MOL_R[a[0]],a[1]+MOL_R[a[0]]]).flat(), ys=M.atoms.map(a=>[a[2]-MOL_R[a[0]],a[2]+MOL_R[a[0]]]).flat();
+  const x0=Math.min(...xs)-pad, y0=Math.min(...ys)-pad, w=Math.max(...xs)-x0+pad, hh=Math.max(...ys)-y0+pad;
+  const atoms=M.atoms.map(([e,x,y])=>{ const r=MOL_R[e];
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#mg${e})" stroke="var(--atom-stroke)" stroke-width="1.5"/>${noLabels?'':`<text x="${x}" y="${y+(r>30?8:6)}" text-anchor="middle" font-size="${r>30?22:17}" font-weight="700" fill="${e==='H'||e==='S'?'#1d2a24':'#fff'}">${e}</text>`}`; }).join('');
+  return `<svg viewBox="${x0} ${y0} ${w} ${hh}"${scale?` width="${Math.round(w*scale)}" height="${Math.round(hh*scale)}"`:''} aria-hidden="true" focusable="false">${atoms}</svg>`;
+}
+function molFase(M){ const t=20; return M.subl!=null ? 'gas' : M.mp!=null && M.mp>t ? 'vast' : M.bp>t ? 'vloeibaar' : 'gas'; }
+function molAtoms(M){
+  const c=parseFormula(M.f), p=Object.entries(c).map(([e,n])=>`${n} ${MOL_EL[e]}${n>1?'atomen':'atoom'}`);
+  return p.length>1 ? p.slice(0,-1).join(', ')+' en '+p[p.length-1] : p[0];
+}
+const graad=v=>`${String(v).replace('-','−').replace('.',',')} °C`;
+// Elke keer dat de pagina laadt een andere keuze en een andere stand
+// 4 moleculen: 2 links en 2 rechts, elk in een eigen strook (boven of onder), op een willekeurige plek
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const MOL_SHOW=shuffle(Object.keys(STOF)).slice(0,4).map((id,i)=>({id, side:i<2?'l':'r', rot:Math.round(rnd(-16,16)), fx:rnd(0,1).toFixed(2), fy:(i%2 ? rnd(.58,.95) : rnd(.02,.4)).toFixed(2)}));
+function molAside(side){
+  return `<aside class="mols ${side}" aria-label="Moleculen om te ontdekken">${MOL_SHOW.filter(m=>m.side===side).map(({id,rot,fx,fy})=>{ const M=STOF[id], sc=molScale(M);
+    return `<button class="mol" data-act="molOpen" data-arg="${id}" style="--rot:${rot}deg;--fx:${fx};--fy:${fy};--w:${Math.round(molWidth(M)*sc)+20}px;--h:${Math.round(molHeight(M)*sc)+20}px" aria-label="${h(cap(M.name))}: bekijk de stofeigenschappen" title="${h(cap(M.name))}">${molSVG(M,sc,true)}</button>`; }).join('')}</aside>`;
+}
+function molScale(M){ return Math.min(.6,110/molWidth(M),72/molHeight(M)); }
+function molHeight(M){ const ys=M.atoms.map(a=>[a[2]-MOL_R[a[0]],a[2]+MOL_R[a[0]]]).flat(); return Math.max(...ys)-Math.min(...ys)+6; }
+function molWidth(M){ const xs=M.atoms.map(a=>[a[1]-MOL_R[a[0]],a[1]+MOL_R[a[0]]]).flat(); return Math.max(...xs)-Math.min(...xs)+6; }
+function molOpen(id){
+  const M=STOF[id]; if(!M) return;
+  modalOpener=document.activeElement;
+  const ontl=Object.keys(parseFormula(M.f)).length>1;
+  const rows=[['Fase bij kamertemperatuur',molFase(M)],
+    M.subl!=null ? ['Wordt vast bij',`${graad(M.subl)}. Vloeibaar wordt het alleen onder hoge druk.`] : null,
+    M.mp!=null ? ['Smeltpunt',graad(M.mp)] : null,
+    M.bp!=null ? ['Kookpunt',graad(M.bp)] : null,
+    ['Eén molecuul',molAtoms(M)],
+    ['Ontleedbaar?',ontl?'Ja, het is een ontleedbare stof.':'Nee, het is een niet-ontleedbare stof.']].filter(Boolean);
+  document.getElementById('layer').insertAdjacentHTML('beforeend',`<div class="overlay" data-act="closeModal"><div class="dialog molcard" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="molcard-in">
+    <div class="molcard-pic">${molSVG(M)}</div>
+    <h2 id="mt" class="section-h">${h(cap(M.name))} <span class="mcf">${fmt(M.f)}</span></h2>
+    <div class="molstory"><strong>Wist je dat?</strong><p>${M.story}</p></div>
+    <dl class="moldl">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p>${M.extra}</p>
+    <button class="btn wide" data-act="closeModal">Sluiten</button></div></div></div>`);
+  // Altijd bovenaan beginnen: de focus op Sluiten mag het kaartje niet naar beneden laten scrollen
+  const card=document.querySelector('.overlay:not(.closing) .molcard-in');
+  card.querySelector('.btn').focus({preventScroll:true}); card.scrollTop=0;
 }
 
 /* ---------- Toast, modal, effecten ---------- */
@@ -3411,6 +3594,7 @@ const ACT = {
   begPick:id=>answerBeg(id),
   begNext:()=>{ if(S.beg && S.beg.phase==='feedback') begNext(); },
   begRepeat:()=>{ const B=S.beg; startBeg(Object.keys(B.res).filter(i=>B.res[i]!=='first'),B.dir,B.topic||'begr3'); },
+  molOpen:id=>molOpen(id),
   progress:()=>openProgress(),
   progBack:()=>{ const f=S.screen.from; go(f&&f.name&&f.name!=='voortgang'?f:{name:'home'},'back'); },
   progKlas:k=>{ S.screen.klas=+k; save(); render({still:true}); },
