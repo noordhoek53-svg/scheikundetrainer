@@ -1,238 +1,224 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+// Stoftrainer · registratie en docentoverzicht
+// Vercel serverless function: /api/activiteit
+//
+//   POST {soort:"bezoek", browser}                                → bezoeken +1
+//   POST {soort:"klas", klas:1|3, browser}                        → klasknop +1 voor die klas
+//   POST {soort:"onderwerp", onderwerp, browser}                  → onderwerp geopend +1
+//   POST {soort:"antwoord", goed:true|false, onderwerp, browser}  → goed of fout +1 (totaal en per onderwerp), browser actief
+//   GET  met kop "x-docentcode"                                   → de cijfers voor docent.html
+//
+// Tijdlijn: elk antwoord telt ook mee in een teller per klas per uur (alleen een aantal,
+// geen browser-ID). Zo kan docent.html de activiteit over tijd tonen. Uren ouder dan
+// 400 dagen worden niet meer teruggestuurd.
+//
+// "browser" en "onderwerp" mogen ontbreken, zodat oudere versies van de app blijven werken.
+// De uitsplitsing per klas en onderwerp begint bij de eerste melding van de nieuwe app.
+// Oudere gegevens tellen alleen mee in de algemene totalen.
+//
+// Omgevingsvariabelen (Vercel → Settings → Environment Variables):
+//   DOCENTCODE                                  de code voor docent.html
+//   UPSTASH_REDIS_REST_URL / _TOKEN             of (via de Vercel-koppeling)
+//   KV_REST_API_URL / KV_REST_API_TOKEN
+//
+// Privacy: er worden geen namen of IP-adressen opgeslagen. Alleen tellers en,
+// voor "Nu actief", een willekeurige browser-ID met het tijdstip van het
+// laatst ingediende antwoord. Oude ID's worden automatisch opgeruimd.
+// Het aantal verschillende browsers wordt geschat met een HyperLogLog. Daarin
+// staat geen lijst met browser-ID's, alleen een statistische samenvatting.
 
-const windowMs = 90_000;
-const hourMs = 3_600_000;
-const timelineHours = 400 * 24;
-const timelineKey = group => 'stoftrainer:tijd:klas' + group;
-const topicTimelineKey = group => timelineKey(group) + ':onderwerpen';
-const timelineSinceKey = 'stoftrainer:tijd-sinds';
-const activityKey = 'stoftrainer:activity:v1';
-const totalsKey = 'stoftrainer:totals:v1';
-const breakdownKey = 'stoftrainer:breakdown:v1';
-const classes = {
-  1: { naam: 'Eerste klas', onderdelen: {
-    elementen39: 'Elementnamen en symbolen',
-    phases: 'Fasen en faseovergangen',
-    atom: 'De bouw van een atoom',
-    uitdaging: 'De 118-elementenuitdaging',
-    reacties1: 'Reactievergelijkingen kloppend maken',
-    begr1: 'Begrippentrainer',
-  }},
-  3: { naam: 'Derde klas', onderdelen: {
-    ontleedbaar: 'Ontleedbare stoffen',
-    nietontleedbaar: 'Niet-ontleedbare stoffen',
-    systematisch: 'Systematische naamgeving',
-    reacties3: 'Reactievergelijkingen kloppend maken',
-    dicht: 'Volume en massa omrekenen',
-    mv: 'Rekenen met massaverhoudingen',
-    begr3: 'Begrippentrainer',
-  }},
+import { createHash, timingSafeEqual } from "node:crypto";
+
+const ACTIEF_MS = 90 * 1000;
+const K = {
+  bezoeken: "stoftrainer:bezoeken",
+  goed: "stoftrainer:goed",
+  fout: "stoftrainer:fout",
+  actief: "stoftrainer:actief",   // sorted set: browser-ID → tijdstip laatste antwoord (ms)
+  sinds: "stoftrainer:sinds",     // start van de registratie
+  browsers: "stoftrainer:browsers",                     // HyperLogLog: verschillende browsers (schatting)
+  klassen: "stoftrainer:klassen",                       // hash: "1" en "3" → aantal keer op de klasknop
+  klasBrowsers: klas => "stoftrainer:browsers:klas" + klas, // HyperLogLog per klas
+  onderwerpen: "stoftrainer:onderwerpen",               // hash: "<onderwerp>:geopend|goed|fout" → aantal
+  uitsplitsing: "stoftrainer:uitsplitsing-sinds",       // start van de tellers per klas en onderwerp
+  tijd: klas => "stoftrainer:tijd:klas" + klas,         // hash: uurnummer (ms / 3.600.000) → aantal antwoorden
+  tijdSinds: "stoftrainer:tijd-sinds"                    // start van de tijdlijn
 };
-const browserId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const profilesKey = group => breakdownKey + ':profielen:' + group;
-const classIds = Object.keys(classes);
-const classByTopic = Object.fromEntries(Object.entries(classes)
-  .flatMap(([group, { onderdelen }]) => Object.keys(onderdelen).map(topic => [topic, group])));
-const browserCountKey = 'stoftrainer:browsers';
-const newTopicIds = {
-  elem: 'elementen39', fasen: 'phases', atoom: 'atom', e118: 'uitdaging', reac1: 'reacties1',
-  ontl: 'ontleedbaar', niet: 'nietontleedbaar', sys: 'systematisch', reac3: 'reacties3', dicht: 'dicht', mv: 'mv', begr1: 'begr1', begr3: 'begr3',
+const UUR_MS = 3600 * 1000, TIJD_DAGEN = 400;
+
+// De onderwerpen per klas, zoals in de app
+const KLASSEN = {
+  "1": ["elem", "fasen", "atoom", "e118", "reac1", "begr1"],
+  "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3"]
 };
-const topicIdByKey = Object.fromEntries(Object.entries(newTopicIds).map(([id, key]) => [key, id]));
-const answerEvent = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?::(goed|fout))?$/;
+const ONDERWERPEN = Object.values(KLASSEN).flat();
+const KLAS_VAN = Object.fromEntries(Object.entries(KLASSEN).flatMap(([k, l]) => l.map(o => [o, k])));
 
-function reply(data, status = 200) {
-  return new Response(data === null ? null : JSON.stringify(data), {
-    status,
-    headers: {
-      'Cache-Control': 'no-store',
-      'Content-Type': 'application/json; charset=utf-8',
-    },
+function redisConfig() {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return url && token ? { url: url.replace(/\/$/, ""), token } : null;
+}
+
+// Voert meerdere Redis-opdrachten in één keer uit (Upstash REST-pipeline)
+async function redis(opdrachten) {
+  const cfg = redisConfig();
+  if (!cfg) throw Object.assign(new Error("Database niet ingesteld"), { code: "GEEN_DB" });
+  const r = await fetch(cfg.url + "/multi-exec", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json" },
+    body: JSON.stringify(opdrachten)
   });
+  if (!r.ok) throw Object.assign(new Error("Database gaf status " + r.status), { code: "DB_FOUT" });
+  const data = await r.json();
+  const lijst = Array.isArray(data) ? data : data.result;
+  if (!Array.isArray(lijst)) throw Object.assign(new Error("Onverwacht antwoord van database"), { code: "DB_FOUT" });
+  for (const x of lijst) if (x && x.error) throw Object.assign(new Error(x.error), { code: "DB_FOUT" });
+  return lijst.map(x => (x && "result" in x ? x.result : x));
 }
 
-function canView(request, code) {
-  const hash = value => createHash('sha256').update(value).digest();
-  const supplied = request.headers.get('x-docentcode');
-  if (supplied !== null) return timingSafeEqual(hash(supplied), hash(code));
-  return timingSafeEqual(hash(request.headers.get('authorization') ?? ''), hash('Bearer ' + code));
+function codeKlopt(gegeven) {
+  const juist = process.env.DOCENTCODE;
+  if (!juist || typeof gegeven !== "string" || !gegeven) return false;
+  const a = createHash("sha256").update(gegeven).digest();
+  const b = createHash("sha256").update(juist).digest();
+  return timingSafeEqual(a, b);
 }
 
-async function execute(commands, url, token) {
-  const response = await fetch(url.replace(/\/+$/, '') + '/multi-exec', {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + token,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(commands),
-    signal: AbortSignal.timeout(3500),
-  });
-  if (!response.ok) throw new Error('Opslag onbereikbaar');
-  const results = await response.json();
-  if (!Array.isArray(results) || results.length !== commands.length || results.some(item => item.error)) {
-    throw new Error('Opdracht niet uitgevoerd');
+async function leesBody(req) {
+  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
+  let tekst = typeof req.body === "string" ? req.body : Buffer.isBuffer(req.body) ? req.body.toString("utf8") : null;
+  if (tekst === null) {
+    tekst = await new Promise((ok, nee) => {
+      let s = "";
+      req.on("data", c => { s += c; if (s.length > 2000) nee(new Error("te groot")); });
+      req.on("end", () => ok(s));
+      req.on("error", nee);
+    });
   }
-  return results.map(item => item.result);
+  try { return JSON.parse(tekst || "{}"); } catch { return {}; }
 }
 
-function readEvent(body) {
-  if (body.length > 512) return null;
-  if (body === 'bezoek') return { type: 'bezoek' };
-  const legacy = answerEvent.exec(body);
-  if (legacy?.[0] === body) return { type: 'antwoord', browser: legacy[1], resultaat: legacy[2] };
-
-  let event;
-  try { event = JSON.parse(body); } catch { return null; }
-  if (!event || typeof event !== 'object' || Array.isArray(event)) return null;
-  if (event.soort) return readUpdatedEvent(event);
-  if (typeof event.browser !== 'string' || !browserId.test(event.browser)) return null;
-  if (event.type === 'bezoek') return event;
-  if (event.klas !== 1 && event.klas !== 3) return null;
-  if (event.type === 'klas') return event;
-  if (!Object.hasOwn(classes[event.klas].onderdelen, event.onderdeel)) return null;
-  if (event.type === 'onderdeel') return event;
-  if (event.type === 'antwoord' && ['goed', 'fout'].includes(event.resultaat)) return event;
-  return null;
+function stuur(res, status, data) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(data));
 }
 
-function readUpdatedEvent(event) {
-  const browser = typeof event.browser === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(event.browser)
-    ? event.browser : undefined;
-  if (event.soort === 'bezoek') return { type: 'bezoek', browser };
-  if (event.soort === 'klas') {
-    if (![1, 3].includes(event.klas)) return null;
-    return { type: 'klas', klas: event.klas, browser };
+function browserId(waarde) {
+  return typeof waarde === "string" && /^[A-Za-z0-9-]{8,64}$/.test(waarde) ? waarde : null;
+}
+
+// Zet een getal uit Redis om (ontbrekend of ongeldig wordt 0)
+function getal(waarde) {
+  const n = parseInt(waarde ?? "0", 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+// HGETALL komt via REST terug als [veld, waarde, veld, waarde, ...]
+function hashNaarObject(waarde) {
+  if (Array.isArray(waarde)) {
+    const obj = {};
+    for (let i = 0; i + 1 < waarde.length; i += 2) obj[waarde[i]] = waarde[i + 1];
+    return obj;
   }
-  const onderdeel = Object.hasOwn(newTopicIds, event.onderwerp) ? newTopicIds[event.onderwerp] : undefined;
-  if (event.soort === 'onderwerp' && onderdeel) return { type: 'onderdeel', onderdeel };
-  if (event.soort === 'antwoord' && typeof event.goed === 'boolean') {
-    return { type: 'antwoord', browser, onderdeel, resultaat: event.goed ? 'goed' : 'fout' };
-  }
-  return null;
+  return waarde && typeof waarde === "object" ? waarde : {};
 }
 
-function hashEntries(fields) {
-  const counts = new Map();
-  if (Array.isArray(fields)) {
-    for (let i = 0; i < fields.length; i += 2) counts.set(fields[i], Number(fields[i + 1]));
-  } else if (fields) {
-    for (const [key, value] of Object.entries(fields)) counts.set(key, Number(value));
-  }
-  return counts;
-}
+export default async function handler(req, res) {
+  try {
+    if (req.method === "POST") {
+      const body = await leesBody(req);
+      const nu = Date.now();
+      const id = browserId(body.browser);
+      const onderwerp = ONDERWERPEN.includes(body.onderwerp) ? body.onderwerp : null;
 
-function readBreakdown(fields, profiles) {
-  const counts = hashEntries(fields);
-  const howMany = new Map(classIds.map((group, i) => [group, Number(profiles[i])]));
-  return Object.entries(classes).map(([klas, { naam, onderdelen }]) => ({
-    klas: Number(klas),
-    naam,
-    keuzes: counts.get(klas + ':keuzes') ?? 0,
-    profielen: howMany.get(klas),
-    onderdelen: Object.entries(onderdelen).map(([id, titel]) => ({
-      id,
-      titel,
-      keuzes: counts.get(id + ':keuzes') ?? 0,
-      goed: counts.get(id + ':goed') ?? 0,
-      fout: counts.get(id + ':fout') ?? 0,
-    })),
-  }));
-}
-
-function updatedDashboard(klassen, actief, browsers, tijd) {
-  const breakdown = new Map(klassen.flatMap(klas => klas.onderdelen.map(item => [item.id, item])));
-  return {
-    nuActief: Number(actief),
-    browsers: Number(browsers ?? 0),
-    tijd,
-    uitsplitsingSinds: Date.parse('2026-11-22T18:29:42Z'),
-    perKlas: Object.fromEntries(klassen.map(({ klas, keuzes, profielen }) => [klas, { keuzes, browsers: profielen }])),
-    perOnderwerp: Object.fromEntries(Object.entries(newTopicIds).map(([id, key]) => {
-      const { keuzes, goed, fout } = breakdown.get(key);
-      return [id, { geopend: keuzes, goed, fout }];
-    })),
-  };
-}
-
-export default {
-  async fetch(request) {
-    const env = process.env;
-    const directUpstash = env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN;
-    const url = directUpstash ? env.UPSTASH_REDIS_REST_URL : env.KV_REST_API_URL;
-    const token = directUpstash ? env.UPSTASH_REDIS_REST_TOKEN : env.KV_REST_API_TOKEN;
-    const code = env.DOCENTCODE;
-    const isWrite = request.method === 'POST';
-    if (!isWrite && request.method !== 'GET') return reply({ error: 'Methode onbekend' }, 405);
-    if (!url || !token || !code || code.length < 24) return reply({ error: 'Teller nog niet ingesteld' }, 503);
-    if (!isWrite && !canView(request, code)) return reply({ error: 'Ongeldige docentcode' }, 401);
-
-    const now = Date.now();
-    const currentHour = Math.floor(now / hourMs);
-    const commands = [['ZREMRANGEBYSCORE', activityKey, '-inf', now - windowMs]];
-    if (isWrite) {
-      if (request.headers.get('sec-fetch-site') === 'cross-site') return reply({ error: 'Ongeldige herkomst' }, 403);
-      const event = readEvent(await request.text().catch(() => ''));
-      if (!event) return reply({ error: 'Ongeldige melding' }, 400);
-      if (event.type === 'bezoek') {
-        commands.push(['HINCRBY', totalsKey, 'bezoeken', 1]);
-        if (event.browser) commands.push(['PFADD', browserCountKey, event.browser]);
-      } else if (event.type === 'antwoord') {
-        if (event.browser) {
-          commands.push(['ZADD', activityKey, 'GT', now, event.browser], ['PEXPIRE', activityKey, windowMs]);
-        }
-        if (event.resultaat) commands.push(['HINCRBY', totalsKey, event.resultaat, 1]);
-        if (event.onderdeel) {
-          commands.push(['HINCRBY', breakdownKey, event.onderdeel + ':' + event.resultaat, 1],
-            ['HINCRBY', timelineKey(classByTopic[event.onderdeel]), currentHour, 1],
-            ['HINCRBY', topicTimelineKey(classByTopic[event.onderdeel]), currentHour + ':' + event.onderdeel, 1],
-            ['SETNX', timelineSinceKey, now]);
-        }
-      } else {
-        const group = event.type === 'klas' ? String(event.klas) : event.onderdeel;
-        commands.push(['HINCRBY', breakdownKey, group + ':keuzes', 1]);
-        if (event.type === 'klas' && event.browser) commands.push(['PFADD', profilesKey(group), event.browser]);
+      if (body.soort === "bezoek") {
+        const opdr = [
+          ["INCR", K.bezoeken],
+          ["SETNX", K.sinds, String(nu)],
+          ["ZREMRANGEBYSCORE", K.actief, "0", String(nu - ACTIEF_MS * 10)]
+        ];
+        if (id) opdr.push(["PFADD", K.browsers, id]);
+        await redis(opdr);
+        return stuur(res, 200, { ok: true });
       }
-    } else {
-      commands.push(['ZCARD', activityKey], ['HMGET', totalsKey, 'goed', 'fout', 'bezoeken'],
-        ['HGETALL', breakdownKey], ['PFCOUNT', browserCountKey],
-        ...classIds.map(group => ['PFCOUNT', profilesKey(group)]),
-        ...classIds.map(group => ['HGETALL', timelineKey(group)]),
-        ...classIds.map(group => ['HGETALL', topicTimelineKey(group)]), ['GET', timelineSinceKey]);
+      if (body.soort === "klas") {
+        const klas = String(body.klas);
+        if (!KLASSEN[klas]) return stuur(res, 400, { fout: "Onbekende klas." });
+        const opdr = [["HINCRBY", K.klassen, klas, "1"], ["SETNX", K.uitsplitsing, String(nu)]];
+        if (id) opdr.push(["PFADD", K.klasBrowsers(klas), id]);
+        await redis(opdr);
+        return stuur(res, 200, { ok: true });
+      }
+      if (body.soort === "onderwerp") {
+        if (!onderwerp) return stuur(res, 400, { fout: "Onbekend onderwerp." });
+        await redis([["HINCRBY", K.onderwerpen, onderwerp + ":geopend", "1"], ["SETNX", K.uitsplitsing, String(nu)]]);
+        return stuur(res, 200, { ok: true });
+      }
+      if (body.soort === "antwoord" && typeof body.goed === "boolean") {
+        const opdr = [["INCR", body.goed ? K.goed : K.fout]];
+        if (onderwerp) opdr.push(
+          ["HINCRBY", K.onderwerpen, onderwerp + (body.goed ? ":goed" : ":fout"), "1"],
+          ["HINCRBY", K.tijd(KLAS_VAN[onderwerp]), String(Math.floor(nu / UUR_MS)), "1"],
+          ["SETNX", K.tijdSinds, String(nu)]
+        );
+        if (id) opdr.push(["ZADD", K.actief, String(nu), id]);
+        await redis(opdr);
+        return stuur(res, 200, { ok: true });
+      }
+      return stuur(res, 400, { fout: "Onbekende melding." });
     }
-    try {
-      const results = await execute(commands, url, token);
-      if (isWrite) return reply({ ok: true });
-      const [, actief, totals, fields, browsers, ...details] = results;
-      const profiles = details.slice(0, classIds.length);
-      const tijdlijn = Object.fromEntries(classIds.map((group, i) => {
-        const entries = [...hashEntries(details[classIds.length + i])];
-        return [group, Object.fromEntries(entries.filter(([hour, count]) => {
-          const n = Number(hour);
-          return Number.isInteger(n) && n > currentHour - timelineHours && n <= currentHour && count > 0;
-        }))];
-      }));
-      const tijdlijnPerOnderwerp = {};
-      for (const [i, group] of classIds.entries()) {
-        for (const [field, count] of hashEntries(details[2 * classIds.length + i])) {
-          const [hour, topic] = field.split(':');
-          const n = Number(hour);
-          if (!Object.hasOwn(classByTopic, topic) || classByTopic[topic] !== group ||
-              !Number.isInteger(n) || n <= currentHour - timelineHours || n > currentHour || !(count > 0)) continue;
-          (tijdlijnPerOnderwerp[topicIdByKey[topic]] ??= {})[hour] = count;
-        }
-      }
-      const tijdlijnSinds = Number(details.at(-1)) || null;
-      const [goed, fout, bezoeken] = totals.map(value => Number(value ?? 0));
-      const klassen = readBreakdown(fields, profiles);
-      return reply({
-        actief, antwoorden: goed + fout, totaal: goed + fout, goed, fout, bezoeken, klassen, tijdlijn, tijdlijnSinds, tijdlijnPerOnderwerp,
-        ...updatedDashboard(klassen, actief, browsers, now),
+
+    if (req.method === "GET") {
+      if (!process.env.DOCENTCODE) return stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." });
+      if (!codeKlopt(req.headers["x-docentcode"])) return stuur(res, 401, { fout: "Deze docentcode klopt niet." });
+      const nu = Date.now();
+      const [, actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds] = await redis([
+        ["ZREMRANGEBYSCORE", K.actief, "0", String(nu - ACTIEF_MS * 10)],
+        ["ZCOUNT", K.actief, String(nu - ACTIEF_MS), "+inf"],
+        ["GET", K.goed], ["GET", K.fout], ["GET", K.bezoeken], ["GET", K.sinds],
+        ["PFCOUNT", K.browsers],
+        ["HGETALL", K.klassen],
+        ["PFCOUNT", K.klasBrowsers("1")], ["PFCOUNT", K.klasBrowsers("3")],
+        ["HGETALL", K.onderwerpen],
+        ["GET", K.uitsplitsing],
+        ["HGETALL", K.tijd("1")], ["HGETALL", K.tijd("3")], ["GET", K.tijdSinds]
+      ]);
+      // Tijdlijn: alleen geldige uren van de laatste 400 dagen
+      const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
+      const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
+        .filter(([u, n]) => /^\d+$/.test(u) && +u >= vanaf && getal(n) > 0).map(([u, n]) => [u, getal(n)]));
+      const g = parseInt(goed || "0", 10), f = parseInt(fout || "0", 10);
+      const kl = hashNaarObject(klassenRuw), ow = hashNaarObject(onderwerpenRuw);
+      return stuur(res, 200, {
+        nuActief: parseInt(actief || "0", 10),
+        totaal: g + f,               // altijd gelijk aan goed + fout
+        goed: g,
+        fout: f,
+        bezoeken: parseInt(bezoeken || "0", 10),
+        sinds: sinds ? parseInt(sinds, 10) : null,
+        tijd: nu,
+        browsers: getal(browsers),   // schatting
+        uitsplitsingSinds: uitsplitsing ? parseInt(uitsplitsing, 10) : null,
+        perKlas: {
+          "1": { keuzes: getal(kl["1"]), browsers: getal(b1) },
+          "3": { keuzes: getal(kl["3"]), browsers: getal(b3) }
+        },
+        tijdlijnSinds: tijdSinds ? parseInt(tijdSinds, 10) : null,
+        tijdlijn: { "1": uren(t1), "3": uren(t3) },   // uurnummer → aantal antwoorden
+        perOnderwerp: Object.fromEntries(ONDERWERPEN.map(o => [o, {
+          geopend: getal(ow[o + ":geopend"]),
+          goed: getal(ow[o + ":goed"]),
+          fout: getal(ow[o + ":fout"])
+        }]))
       });
-    } catch {
-      console.error('Stoftrainer: de Redis-opdracht voor ' + (isWrite ? 'het tellen' : 'het overzicht') + ' is mislukt.');
-      return reply({ error: 'Teller tijdelijk onbereikbaar' }, 503);
     }
-  },
-};
 
+    res.setHeader("Allow", "GET, POST");
+    return stuur(res, 405, { fout: "Methode niet toegestaan." });
+  } catch (e) {
+    if (e.code === "GEEN_DB") return stuur(res, 500, { fout: "De database is nog niet gekoppeld (Upstash Redis-variabelen ontbreken)." });
+    return stuur(res, 502, { fout: "De database is tijdelijk niet bereikbaar." });
+  }
+}
