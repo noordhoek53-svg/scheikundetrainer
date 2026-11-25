@@ -99,6 +99,12 @@ p{margin:0}
 /* Codescherm */
 .dlock{align-items:flex-start;max-width:520px}
 .dlock .typein{align-self:stretch}
+.freeze{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,14,10,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.freeze-card{background:var(--surface);color:var(--ink);border-radius:var(--r-lg);padding:28px 24px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.freeze-card h2{font-family:var(--font-head,inherit);font-size:24px;line-height:1.2}
+.freeze-card:focus{outline:none}
+.freeze-tijd{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.freeze-card p{color:var(--muted);font-size:16px}
 .lock-err{align-self:stretch;display:flex;flex-direction:column;gap:4px;background:var(--bad-soft);border-radius:var(--r-md);padding:12px 14px;font-size:16px}
 .lock-err strong{color:var(--bad)}
 
@@ -265,7 +271,7 @@ async function haal(c){
   let body=null; try{ body=await r.json(); }catch(e){}
   if(!body || typeof body!=='object' || Array.isArray(body)) return {status:0};
   if(r.ok) return 'goed' in body ? {status:200,body} : {status:0};
-  return {status:r.status, fout:typeof body.fout==='string'?body.fout:''};
+  return {status:r.status, fout:typeof body.fout==='string'?body.fout:'', wacht:Number.isFinite(body.wachtSeconden)?body.wachtSeconden:0, over:Number.isFinite(body.pogingenOver)?body.pogingenOver:null};
 }
 
 async function unlock(c){
@@ -276,7 +282,8 @@ async function unlock(c){
   const res=await haal(c);
   busy=false;
   if(res.status===200){ code=c; D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); return; }
-  err = res.status===401 ? {msg:'Deze docentcode klopt niet.'}
+  if(res.status===429){ err=null; render(false); bevries(res.wacht||60); return; }
+  err = res.status===401 ? {msg:'Deze docentcode klopt niet.'+(res.over?` Nog ${res.over} ${res.over===1?'poging':'pogingen'}.`:'')}
       : res.status===0 ? {msg:'De server is niet bereikbaar. Open deze pagina via je eigen website.',unreachable:true}
       : {msg:res.fout||'Er ging iets mis. Probeer het zo nog eens.'};
   render(false);
@@ -292,6 +299,28 @@ async function refresh(){
   else if(res.status===401){ stopTimer(); code=''; D=null; err={msg:'De docentcode is veranderd. Vul de nieuwe code in.'}; show('lock'); }
   else { stale=true; render(false); }
 }
+// Te veel foute pogingen: de hele pagina bevriest, met een aftelling. De server houdt dit ook bij.
+let freezeTimer=null;
+function bevries(sec){
+  const tot=Date.now()+sec*1000;
+  document.querySelectorAll('body > *:not(.freeze)').forEach(el=>{ el.inert=true; el.setAttribute('aria-hidden','true'); });
+  let f=document.querySelector('.freeze');
+  if(!f){ f=document.createElement('div'); f.className='freeze'; f.setAttribute('role','alertdialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-labelledby','freeze-h');
+    f.innerHTML='<div class="freeze-card" tabindex="-1"><h2 id="freeze-h">Even wachten</h2><div class="freeze-tijd" aria-live="off"></div><p>Te veel foute pogingen met de docentcode. Daarna kun je het opnieuw proberen.</p></div>';
+    document.body.appendChild(f); }
+  f.querySelector('.freeze-card').focus();
+  const tik=()=>{
+    const over=Math.max(0,Math.ceil((tot-Date.now())/1000));
+    f.querySelector('.freeze-tijd').textContent=Math.floor(over/60)+':'+String(over%60).padStart(2,'0');
+    if(over<=0){ clearInterval(freezeTimer); freezeTimer=null; f.remove();
+      document.querySelectorAll('body > *').forEach(el=>{ el.inert=false; el.removeAttribute('aria-hidden'); });
+      const inp=document.getElementById('dcode'); if(inp){ inp.value=''; inp.focus({preventScroll:true}); } }
+  };
+  if(freezeTimer) clearInterval(freezeTimer);
+  tik(); freezeTimer=setInterval(tik,250);
+}
+// Tijdens het bevriezen werkt geen enkele toets of klik
+['keydown','click','submit','pointerdown'].forEach(t=>document.addEventListener(t,e=>{ if(freezeTimer && !(e.target.closest&&e.target.closest('.freeze-card')&&t==='pointerdown')){ e.preventDefault(); e.stopImmediatePropagation(); } },true));
 function startTimer(){ stopTimer(); timer=setInterval(refresh,VERVERS_MS); }
 function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
 

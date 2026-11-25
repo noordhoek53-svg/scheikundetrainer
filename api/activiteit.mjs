@@ -26,6 +26,20 @@
 // laatst ingediende antwoord. Oude ID's worden automatisch opgeruimd.
 // Het aantal verschillende browsers wordt geschat met een HyperLogLog. Daarin
 // staat geen lijst met browser-ID's, alleen een statistische samenvatting.
+//
+// Beveiliging tegen misbruik (alles hieronder is in te stellen bij BEVEILIGING):
+//   1. Limiet: per IP-adres maar een beperkt aantal meldingen per minuut, en per browser
+//      maar een beperkt aantal antwoorden per minuut.
+//      Meldingen boven de limiet worden stil genegeerd (wel status 200, maar ze tellen niet mee).
+//      Het IP-adres wordt NIET bewaard: alleen een onomkeerbare hash met een geheime sleutel
+//      die elke dag wisselt. Die tellertjes verdwijnen na twee minuten vanzelf.
+//   2. Herkomst: meldingen tellen alleen mee als ze van de eigen website komen
+//      (kop Origin of Referer). Extra adressen kan je toevoegen met de omgevingsvariabele
+//      TOEGESTANE_HOSTS (komma-gescheiden, bijvoorbeeld "test.zlnode.nl").
+//   3. Docentcode: na 3 foute pogingen vanaf hetzelfde IP-adres 1 minuut wachten,
+//      daarna na elke 5 foute pogingen 5 minuten wachten. Dit geldt op de server zelf.
+// Nieuwe sleutels staan onder "stoftrainer:limiet:" en "stoftrainer:slot:" en vervallen vanzelf.
+// Bestaande tellers worden door deze beveiliging niet aangeraakt.
 
 import { createHash, timingSafeEqual } from "node:crypto";
 
@@ -47,6 +61,20 @@ const K = {
   tijdOwSinds: "stoftrainer:tijd-ow-sinds",             // start van de tijdlijn per onderwerp
   vijf: slot => "stoftrainer:vijfmin:" + slot           // hash: onderwerp → aantal antwoorden in dit vijfminutenvak (vervalt na 2 uur)
 };
+// ---- Beveiliging: pas hier de getallen aan ----
+const BEVEILIGING = {
+  perIpPerMinuut: 1500,       // alle meldingen samen vanaf één IP-adres (één klas van 30 × 45, plus marge)
+  perBrowserPerMinuut: 45,    // antwoorden van één apparaat per minuut
+  // Docentcode, foute pogingen vanaf één IP-adres:
+  eersteSlotNa: 3,            // na 3 fouten ...
+  eersteSlotSeconden: 60,     // ... 1 minuut wachten
+  volgendSlotNa: 5,           // daarna na elke 5 fouten ...
+  volgendSlotSeconden: 300,   // ... 5 minuten wachten
+  vergeetFoutenNaSeconden: 3600,  // een uur zonder foute poging: teller weer op nul
+  hosts: ["zlnode.nl", "www.zlnode.nl", "scheikundige-elementen-en-molecuulf.vercel.app"]   // waar meldingen vandaan mogen komen
+};
+const PREFIX_LIMIET = "stoftrainer:limiet:", PREFIX_SLOT = "stoftrainer:slot:";
+
 const VIJF_MS = 5 * 60 * 1000, VIJF_VAKKEN = 12;
 const UUR_MS = 3600 * 1000, TIJD_DAGEN = 400;
 
@@ -89,6 +117,50 @@ function codeKlopt(gegeven) {
   return timingSafeEqual(a, b);
 }
 
+// ---- Beveiliging: hulpfuncties ----
+
+// IP-adres van de bezoeker (Vercel zet dit zelf in de kop, een bezoeker kan het niet vervalsen)
+function ipAdres(req) {
+  const h = req.headers || {};
+  const x = h["x-real-ip"] || h["x-vercel-forwarded-for"] || h["x-forwarded-for"] || "";
+  return String(Array.isArray(x) ? x[0] : x).split(",")[0].trim() || (req.socket && req.socket.remoteAddress) || "onbekend";
+}
+
+// Onomkeerbare, korte hash van het IP-adres. De geheime sleutel komt uit de
+// omgevingsvariabelen en wisselt elke dag, zodat hashes van verschillende dagen
+// niet aan elkaar te koppelen zijn. Het IP-adres zelf wordt nergens opgeslagen.
+function ipHash(req) {
+  const geheim = process.env.LIMIET_SLEUTEL || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || process.env.DOCENTCODE || "";
+  const dag = Math.floor(Date.now() / 86400000);
+  return createHash("sha256").update(geheim + "|" + dag + "|" + ipAdres(req)).digest("base64url").slice(0, 22);
+}
+
+function toegestaneHosts() {
+  const extra = (process.env.TOEGESTANE_HOSTS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  return new Set([...BEVEILIGING.hosts, ...extra]);
+}
+
+// Komt de melding van de eigen website? Browsers sturen bij een POST altijd de kop Origin mee.
+function vanEigenSite(req) {
+  const h = req.headers || {};
+  const bron = h.origin && h.origin !== "null" ? h.origin : h.referer;
+  if (!bron || typeof bron !== "string") return false;
+  try { return toegestaneHosts().has(new URL(bron).hostname.toLowerCase()); } catch { return false; }
+}
+
+// Telt de melding mee voor de limiet. Geeft true als de melding binnen de limiet valt.
+async function binnenLimiet(req, id, isAntwoord) {
+  const minuut = Math.floor(Date.now() / 60000);
+  const sleutel = PREFIX_LIMIET + ipHash(req) + ":" + minuut;
+  const opdr = [["HINCRBY", sleutel, "ip", "1"]];
+  if (id && isAntwoord) opdr.push(["HINCRBY", sleutel, "b:" + createHash("sha256").update(id).digest("base64url").slice(0, 12), "1"]);
+  opdr.push(["EXPIRE", sleutel, "120"]);
+  const uit = await redis(opdr);
+  if (getal(uit[0]) > BEVEILIGING.perIpPerMinuut) return false;
+  if (id && isAntwoord && getal(uit[1]) > BEVEILIGING.perBrowserPerMinuut) return false;
+  return true;
+}
+
 async function leesBody(req) {
   if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
   let tekst = typeof req.body === "string" ? req.body : Buffer.isBuffer(req.body) ? req.body.toString("utf8") : null;
@@ -101,6 +173,12 @@ async function leesBody(req) {
     });
   }
   try { return JSON.parse(tekst || "{}"); } catch { return {}; }
+}
+
+function teVaak(res, seconden, fouten) {
+  res.setHeader("Retry-After", String(seconden));
+  const tijd = seconden > 90 ? Math.ceil(seconden / 60) + " minuten" : seconden + " seconden";
+  return stuur(res, 429, { fout: `Te veel foute pogingen. Wacht ${tijd}.`, wachtSeconden: seconden, fouten });
 }
 
 function stuur(res, status, data) {
@@ -136,6 +214,11 @@ export default async function handler(req, res) {
       const body = await leesBody(req);
       const nu = Date.now();
       const id = browserId(body.browser);
+
+      // Beveiliging: niet van de eigen site, of boven de limiet → stil negeren.
+      // De app krijgt gewoon "ok" terug, zodat oudere versies niet in de war raken.
+      if (!vanEigenSite(req)) return stuur(res, 200, { ok: true });
+      if (!(await binnenLimiet(req, id, body.soort === "antwoord"))) return stuur(res, 200, { ok: true });
       const onderwerp = ONDERWERPEN.includes(body.onderwerp) ? body.onderwerp : null;
 
       if (body.soort === "bezoek") {
@@ -181,7 +264,25 @@ export default async function handler(req, res) {
 
     if (req.method === "GET") {
       if (!process.env.DOCENTCODE) return stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." });
-      if (!codeKlopt(req.headers["x-docentcode"])) return stuur(res, 401, { fout: "Deze docentcode klopt niet." });
+      // Beveiliging: na te veel foute pogingen vanaf dit IP-adres eerst even wachten
+      const slot = PREFIX_SLOT + ipHash(req), slotTot = slot + ":tot";
+      const [fouten, tot] = await redis([["GET", slot], ["GET", slotTot]]);
+      const wacht = Math.ceil((getal(tot) - Date.now()) / 1000);
+      if (wacht > 0) return teVaak(res, wacht, getal(fouten));
+      if (!codeKlopt(req.headers["x-docentcode"])) {
+        const B = BEVEILIGING;
+        const [n] = await redis([["INCR", slot], ["EXPIRE", slot, String(B.vergeetFoutenNaSeconden)]]);
+        const f = getal(n);
+        const sec = f === B.eersteSlotNa ? B.eersteSlotSeconden
+          : f > B.eersteSlotNa && (f - B.eersteSlotNa) % B.volgendSlotNa === 0 ? B.volgendSlotSeconden : 0;
+        if (sec) {
+          await redis([["SET", slotTot, String(Date.now() + sec * 1000), "EX", String(sec)]]);
+          return teVaak(res, sec, f);
+        }
+        const over = f < B.eersteSlotNa ? B.eersteSlotNa - f : B.volgendSlotNa - ((f - B.eersteSlotNa) % B.volgendSlotNa);
+        return stuur(res, 401, { fout: "Deze docentcode klopt niet.", pogingenOver: over });
+      }
+      if (getal(fouten) > 0) await redis([["DEL", slot, slotTot]]);   // goede code: foute pogingen vergeten
       const nu = Date.now();
       const nuVak = Math.floor(nu / VIJF_MS);
       const vakken = Array.from({ length: VIJF_VAKKEN }, (_, i) => nuVak - VIJF_VAKKEN + 1 + i);
