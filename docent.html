@@ -207,8 +207,8 @@ details.tbl .scroll{max-height:260px;overflow:auto}
 'use strict';
 /* Docentenpagina. De cijfers komen van /api/activiteit (zie api/activiteit.mjs).
    De docentcode blijft alleen in het geheugen van deze pagina en wordt nergens opgeslagen.
-   Zolang de pagina open is, ververst het overzicht elke 15 seconden. */
-const API='/api/activiteit', VERVERS_MS=15000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
+   Zolang de pagina open is, ververst het overzicht elke minuut (zuinig met de database). */
+const API='/api/activiteit', VERVERS_MS=60000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
 const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen'};
 const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
