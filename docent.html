@@ -28,19 +28,25 @@
   --font-body:'Atkinson Hyperlegible',Verdana,'Segoe UI',system-ui,sans-serif;
   --r-lg:24px; --r-md:16px; --r-sm:12px;
   --shadow:0 1px 0 rgba(13,59,39,.06),0 8px 24px -12px rgba(13,59,39,.25);
+  /* Kleuren per onderwerp in de grafiek (vaste volgorde, getest op kleurenblindheid). --c0: onderwerp onbekend */
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c0:#A3B3AA;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
   --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
-  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark}}
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c0:#566B60;
+}}
 :root[data-theme="dark"]{
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
   --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
-  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark}
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c0:#566B60;
+}
 
 *{box-sizing:border-box}
 html,body{min-height:100%}
@@ -135,11 +141,20 @@ p{margin:0}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .chart .axis{fill:var(--muted);font-size:12px;font-family:var(--font-body)}
-.chart .bar{fill:var(--green)}
-.chart .bar.now{fill:var(--green);opacity:.55}
+.chart g{pointer-events:none}
+.chart .now{opacity:.7}
 .chart .hit{fill:transparent;cursor:default}
-.chart .hit:hover+.bar,.chart .bar.on{filter:brightness(1.15)}
-.chart .hl{fill:var(--surface-2)}
+.chart .hit:hover+g{filter:brightness(1.12)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.legend li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.3}
+.legend .sw{flex:none;width:14px;height:14px;border-radius:4px}
+.legend .ln{flex:1;min-width:0}
+.legend .lv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:4ch}
+.legend .lp{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+.legend li.zero{color:var(--muted)}
+.legend li.zero .sw{opacity:.35}
+.tip .tr{display:flex;align-items:center;gap:6px;font-size:13px}
+.tip .tr i{width:10px;height:10px;border-radius:3px;flex:none}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));z-index:2}
 .tip b{font-weight:700}
 .csum{font-size:14px;color:var(--muted);line-height:1.4}
@@ -188,9 +203,9 @@ details.tbl .scroll{max-height:260px;overflow:auto}
    De docentcode blijft alleen in het geheugen van deze pagina en wordt nergens opgeslagen.
    Zolang de pagina open is, ververst het overzicht elke 15 seconden. */
 const API='/api/activiteit', VERVERS_MS=15000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
-const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',
+const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas'};
 const ICON={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -199,17 +214,22 @@ const ICON={
 // Voorbeeldcijfers: geen echte gegevens. Alleen te zien als de server niet bereikbaar is en je er zelf voor kiest.
 const DEMO={nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
   perKlas:{1:{keuzes:412,browsers:96},3:{keuzes:268,browsers:61}},
-  perOnderwerp:{elem:{geopend:318,goed:2140,fout:610},fasen:{geopend:154,goed:820,fout:240},atoom:{geopend:131,goed:690,fout:310},e118:{geopend:88,goed:3120,fout:980},reac1:{geopend:120,goed:380,fout:260},
+  perOnderwerp:{elem:{geopend:318,goed:2140,fout:610},fasen:{geopend:154,goed:820,fout:240},atoom:{geopend:131,goed:690,fout:310},e118:{geopend:88,goed:3120,fout:980},reac1:{geopend:120,goed:380,fout:260},dicht1:{geopend:58,goed:210,fout:140},
     ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110}}};
 
-// Voorbeeld-tijdlijn: schooldagen druk, avonden wat, weekenden rustig, en drukker in de week voor een toets
-function demoTijdlijn(k){
-  const m={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
-  let seed=k*7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  for(let t=Math.floor(start/UUR)*UUR;t<=nu;t+=UUR){ const d=new Date(t), wd=d.getDay(), hr=d.getHours(), toets=Math.abs(d-new Date(d.getFullYear(),10,26))<6*86400000?2.2:1;
+// Voorbeeld-tijdlijn: schooldagen druk, avonden wat, weekenden rustig, en drukker in de week voor een toets.
+// Per onderwerp, met een verschuiving door het jaar heen (eerst de eerste onderwerpen, later de laatste).
+function demoTijdlijn(){
+  const ow={}, kl={1:{},3:{}}, v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
+  let seed=7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  for(const k of [1,3]) for(const t of KLAS[k]) ow[t]={};
+  for(let t=Math.floor(start/UUR)*UUR;t<=nu;t+=UUR){ const d=new Date(t), wd=d.getDay(), hr=d.getHours(), toets=Math.abs(d-new Date(d.getFullYear(),10,26))<6*86400000?2.2:1, f=Math.min(1,(t-start)/(nu-start||1));
     const base= wd===0||wd===6 ? (hr>=11&&hr<=21?1.2:0) : hr>=8&&hr<=15 ? 6 : hr>=16&&hr<=21 ? 2.5 : 0;
-    const n=Math.round(base*toets*(k===1?1.3:1)*(0.4+rnd()*1.2)); if(n>0) m[Math.floor(t/UUR)]=n; }
-  return m;
+    for(const k of [1,3]){ const ts=KLAS[k]; ts.forEach((o,i)=>{ const w=Math.exp(-Math.pow(i/(ts.length-1)-f,2)*6);
+      const n=Math.round(base*toets*(k===1?1.3:1)*w*(0.3+rnd()*1.4)); if(n>0){ const u=Math.floor(t/UUR); ow[o][u]=n; kl[k][u]=(kl[k][u]||0)+n; } }); } }
+  const cur=Math.floor(nu/VIJF);
+  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of [1,3]) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; }
+  return {kl,ow,v5};
 }
 let view='lock', code='', D=null, demo=false, busy=false, err=null, lastOk=0, stale=false, timer=null, refreshing=false;
 
@@ -230,6 +250,9 @@ function normalize(r){
     klas:{1:{keuzes:n(pk[1]&&pk[1].keuzes),browsers:n(pk[1]&&pk[1].browsers)},3:{keuzes:n(pk[3]&&pk[3].keuzes),browsers:n(pk[3]&&pk[3].browsers)}},
     tl:r.tijdlijn&&typeof r.tijdlijn==='object' ? {1:uurMap(r.tijdlijn[1]),3:uurMap(r.tijdlijn[3])} : null,
     tlSince:r.tijdlijnSinds?Number(r.tijdlijnSinds):null,
+    tlo:r.tijdlijnPerOnderwerp&&typeof r.tijdlijnPerOnderwerp==='object' ? Object.fromEntries(Object.keys(TITEL).map(t=>[t,uurMap(r.tijdlijnPerOnderwerp[t])])) : null,
+    tloSince:r.tijdlijnPerOnderwerpSinds?Number(r.tijdlijnPerOnderwerpSinds):null,
+    v5:r.vijfMinuten&&typeof r.vijfMinuten==='object' ? vijfMap(r.vijfMinuten) : null,
     topics:Object.fromEntries(Object.keys(TITEL).map(t=>{ const x=po[t]||{}; return [t,{geopend:n(x.geopend),goed:n(x.goed),fout:n(x.fout)}]; }))
   };
 }
@@ -300,37 +323,62 @@ function klasCard(k){
 
 
 /* ---------- Activiteit over tijd ----------
-   De server stuurt per klas: uurnummer (ms / 3.600.000) → aantal eerste antwoorden.
-   Hier worden die uren in de tijdzone van deze computer samengevoegd per uur, dag of week. */
-const UUR=3600000;
-const RANGES=[['dag','Vandaag'],['week','7 dagen'],['maand','30 dagen'],['jaar','Schooljaar']];
+   De server stuurt per klas en per onderwerp: uurnummer (ms / 3.600.000) → aantal eerste antwoorden,
+   en voor het afgelopen uur per vijfminutenvak (ms / 300.000): onderwerp → aantal.
+   Hier worden die uren in de tijdzone van deze computer samengevoegd per uur, dag of week.
+   Elk onderwerp heeft een vaste kleur (--c1 t/m --c7, in de volgorde van KLAS). Antwoorden van vóór
+   de telling per onderwerp tellen mee in grijs (--c0) als "onderwerp onbekend". */
+const UUR=3600000, VIJF=300000, VIJF_VAKKEN=12;
+const RANGES=[['uur','Afgelopen uur'],['dag','Vandaag'],['week','7 dagen'],['maand','30 dagen'],['jaar','Schooljaar']];
+const PER={uur:'vijf minuten',dag:'uur',week:'dag',maand:'dag',jaar:'week'};
+const NU_BEZIG={uur:'het vak van vijf minuten',dag:'het uur',week:'de dag',maand:'de dag',jaar:'de week'};
+const KOP={uur:'Tijd',dag:'Uur',week:'Dag',maand:'Dag',jaar:'Week'};
+const ONBEKEND='Onderwerp onbekend (oudere telling)';
 let range='week';
 function uurMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ const n=Math.round(Number(o[k])); if(/^\d+$/.test(k)&&n>0) m[k]=n; } return m; }
+function vijfMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ if(!/^\d+$/.test(k)) continue; const x=o[k]||{}, r={}; for(const t in TITEL){ const n=Math.round(Number(x[t])); if(n>0) r[t]=n; } m[k]=r; } return m; }
+const kleur=(k,t)=>`var(--c${KLAS[k].indexOf(t)+1})`;
 const dayStart=ms=>{ const d=new Date(ms); d.setHours(0,0,0,0); return d.getTime(); };
 const addDays=(ms,n)=>{ const d=new Date(ms); d.setDate(d.getDate()+n); return d.getTime(); };
 function schoolStart(now){ const d=new Date(now), y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1; return new Date(y,7,1).getTime(); }
 // Vakjes [begin, eind) voor het gekozen bereik
 function buckets(now){
   const out=[], today=dayStart(now);
-  if(range==='dag'){ for(let i=0;i<24;i++){ const a=new Date(today); a.setHours(i); const s=a.getTime(); out.push({s,e:s+UUR}); } }
+  if(range==='uur'){ const cur=Math.floor(now/VIJF); for(let i=VIJF_VAKKEN-1;i>=0;i--){ const slot=cur-i, s=slot*VIJF; out.push({s,e:s+VIJF,slot}); } }
+  else if(range==='dag'){ for(let i=0;i<24;i++){ const a=new Date(today); a.setHours(i); const s=a.getTime(); out.push({s,e:s+UUR}); } }
   else if(range==='week'||range==='maand'){ const n=range==='week'?7:30; for(let i=n-1;i>=0;i--){ const s=addDays(today,-i); out.push({s,e:addDays(s,1)}); } }
   else { let s=dayStart(schoolStart(now)); const wd=(new Date(s).getDay()+6)%7; s=addDays(s,-wd); while(s<=now){ out.push({s,e:addDays(s,7)}); s=addDays(s,7); } }
   return out;
 }
+// Telt een uurtabel op in de vakjes (vakjes liggen op volgorde, dus zoeken door halveren)
+function verdeel(m,bs){
+  const out=bs.map(()=>0); if(!bs.length) return out;
+  for(const u in m){ const t=+u*UUR; if(t<bs[0].s||t>=bs[bs.length-1].e) continue;
+    let lo=0, hi=bs.length-1; while(lo<hi){ const mid=(lo+hi+1)>>1; if(bs[mid].s<=t) lo=mid; else hi=mid-1; }
+    if(t<bs[lo].e) out[lo]+=m[u]; }
+  return out;
+}
 function series(k,now){
-  const m=(D.tl&&D.tl[k])||{}, bs=buckets(now);
-  const uren=Object.keys(m).map(Number);
-  return bs.map(b=>{ let n=0; for(const u of uren){ const t=u*UUR; if(t>=b.s&&t<b.e) n+=m[u]; } return {...b,n,now:now>=b.s&&now<b.e}; });
+  const bs=buckets(now), ts=KLAS[k];
+  if(range==='uur'){ const v=D.v5||{};
+    return bs.map(b=>{ const x=v[b.slot]||{}, per={}; let n=0; for(const t of ts){ per[t]=x[t]||0; n+=per[t]; } return {...b,n,per,rest:0,now:now>=b.s&&now<b.e}; }); }
+  const tot=verdeel((D.tl&&D.tl[k])||{},bs), po={};
+  for(const t of ts) po[t]=verdeel((D.tlo&&D.tlo[t])||{},bs);
+  return bs.map((b,i)=>{ const per={}; let som=0; for(const t of ts){ per[t]=po[t][i]; som+=per[t]; }
+    const n=Math.max(tot[i],som); return {...b,n,per,rest:n-som,now:now>=b.s&&now<b.e}; });
 }
 const WD=['zo','ma','di','wo','do','vr','za'], MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const dayLbl=ms=>{ const d=new Date(ms); return `${WD[d.getDay()]} ${d.getDate()} ${MND[d.getMonth()]}`; };
+const hm=ms=>{ const d=new Date(ms); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function bucketName(b){
+  if(range==='uur') return `${hm(b.s)} tot ${hm(b.e)}`;
   if(range==='dag') return `${String(new Date(b.s).getHours()).padStart(2,'0')}:00 tot ${String(new Date(b.e).getHours()).padStart(2,'0')}:00`;
   if(range==='jaar') return `week van ${dayLbl(b.s)}`;
   return dayLbl(b.s);
 }
 function tickLbl(b,i,n){
   const d=new Date(b.s);
+  if(range==='uur') return (n-1-i)%3===0 ? hm(b.s) : '';
   if(range==='dag') return i%6===0 ? String(d.getHours()).padStart(2,'0')+':00' : '';
   if(range==='week') return `${WD[d.getDay()]} ${d.getDate()}`;
   if(range==='maand') return (n-1-i)%7===0 ? `${d.getDate()} ${MND[d.getMonth()]}` : '';
@@ -339,48 +387,70 @@ function tickLbl(b,i,n){
 }
 // Vier gelijke, ronde stappen op de y-as (1, 2, 5, 10, 20, 25, 50 ...)
 function niceMax(v){ const st=v/4; if(st<=1) return 4; const p=Math.pow(10,Math.floor(Math.log10(st))), f=st/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p*4; }
-function tlCard(k,ser,ymax){
+// Onderwerpen van één vakje, van veel naar weinig (voor tabel en tooltip)
+function delen(k,b){ const l=KLAS[k].filter(t=>b.per[t]).map(t=>({t,n:b.per[t],c:kleur(k,t),naam:TITEL[t]})); if(b.rest) l.push({t:'',n:b.rest,c:'var(--c0)',naam:ONBEKEND}); return l.sort((a,c)=>c.n-a.n); }
+function tlCard(k,ser){
   const tot=ser.reduce((a,b)=>a+b.n,0), top=ser.reduce((a,b)=>b.n>a.n?b:a,ser[0]);
-  const unit=range==='dag'?'uur':range==='jaar'?'week':'dag';
-  const rows=ser.filter(b=>b.n).map(b=>`<tr><td>${h(bucketName(b))}</td><td>${nf(b.n)}</td></tr>`).join('');
+  const som={}; for(const t of KLAS[k]) som[t]=ser.reduce((a,b)=>a+b.per[t],0);
+  const rest=ser.reduce((a,b)=>a+b.rest,0);
+  const best=KLAS[k].reduce((a,t)=>som[t]>som[a]?t:a,KLAS[k][0]);
+  const pct=n=>tot?Math.round(n/tot*100)+'%':'';
+  const legend=`<ul class="legend" aria-label="Antwoorden per onderwerp in deze periode">${KLAS[k].map((t,i)=>`<li${som[t]?'':' class="zero"'}><span class="sw" style="background:var(--c${i+1})"></span><span class="ln">${h(TITEL[t])}</span><span class="lv">${nf(som[t])}</span><span class="lp">${pct(som[t])}</span></li>`).join('')}${rest?`<li><span class="sw" style="background:var(--c0)"></span><span class="ln">${ONBEKEND}</span><span class="lv">${nf(rest)}</span><span class="lp">${pct(rest)}</span></li>`:''}</ul>`;
+  const rows=ser.filter(b=>b.n).map(b=>{ const d=delen(k,b)[0]; return `<tr><td>${h(bucketName(b))}</td><td>${d?h(d.naam)+' ('+nf(d.n)+')':''}</td><td>${nf(b.n)}</td></tr>`; }).join('');
   return `<section class="kcard" aria-labelledby="th${k}">
     <h3 class="section-h" id="th${k}">${KLAS_NAME[k]}</h3>
-    ${tot?`<div class="chart" data-chart="${k}" role="img" aria-label="${KLAS_NAME[k]}: ${nf(tot)} eerste antwoorden, het meest ${h(bucketName(top))} met ${nf(top.n)}"></div>
-    <p class="csum">${nf(tot)} eerste antwoorden. Drukste ${unit}: ${h(bucketName(top))} (${nf(top.n)}).${ser.some(b=>b.now&&b.n)?` De lichte staaf is ${range==='dag'?'het uur':range==='jaar'?'de week':'de dag'} die nu nog bezig is.`:''}</p>
-    <details class="tbl"><summary>Bekijk als tabel</summary><div class="scroll"><table><thead><tr><th>${range==='dag'?'Uur':range==='jaar'?'Week':'Dag'}</th><th>Antwoorden</th></tr></thead><tbody>${rows}</tbody></table></div></details>`
+    ${tot?`<div class="chart" data-chart="${k}" role="img" aria-label="${KLAS_NAME[k]}: ${nf(tot)} eerste antwoorden, het meest ${h(bucketName(top))} met ${nf(top.n)}${som[best]?`. Meest geoefend: ${h(TITEL[best])}`:''}"></div>
+    <p class="csum">${nf(tot)} eerste antwoorden.${som[best]?` Meest geoefend: <b>${h(TITEL[best])}</b> (${nf(som[best])}).`:''} Drukste ${PER[range]}: ${h(bucketName(top))} (${nf(top.n)}).${ser.some(b=>b.now&&b.n)?` De lichte staaf is ${NU_BEZIG[range]} die nu nog bezig is.`:''}</p>
+    ${legend}
+    <details class="tbl"><summary>Bekijk als tabel</summary><div class="scroll"><table><thead><tr><th>${KOP[range]}</th><th>Meest geoefend</th><th>Antwoorden</th></tr></thead><tbody>${rows}</tbody></table></div></details>`
     :`<div class="empty">Nog geen antwoorden in deze periode.</div>`}
   </section>`;
 }
 function tlSection(){
   if(!D.tl) return `<div class="ksection"><h2 class="section-h">Activiteit over tijd</h2><p class="demo-note"><span><strong>Nog geen tijdlijn.</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per uur.</span></p></div>`;
+  const seg=`<div class="seg" role="group" aria-label="Periode">${RANGES.map(([v,l])=>`<button type="button" data-act="range" data-arg="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div>`;
+  const oud=(range==='uur'?!D.v5:!D.tlo);
   const now=demo?Date.now():(lastOk||Date.now()), s1=series(1,now), s3=series(3,now);
   TL={1:s1,3:s3,ymax:niceMax(Math.max(1,...s1.map(b=>b.n),...s3.map(b=>b.n)))};
+  const sinds=D.tloSince||D.tlSince;
   return `<div class="ksection tl">
     <h2 class="section-h">Activiteit over tijd</h2>
-    <p class="muted">Aantal eerste antwoorden per ${range==='dag'?'uur':range==='jaar'?'week':'dag'}. Beide klassen hebben dezelfde schaal.${D.tlSince?` Geteld sinds ${fmtDate(D.tlSince)}.`:''}</p>
-    <div class="seg" role="group" aria-label="Periode">${RANGES.map(([v,l])=>`<button type="button" data-act="range" data-arg="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div>
+    <p class="muted">${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Beide klassen hebben dezelfde schaal.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
+    ${seg}
+    ${oud?`<p class="demo-note"><span><strong>${range==='uur'?'Nog geen cijfers per vijf minuten.':'Nog geen kleuren per onderwerp.'}</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per onderwerp${range==='uur'?' en per vijf minuten':''}.</span></p>`:''}
+    ${!oud&&range!=='uur'&&D.tloSince&&D.tlSince&&D.tloSince-D.tlSince>3600000?`<p class="muted">Kleuren per onderwerp sinds ${fmtDate(D.tloSince)}. Daarvoor is alleen het totaal bekend (grijs).</p>`:''}
   </div>
   <div class="kgrid">${tlCard(1,s1)}${tlCard(3,s3)}</div>`;
 }
 let TL=null;
-// Tekent de staafjes op de echte breedte van het vak (na render en bij het draaien van een telefoon)
+// Tekent de gestapelde staafjes op de echte breedte van het vak (na render en bij het draaien van een telefoon)
 function drawCharts(){
   if(!TL) return;
   document.querySelectorAll('[data-chart]').forEach(el=>{
-    const ser=TL[el.dataset.chart], W=Math.max(240,el.clientWidth), H=200, L=40, R=4, T=8, B=24, pw=W-L-R, ph=H-T-B, n=ser.length, step=pw/n;
+    const k=el.dataset.chart, ser=TL[k], W=Math.max(240,el.clientWidth), H=200, L=40, R=4, T=8, B=24, pw=W-L-R, ph=H-T-B, n=ser.length, step=pw/n;
     const gap=Math.min(2+step*.2,8), bw=Math.max(2,step-gap), y=v=>T+ph-v/TL.ymax*ph, r=Math.min(4,bw/2);
     let g='';
     for(let i=0;i<=4;i++){ const v=TL.ymax*i/4, yy=y(v); g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L-6}" y="${yy+4}" text-anchor="end">${nf(Math.round(v))}</text>`; }
     let bars='';
     ser.forEach((b,i)=>{
-      const x=L+i*step+gap/2, top=y(b.n), hgt=T+ph-top;
-      bars+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${ph}"/>`;
-      if(b.n) bars+= hgt>r ? `<path class="bar${b.now?' now':''}" d="M${x},${T+ph}V${top+r}Q${x},${top} ${x+r},${top}H${x+bw-r}Q${x+bw},${top} ${x+bw},${top+r}V${T+ph}Z"/>` : `<rect class="bar${b.now?' now':''}" x="${x}" y="${top}" width="${bw}" height="${Math.max(1,hgt)}"/>`;
-      const t=tickLbl(b,i,n); if(t) bars+=`<text class="axis" x="${range==='dag'?L+i*step:L+i*step+step/2}" y="${H-6}" text-anchor="${range==='jaar'?'start':'middle'}">${h(t)}</text>`;
+      const x=L+i*step+gap/2;
+      bars+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${ph}"/><g${b.now?' class="now"':''}>`;
+      // Van onder naar boven: onderwerpen in vaste volgorde, daarna "onbekend". 2px ruimte tussen de stukjes.
+      const parts=KLAS[k].filter(t=>b.per[t]).map(t=>[b.per[t],kleur(k,t)]); if(b.rest) parts.push([b.rest,'var(--c0)']);
+      let cum=0;
+      parts.forEach(([v,c],j)=>{
+        const bot=y(cum)-(j?1:0), top=y(cum+v)+(j<parts.length-1?1:0); cum+=v;
+        const hgt=Math.max(1,bot-top), tp=bot-hgt;
+        bars+= j===parts.length-1 && hgt>r ? `<path fill="${c}" d="M${x},${bot}V${tp+r}Q${x},${tp} ${x+r},${tp}H${x+bw-r}Q${x+bw},${tp} ${x+bw},${tp+r}V${bot}Z"/>` : `<rect fill="${c}" x="${x}" y="${tp}" width="${bw}" height="${hgt}"/>`;
+      });
+      bars+='</g>';
+      const t=tickLbl(b,i,n); if(t) bars+=`<text class="axis" x="${range==='dag'||range==='uur'?L+i*step:L+i*step+step/2}" y="${H-6}" text-anchor="${range==='jaar'||range==='uur'?'start':'middle'}">${h(t)}</text>`;
     });
     el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}<line class="grid" x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" style="stroke:var(--muted)"/>${bars}</svg><div class="tip" hidden></div>`;
     const tip=el.querySelector('.tip');
-    const showTip=i=>{ const b=ser[i]; tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`; tip.hidden=false;
+    const showTip=i=>{ const b=ser[i];
+      tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`+delen(k,b).map(d=>`<span class="tr"><i style="background:${d.c}"></i>${h(d.naam)}: ${nf(d.n)}</span>`).join('');
+      tip.hidden=false;
       const cx=L+i*step+step/2, half=tip.offsetWidth/2+2; tip.style.left=Math.min(W-half,Math.max(half,cx))+'px'; tip.style.top=y(b.n)+'px'; };
     el.querySelectorAll('.hit').forEach(r=>{ r.addEventListener('pointerenter',()=>showTip(+r.dataset.i)); r.addEventListener('pointerdown',()=>showTip(+r.dataset.i)); });
     el.addEventListener('pointerleave',()=>{ tip.hidden=true; });
@@ -448,7 +518,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
-  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ DEMO.tijdlijn={1:demoTijdlijn(1),3:demoTijdlijn(3)}; DEMO.tijdlijnSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
+  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
   if(el.dataset.act==='range'){ range=el.dataset.arg; render(false); }
   if(el.dataset.act==='lock'){ demo=false; D=null; show('lock'); }
 });

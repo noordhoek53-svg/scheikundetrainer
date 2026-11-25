@@ -7,9 +7,10 @@
 //   POST {soort:"antwoord", goed:true|false, onderwerp, browser}  → goed of fout +1 (totaal en per onderwerp), browser actief
 //   GET  met kop "x-docentcode"                                   → de cijfers voor docent.html
 //
-// Tijdlijn: elk antwoord telt ook mee in een teller per klas per uur (alleen een aantal,
-// geen browser-ID). Zo kan docent.html de activiteit over tijd tonen. Uren ouder dan
-// 400 dagen worden niet meer teruggestuurd.
+// Tijdlijn: elk antwoord telt ook mee in een teller per klas per uur en per onderwerp per
+// uur (alleen aantallen, geen browser-ID). Zo kan docent.html de activiteit over tijd tonen,
+// gekleurd per onderwerp. Uren ouder dan 400 dagen worden niet meer teruggestuurd.
+// Voor "Afgelopen uur" is er ook een teller per vijf minuten. Die verdwijnt na twee uur vanzelf.
 //
 // "browser" en "onderwerp" mogen ontbreken, zodat oudere versies van de app blijven werken.
 // De uitsplitsing per klas en onderwerp begint bij de eerste melding van de nieuwe app.
@@ -41,13 +42,17 @@ const K = {
   onderwerpen: "stoftrainer:onderwerpen",               // hash: "<onderwerp>:geopend|goed|fout" → aantal
   uitsplitsing: "stoftrainer:uitsplitsing-sinds",       // start van de tellers per klas en onderwerp
   tijd: klas => "stoftrainer:tijd:klas" + klas,         // hash: uurnummer (ms / 3.600.000) → aantal antwoorden
-  tijdSinds: "stoftrainer:tijd-sinds"                    // start van de tijdlijn
+  tijdSinds: "stoftrainer:tijd-sinds",                   // start van de tijdlijn
+  tijdOw: o => "stoftrainer:tijd:ow:" + o,              // hash: uurnummer → aantal antwoorden voor dit onderwerp
+  tijdOwSinds: "stoftrainer:tijd-ow-sinds",             // start van de tijdlijn per onderwerp
+  vijf: slot => "stoftrainer:vijfmin:" + slot           // hash: onderwerp → aantal antwoorden in dit vijfminutenvak (vervalt na 2 uur)
 };
+const VIJF_MS = 5 * 60 * 1000, VIJF_VAKKEN = 12;
 const UUR_MS = 3600 * 1000, TIJD_DAGEN = 400;
 
 // De onderwerpen per klas, zoals in de app
 const KLASSEN = {
-  "1": ["elem", "fasen", "atoom", "e118", "reac1", "begr1"],
+  "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1"],
   "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3"]
 };
 const ONDERWERPEN = Object.values(KLASSEN).flat();
@@ -161,7 +166,11 @@ export default async function handler(req, res) {
         if (onderwerp) opdr.push(
           ["HINCRBY", K.onderwerpen, onderwerp + (body.goed ? ":goed" : ":fout"), "1"],
           ["HINCRBY", K.tijd(KLAS_VAN[onderwerp]), String(Math.floor(nu / UUR_MS)), "1"],
-          ["SETNX", K.tijdSinds, String(nu)]
+          ["SETNX", K.tijdSinds, String(nu)],
+          ["HINCRBY", K.tijdOw(onderwerp), String(Math.floor(nu / UUR_MS)), "1"],
+          ["SETNX", K.tijdOwSinds, String(nu)],
+          ["HINCRBY", K.vijf(Math.floor(nu / VIJF_MS)), onderwerp, "1"],
+          ["EXPIRE", K.vijf(Math.floor(nu / VIJF_MS)), "7200"]
         );
         if (id) opdr.push(["ZADD", K.actief, String(nu), id]);
         await redis(opdr);
@@ -174,7 +183,9 @@ export default async function handler(req, res) {
       if (!process.env.DOCENTCODE) return stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." });
       if (!codeKlopt(req.headers["x-docentcode"])) return stuur(res, 401, { fout: "Deze docentcode klopt niet." });
       const nu = Date.now();
-      const [, actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds] = await redis([
+      const nuVak = Math.floor(nu / VIJF_MS);
+      const vakken = Array.from({ length: VIJF_VAKKEN }, (_, i) => nuVak - VIJF_VAKKEN + 1 + i);
+      const alles = await redis([
         ["ZREMRANGEBYSCORE", K.actief, "0", String(nu - ACTIEF_MS * 10)],
         ["ZCOUNT", K.actief, String(nu - ACTIEF_MS), "+inf"],
         ["GET", K.goed], ["GET", K.fout], ["GET", K.bezoeken], ["GET", K.sinds],
@@ -183,8 +194,13 @@ export default async function handler(req, res) {
         ["PFCOUNT", K.klasBrowsers("1")], ["PFCOUNT", K.klasBrowsers("3")],
         ["HGETALL", K.onderwerpen],
         ["GET", K.uitsplitsing],
-        ["HGETALL", K.tijd("1")], ["HGETALL", K.tijd("3")], ["GET", K.tijdSinds]
+        ["HGETALL", K.tijd("1")], ["HGETALL", K.tijd("3")], ["GET", K.tijdSinds],
+        ["GET", K.tijdOwSinds],
+        ...ONDERWERPEN.map(o => ["HGETALL", K.tijdOw(o)]),
+        ...vakken.map(v => ["HGETALL", K.vijf(v)])
       ]);
+      const [, actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds] = alles;
+      const extra = alles.slice(16);   // eerst de uren per onderwerp, dan de vijfminutenvakken
       // Tijdlijn: alleen geldige uren van de laatste 400 dagen
       const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
       const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
@@ -207,6 +223,12 @@ export default async function handler(req, res) {
         },
         tijdlijnSinds: tijdSinds ? parseInt(tijdSinds, 10) : null,
         tijdlijn: { "1": uren(t1), "3": uren(t3) },   // uurnummer → aantal antwoorden
+        tijdlijnPerOnderwerpSinds: tijdOwSinds ? parseInt(tijdOwSinds, 10) : null,
+        tijdlijnPerOnderwerp: Object.fromEntries(ONDERWERPEN.map((o, i) => [o, uren(extra[i])])),
+        vijfMinuten: Object.fromEntries(vakken.map((v, i) => {
+          const x = hashNaarObject(extra[ONDERWERPEN.length + i]);
+          return [String(v), Object.fromEntries(ONDERWERPEN.filter(o => getal(x[o]) > 0).map(o => [o, getal(x[o])]))];
+        })),                                          // vijfminutenvak (ms / 300.000) → onderwerp → aantal
         perOnderwerp: Object.fromEntries(ONDERWERPEN.map(o => [o, {
           geopend: getal(ow[o + ":geopend"]),
           goed: getal(ow[o + ":goed"]),
