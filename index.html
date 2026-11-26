@@ -130,6 +130,7 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .ptable text{font-family:var(--font-body);font-weight:700;fill:var(--cell-on-ink);pointer-events:none}
 .ptable .c:not(.k1):not(.k3):not(.k13) text{fill:var(--muted)}
 .ptable text.zn{font-weight:400}
+.ptable text{transform-box:fill-box;transform-origin:center}
 /* Schakelaars: alle symbolen en atoomnummers. Klein en rustig, direct onder het periodiek systeem. */
 .ptopts{display:flex;flex-wrap:nowrap;justify-content:center;gap:2px 20px;margin-top:-8px}
 .sw{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 0;border:0;background:none;color:var(--muted);font-size:13px;font-weight:400;cursor:pointer}
@@ -141,13 +142,17 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 @media (hover:hover){.sw:hover{color:var(--ink)}}
 .sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
 
-/* Schakelaar aangezet: atoomnummers en symbolen verschijnen zacht, golvend van H naar Og */
+/* Schakelaars: atoomnummers en symbolen vliegen in een diagonale golf vanaf linksboven (waterstof) naar binnen.
+   --w is het nummer van de diagonaal (kolom + rij). Uitzetten gaat precies andersom: vanaf rechtsonder, terug naar linksboven. */
 @media (prefers-reduced-motion:no-preference){
-  .ptable.anim-z text.zn{animation:ptTxtIn .45s var(--ease-out) backwards;animation-delay:calc(var(--d)*4ms)}
-  .ptable.anim-z text:not(.zn){animation:ptSymDown .35s var(--ease-out) backwards;animation-delay:calc(var(--d)*4ms)}
-  .ptable.anim-z-uit text{animation:ptSymUp .3s var(--ease-out) backwards}
-  .ptable.anim-sym .c:not(.k1):not(.k3):not(.k13) text{animation:ptTxtIn .45s var(--ease-out) backwards;animation-delay:calc(var(--d)*4ms)}
-  @keyframes ptTxtIn{from{opacity:0;transform:translateY(-3px)}}
+  .ptable.anim-z text.zn{animation:ptVlieg .42s var(--ease-out) backwards;animation-delay:calc(var(--w)*22ms)}
+  .ptable.anim-z text:not(.zn){animation:ptSymDown .35s var(--ease-out) backwards;animation-delay:calc(var(--w)*22ms)}
+  .ptable.anim-sym .c:not(.k1):not(.k3):not(.k13) text:not(.zn){animation:ptVlieg .42s var(--ease-out) backwards;animation-delay:calc(var(--w)*22ms)}
+  .ptable.weg-z text.zn{animation:ptWeg .3s var(--ease-in) forwards;animation-delay:calc((26 - var(--w))*22ms)}
+  .ptable.weg-sym .c:not(.k1):not(.k3):not(.k13) text:not(.zn){animation:ptWeg .3s var(--ease-in) forwards;animation-delay:calc((26 - var(--w))*22ms)}
+  .ptable.anim-z-uit text{animation:ptSymUp .25s var(--ease-out) backwards}
+  @keyframes ptVlieg{from{opacity:0;transform:translate(-9px,-9px) scale(.6)}}
+  @keyframes ptWeg{to{opacity:0;transform:translate(-9px,-9px) scale(.6)}}
   @keyframes ptSymDown{from{transform:translateY(-2.6px)}}
   @keyframes ptSymUp{from{transform:translateY(2.6px)}}
 }
@@ -1066,7 +1071,15 @@ function track(kind,a,ok){
 }
 const DEPTH={home:0,menu:1,toets:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
 let navSeq=0; // telt schermwissels, zodat vuurwerk niet nog start als de leerling al wegklikt
+let chVerlaten=false, chNaar=null;
 function go(screen,kind){
+  // 118-uitdaging: eerst een waarschuwing als je tijdens een poging naar een ander scherm wilt
+  if(S.screen.name==='ch' && screen.name!=='ch' && S.ch && S.ch.status==='playing' && !chVerlaten){
+    chNaar=[screen,kind];
+    modal('Uitdaging verlaten?',`Ga je naar een ander scherm, dan is je poging voorbij. Je staat nu op ${S.ch.correct} goed.`,'Ja, stop poging','chVerlaat');
+    return;
+  }
+  chVerlaten=false;
   navSeq++;
   stopConfetti();
   const prevName=S.screen.name;
@@ -1264,7 +1277,7 @@ function vPTable(){
       ? `<text x="${x+8.5}" y="${y+14.2}" text-anchor="middle" font-size="${sym.length>1?6.6:7.8}">${sym}</text>`
       : `<text x="${x+8.5}" y="${y+11.6}" text-anchor="middle" font-size="${sym.length>1?7.6:9}">${sym}</text>`;
     const zTxt = o.z ? `<text class="zn" x="${x+1.9}" y="${y+5.6}" font-size="${z>99?4:4.4}">${z}</text>` : '';
-    r+=`<g class="c ${cls}" style="--d:${z}"><rect x="${x}" y="${y}" width="17" height="17" rx="3.5"/>${half}${zTxt}${symTxt}</g>`;
+    r+=`<g class="c ${cls}" style="--d:${z};--w:${(c-1)+(row-1)}"><rect x="${x}" y="${y}" width="17" height="17" rx="3.5"/>${half}${zTxt}${symTxt}</g>`;
   }
   return `<svg class="ptable" viewBox="0 0 357 189" tabindex="0" role="application" aria-label="Periodiek systeem. Donkergroen: elementen van klas 1. Lichtgroen: elementen van klas 3. Een vakje dat schuin in tweeën is gedeeld, hoort bij allebei. Kies een element met de pijltjestoetsen en druk op Enter voor de gegevens uit BINAS."><defs><clipPath id="ptclip" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".206" ry=".206"/></clipPath></defs><g aria-hidden="true">${r}</g></svg>`;
 }
@@ -1861,7 +1874,7 @@ function vChallengeSetup(){
   <div class="panel">
     <p>Alle 118 elementen komen in willekeurige volgorde. Je krijgt om en om de naam of het symbool en kiest het juiste antwoord uit vier. Een fout element komt terug na drie andere vragen.</p>
     <p class="help">Op een laptop kun je ook de cijfertoetsen 1 tot en met 4 gebruiken.</p>
-    <p class="help"><b>Let op:</b> ga je tijdens een poging naar een ander scherm, dan is je poging voorbij.</p>
+    <p class="help"><b>Let op:</b> ga je tijdens een poging naar een ander scherm, dan is je poging voorbij. Je krijgt eerst een waarschuwing.</p>
     <div class="field"><span>Hoeveel fouten mag je maken?</span>
     <div class="seg">${[3,5].map(n=>`<button data-act="${resumable?'askRestart':'chStart'}" data-arg="${n}">${n} fouten</button>`).join('')}</div></div>
     <p class="pill good" style="align-self:flex-start">Beste score: ${S.best118} / 118</p>
@@ -4296,7 +4309,8 @@ function shakeCard(){ const c=document.getElementById('qcard'); if(c){ c.classLi
 /* =========================================================
    INTERACTIE
    ========================================================= */
-let pendingRestart=null;
+let pendingRestart=null, ptAnimT=0;
+const PT_WEG_MS=900;   // duur van het wegvliegen (golf + laatste tegel)
 const ACT = {
   home:()=>go({name:'home'}),
   nkOpen:i=>nkOpen(+i),
@@ -4304,9 +4318,15 @@ const ACT = {
   ptOpt:k=>{ const o=ptOpts(); o[k]=!o[k]; S.settings.pt=o; save();
     const svg=document.querySelector('.ptable');
     if(svg){
-      // Zonder de inloop-animatie van het hele systeem; alleen de nummers of symbolen komen er zacht bij
-      document.getElementById('app').classList.remove('fresh'); svg.outerHTML=vPTable();
-      const n=document.querySelector('.ptable'); if(n && !reducedMotion()) n.classList.add('anim-'+k+(o[k]?'':'-uit'));
+      // Zonder de inloop-animatie van het hele systeem. Aanzetten: de nummers of symbolen vliegen in een
+      // diagonale golf vanaf linksboven (waterstof) naar binnen. Uitzetten: precies andersom, vanaf rechtsonder
+      // vliegen ze terug naar linksboven, daarna wordt het systeem opnieuw getekend.
+      document.getElementById('app').classList.remove('fresh');
+      clearTimeout(ptAnimT);
+      const teken=cls=>{ const cur=document.querySelector('.ptable'); if(!cur) return; cur.outerHTML=vPTable(); const n=document.querySelector('.ptable'); if(n && cls) n.classList.add(cls); };
+      if(reducedMotion()) teken('');
+      else if(o[k]) teken('anim-'+k);
+      else { svg.classList.remove('anim-z','anim-sym'); svg.classList.add('weg-'+k); ptAnimT=setTimeout(()=>teken(k==='z'?'anim-z-uit':''),PT_WEG_MS); }
     }
     const b=document.querySelector(`.sw[data-arg="${k}"]`); if(b) b.setAttribute('aria-checked',String(o[k])); },
   menu:k=>go({name:'menu',klas:+k}),
@@ -4330,6 +4350,7 @@ const ACT = {
   chNext:()=>nextChallenge(),
   chPick:o=>{ if(S.ch && S.ch.phase==='ask' && S.ch.status==='playing') answerChallenge(o); },
   askRestart:n=>{ pendingRestart=+n; modal('Opnieuw beginnen?','Je opgeslagen poging wordt gewist. Je beste score blijft staan.','Ja, begin opnieuw','confirmRestart'); },
+  chVerlaat:()=>{ closeModal(); const n=chNaar; chNaar=null; if(!n) return; chVerlaten=true; go(n[0],n[1]); },
   confirmRestart:()=>{ closeModal(); startChallenge(pendingRestart||3); },
   eqStart:arg=>{ const [t,l]=arg.split('|'); startEq(t,l); },
   eqCheck:()=>checkEq(),
