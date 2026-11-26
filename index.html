@@ -1070,6 +1070,9 @@ function go(screen,kind){
   navSeq++;
   stopConfetti();
   const prevName=S.screen.name;
+  // 118-uitdaging: wie tijdens een poging naar een ander scherm gaat, verliest die poging.
+  // Alleen bij wegklikken in de app; sluit je de browser, dan kun je de poging later hervatten.
+  if(prevName==='ch' && screen.name!=='ch' && S.ch && S.ch.status==='playing'){ S.ch.status='verlopen'; progCh(false); }
   if(screen.name==='menu' && prevName==='home') track('klas',screen.klas);
   if(screen.name==='topic' && prevName==='menu') track('open',screen.topic);
   const from=DEPTH[S.screen.name]??0, to=DEPTH[screen.name]??0;
@@ -1858,16 +1861,18 @@ function vChallengeSetup(){
   <div class="panel">
     <p>Alle 118 elementen komen in willekeurige volgorde. Je krijgt om en om de naam of het symbool en kiest het juiste antwoord uit vier. Een fout element komt terug na drie andere vragen.</p>
     <p class="help">Op een laptop kun je ook de cijfertoetsen 1 tot en met 4 gebruiken.</p>
+    <p class="help"><b>Let op:</b> ga je tijdens een poging naar een ander scherm, dan is je poging voorbij.</p>
     <div class="field"><span>Hoeveel fouten mag je maken?</span>
     <div class="seg">${[3,5].map(n=>`<button data-act="${resumable?'askRestart':'chStart'}" data-arg="${n}">${n} fouten</button>`).join('')}</div></div>
     <p class="pill good" style="align-self:flex-start">Beste score: ${S.best118} / 118</p>
   </div>
+  ${C && C.status==='verlopen'?`<p class="note-box" role="status">Je vorige poging is voorbij, omdat je de uitdaging verliet. Je stond op ${C.correct} goed. Start een nieuwe poging.</p>`:''}
   ${resumable?`<button class="btn lime wide" data-act="chResume">Hervat poging · ${C.correct} goed, nog ${C.limit-C.errors} ${C.limit-C.errors===1?'fout':'fouten'} over</button>`:''}
   ${vRoem()}`;
 }
 function vChallenge(){
   const C=S.ch;
-  const head=`<div class="qhead">${backBtn('Uitdaging','topic','e118')}<span class="prog">${C.correct}/118</span></div>
+  const head=`<div class="qhead">${backBtn(C.status==='playing'?'Stop poging':'Uitdaging','topic','e118')}<span class="prog">${C.correct}/118</span></div>
     <div class="stats two"><div class="stat good"><b>${C.correct}</b><span>elementen goed</span></div><div class="stat ${C.limit-C.errors<=1?'bad':''}"><b>${Math.max(0,C.limit-C.errors)}</b><span>fouten over (max ${C.limit})</span></div></div>`;
   if(C.status!=='playing'){
     const won=C.status==='won';
