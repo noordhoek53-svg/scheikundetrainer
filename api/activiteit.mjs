@@ -7,6 +7,16 @@
 //   POST {soort:"antwoord", goed:true|false, onderwerp, browser}  → goed of fout +1 (totaal en per onderwerp), browser actief
 //   GET  met kop "x-docentcode"                                   → de cijfers voor docent.html
 //
+// Wall of Fame (118-elementenuitdaging):
+//   GET  ?roem=1                                                  → de namen (openbaar, zonder code)
+//   POST {soort:"roem", naam, browser}                            → naam erbij, alleen na de hele uitdaging
+//   POST {soort:"roemweg", id} met kop "x-docentcode"             → naam verwijderen (docentenpagina)
+//   POST {soort:"roemvoeg", naam, datum} met kop "x-docentcode"   → naam toevoegen (docentenpagina, zonder 118-controle)
+// Een naam wordt alleen bewaard als deze browser in de afgelopen 3 uur minstens 118 eerste
+// antwoorden bij de 118-uitdaging gaf. Alleen een voornaam of bijnaam: 2 tot 20 letters, geen
+// cijfers, met een filter op scheldwoorden. Per IP-adres hooguit 20 namen per uur.
+// Er worden maximaal 100 namen bewaard (de nieuwste). Naast de naam staat alleen de datum.
+//
 // Tijdlijn: elk antwoord telt ook mee in een teller per klas per uur en per onderwerp per
 // uur (alleen aantallen, geen browser-ID). Zo kan docent.html de activiteit over tijd tonen,
 // gekleurd per onderwerp. Uren ouder dan 400 dagen worden niet meer teruggestuurd.
@@ -59,8 +69,12 @@ const K = {
   tijdSinds: "stoftrainer:tijd-sinds",                   // start van de tijdlijn
   tijdOw: o => "stoftrainer:tijd:ow:" + o,              // hash: uurnummer → aantal antwoorden voor dit onderwerp
   tijdOwSinds: "stoftrainer:tijd-ow-sinds",             // start van de tijdlijn per onderwerp
-  vijf: slot => "stoftrainer:vijfmin:" + slot           // hash: onderwerp → aantal antwoorden in dit vijfminutenvak (vervalt na 2 uur)
+  vijf: slot => "stoftrainer:vijfmin:" + slot,          // hash: onderwerp → aantal antwoorden in dit vijfminutenvak (vervalt na 2 uur)
+  roem: "stoftrainer:roem",                             // lijst: Wall of Fame, nieuwste eerst, JSON {id, naam, t}
+  roemTel: b => "stoftrainer:roem:tel:" + b,            // antwoorden bij de 118-uitdaging per (gehashte) browser, vervalt na 3 uur
+  roemIp: (ip, uur) => "stoftrainer:roem:ip:" + ip + ":" + uur  // namen per (gehashte) IP per uur, vervalt vanzelf
 };
+const ROEM = { nodig: 118, telSeconden: 3 * 3600, perIpPerUur: 20, max: 100 };
 // ---- Beveiliging: pas hier de getallen aan ----
 const BEVEILIGING = {
   perIpPerMinuut: 1500,       // alle meldingen samen vanaf één IP-adres (één klas van 30 × 45, plus marge)
@@ -148,17 +162,43 @@ function vanEigenSite(req) {
   try { return toegestaneHosts().has(new URL(bron).hostname.toLowerCase()); } catch { return false; }
 }
 
-// Telt de melding mee voor de limiet. Geeft true als de melding binnen de limiet valt.
-async function binnenLimiet(req, id, isAntwoord) {
+// Telt de melding mee voor de limiet. Geeft "ok", "ip" (boven de limiet per IP) of "browser" (boven de limiet per browser).
+async function limiet(req, id, isAntwoord) {
   const minuut = Math.floor(Date.now() / 60000);
   const sleutel = PREFIX_LIMIET + ipHash(req) + ":" + minuut;
   const opdr = [["HINCRBY", sleutel, "ip", "1"]];
   if (id && isAntwoord) opdr.push(["HINCRBY", sleutel, "b:" + createHash("sha256").update(id).digest("base64url").slice(0, 12), "1"]);
   opdr.push(["EXPIRE", sleutel, "120"]);
   const uit = await redis(opdr);
-  if (getal(uit[0]) > BEVEILIGING.perIpPerMinuut) return false;
-  if (id && isAntwoord && getal(uit[1]) > BEVEILIGING.perBrowserPerMinuut) return false;
-  return true;
+  if (getal(uit[0]) > BEVEILIGING.perIpPerMinuut) return "ip";
+  if (id && isAntwoord && getal(uit[1]) > BEVEILIGING.perBrowserPerMinuut) return "browser";
+  return "ok";
+}
+function browserHash(id) { return createHash("sha256").update(id).digest("base64url").slice(0, 16); }
+
+// ---- Wall of Fame: naam controleren ----
+// Alleen letters (ook met accent), spatie, koppelteken, apostrof en punt. 2 tot 20 tekens. Geen cijfers.
+function schoneNaam(w) {
+  const s = String(w ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
+  if (s.length < 2 || s.length > 20) return null;
+  if (!/^\p{L}[\p{L} '\-.]*$/u.test(s)) return null;
+  return s;
+}
+// Scheldwoorden: lange woorden ook als deel van de naam, korte alleen als los woord.
+const VERBODEN_DEEL = ["kanker", "kenker", "tering", "tyfus", "typhus", "klootzak", "hoer", "slet", "neuk", "flikker", "mongool", "debiel", "pedo", "nazi", "hitler", "fuck", "shit", "bitch", "cunt", "nigg", "neger", "porn", "penis", "vagina", "piemel", "kutje", "eikel", "poep", "sperma", "lesbo", "retard", "whore", "slut", "kkk"];
+const VERBODEN_WOORD = ["kut", "lul", "pik", "kak", "pis", "kont", "tiet", "tieten", "homo", "gay", "sex", "seks", "anus", "dick", "kkr", "aids", "tbc", "mof", "ass", "fag", "lel", "bil", "billen", "jezus", "allah"];
+function ongepast(naam) {
+  const kaal = naam.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const woorden = kaal.split(/[^a-z]+/).filter(Boolean);
+  const plat = woorden.join(""), enkel = plat.replace(/(.)\1+/g, "$1");   // "kaaanker" → "kanker"
+  if (VERBODEN_DEEL.some(w => plat.includes(w) || enkel.includes(w))) return true;
+  return woorden.some(w => VERBODEN_WOORD.includes(w) || VERBODEN_WOORD.includes(w.replace(/(.)\1+/g, "$1")));
+}
+function roemLijst(ruw, metId) {
+  return (Array.isArray(ruw) ? ruw : []).map(x => { try { return JSON.parse(x); } catch { return null; } })
+    .filter(x => x && typeof x.naam === "string")
+    .sort((a, b) => getal(b.t) - getal(a.t))
+    .map(x => metId ? { id: String(x.id || ""), naam: x.naam, t: getal(x.t) } : { naam: x.naam, t: getal(x.t) });
 }
 
 async function leesBody(req) {
@@ -208,6 +248,31 @@ function hashNaarObject(waarde) {
   return waarde && typeof waarde === "object" ? waarde : {};
 }
 
+// Docentcode controleren, met het slot na te veel foute pogingen vanaf dit IP-adres.
+// Geeft true bij een goede code. Anders is het antwoord (401, 429 of 500) al verstuurd en geeft hij false.
+async function docentToegang(req, res) {
+  if (!process.env.DOCENTCODE) { stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." }); return false; }
+  const slot = PREFIX_SLOT + ipHash(req), slotTot = slot + ":tot";
+  const [fouten, tot] = await redis([["GET", slot], ["GET", slotTot]]);
+  const wacht = Math.ceil((getal(tot) - Date.now()) / 1000);
+  if (wacht > 0) { teVaak(res, wacht, getal(fouten)); return false; }
+  if (!codeKlopt(req.headers["x-docentcode"])) {
+    const B = BEVEILIGING;
+    const [n] = await redis([["INCR", slot], ["EXPIRE", slot, String(B.vergeetFoutenNaSeconden)]]);
+    const f = getal(n);
+    const sec = f === B.eersteSlotNa ? B.eersteSlotSeconden
+      : f > B.eersteSlotNa && (f - B.eersteSlotNa) % B.volgendSlotNa === 0 ? B.volgendSlotSeconden : 0;
+    if (sec) {
+      await redis([["SET", slotTot, String(Date.now() + sec * 1000), "EX", String(sec)]]);
+      teVaak(res, sec, f); return false;
+    }
+    const over = f < B.eersteSlotNa ? B.eersteSlotNa - f : B.volgendSlotNa - ((f - B.eersteSlotNa) % B.volgendSlotNa);
+    stuur(res, 401, { fout: "Deze docentcode klopt niet.", pogingenOver: over }); return false;
+  }
+  if (getal(fouten) > 0) await redis([["DEL", slot, slotTot]]);   // goede code: foute pogingen vergeten
+  return true;
+}
+
 export default async function handler(req, res) {
   try {
     if (req.method === "POST") {
@@ -218,8 +283,16 @@ export default async function handler(req, res) {
       // Beveiliging: niet van de eigen site, of boven de limiet → stil negeren.
       // De app krijgt gewoon "ok" terug, zodat oudere versies niet in de war raken.
       if (!vanEigenSite(req)) return stuur(res, 200, { ok: true });
-      if (!(await binnenLimiet(req, id, body.soort === "antwoord"))) return stuur(res, 200, { ok: true });
       const onderwerp = ONDERWERPEN.includes(body.onderwerp) ? body.onderwerp : null;
+      const lim = await limiet(req, id, body.soort === "antwoord");
+      if (lim === "ip") return stuur(res, 200, { ok: true });
+      // Boven de limiet per browser: het antwoord telt niet mee, maar voor de Wall of Fame wordt het
+      // wel bijgehouden (een snelle leerling haalt bij de 118-uitdaging soms meer dan 45 per minuut).
+      if (lim === "browser") {
+        if (body.soort === "antwoord" && onderwerp === "e118" && id)
+          await redis([["INCR", K.roemTel(browserHash(id))], ["EXPIRE", K.roemTel(browserHash(id)), String(ROEM.telSeconden)]]);
+        return stuur(res, 200, { ok: true });
+      }
 
       if (body.soort === "bezoek") {
         const opdr = [
@@ -256,33 +329,59 @@ export default async function handler(req, res) {
           ["EXPIRE", K.vijf(Math.floor(nu / VIJF_MS)), "7200"]
         );
         if (id) opdr.push(["ZADD", K.actief, String(nu), id]);
+        if (id && onderwerp === "e118") opdr.push(["INCR", K.roemTel(browserHash(id))], ["EXPIRE", K.roemTel(browserHash(id)), String(ROEM.telSeconden)]);
         await redis(opdr);
         return stuur(res, 200, { ok: true });
+      }
+      if (body.soort === "roem") {
+        const naam = schoneNaam(body.naam);
+        if (!naam) return stuur(res, 400, { ok: false, fout: "Gebruik 2 tot 20 letters, zonder cijfers." });
+        if (ongepast(naam)) return stuur(res, 400, { ok: false, fout: "Kies een andere naam." });
+        if (!id) return stuur(res, 400, { ok: false, fout: "Dit lukt alleen vanuit de app." });
+        const tel = K.roemTel(browserHash(id)), uur = Math.floor(nu / UUR_MS), ipKey = K.roemIp(ipHash(req), uur);
+        const [n, perIp] = await redis([["GET", tel], ["GET", ipKey]]);
+        if (getal(n) < ROEM.nodig) return stuur(res, 403, { ok: false, fout: "Speel eerst de hele uitdaging uit." });
+        if (getal(perIp) >= ROEM.perIpPerUur) return stuur(res, 429, { ok: false, fout: "Er zijn net veel namen toegevoegd. Probeer het later nog eens." });
+        const item = { id: createHash("sha256").update(id + "|" + nu + "|" + Math.random()).digest("hex").slice(0, 12), naam, t: nu };
+        await redis([
+          ["LPUSH", K.roem, JSON.stringify(item)], ["LTRIM", K.roem, "0", String(ROEM.max - 1)],
+          ["DEL", tel],                                   // één naam per uitgespeelde uitdaging
+          ["INCR", ipKey], ["EXPIRE", ipKey, "3700"]
+        ]);
+        return stuur(res, 200, { ok: true, opgeslagen: true, naam, t: nu });
+      }
+      if (body.soort === "roemvoeg") {
+        if (!(await docentToegang(req, res))) return;
+        const naam = schoneNaam(body.naam);
+        if (!naam) return stuur(res, 400, { ok: false, fout: "Gebruik 2 tot 20 letters, zonder cijfers." });
+        if (ongepast(naam)) return stuur(res, 400, { ok: false, fout: "Deze naam houdt het filter tegen." });
+        // Datum mag in het verleden liggen (leerlingen die het al eerder haalden), niet in de toekomst
+        const d = Number(body.datum), t = Number.isFinite(d) && d > nu - 400 * 86400000 && d <= nu + 86400000 ? Math.round(d) : nu;
+        const item = { id: createHash("sha256").update("docent|" + naam + "|" + nu + "|" + Math.random()).digest("hex").slice(0, 12), naam, t };
+        await redis([["LPUSH", K.roem, JSON.stringify(item)], ["LTRIM", K.roem, "0", String(ROEM.max - 1)]]);
+        return stuur(res, 200, { ok: true, toegevoegd: true, item });
+      }
+      if (body.soort === "roemweg") {
+        if (!(await docentToegang(req, res))) return;
+        const doel = typeof body.id === "string" ? body.id : "";
+        const [ruw] = await redis([["LRANGE", K.roem, "0", "-1"]]);
+        const raak = (Array.isArray(ruw) ? ruw : []).find(x => { try { return JSON.parse(x).id === doel; } catch { return false; } });
+        if (raak) await redis([["LREM", K.roem, "1", raak]]);
+        return stuur(res, 200, { ok: true, verwijderd: !!raak });
       }
       return stuur(res, 400, { fout: "Onbekende melding." });
     }
 
     if (req.method === "GET") {
-      if (!process.env.DOCENTCODE) return stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." });
-      // Beveiliging: na te veel foute pogingen vanaf dit IP-adres eerst even wachten
-      const slot = PREFIX_SLOT + ipHash(req), slotTot = slot + ":tot";
-      const [fouten, tot] = await redis([["GET", slot], ["GET", slotTot]]);
-      const wacht = Math.ceil((getal(tot) - Date.now()) / 1000);
-      if (wacht > 0) return teVaak(res, wacht, getal(fouten));
-      if (!codeKlopt(req.headers["x-docentcode"])) {
-        const B = BEVEILIGING;
-        const [n] = await redis([["INCR", slot], ["EXPIRE", slot, String(B.vergeetFoutenNaSeconden)]]);
-        const f = getal(n);
-        const sec = f === B.eersteSlotNa ? B.eersteSlotSeconden
-          : f > B.eersteSlotNa && (f - B.eersteSlotNa) % B.volgendSlotNa === 0 ? B.volgendSlotSeconden : 0;
-        if (sec) {
-          await redis([["SET", slotTot, String(Date.now() + sec * 1000), "EX", String(sec)]]);
-          return teVaak(res, sec, f);
-        }
-        const over = f < B.eersteSlotNa ? B.eersteSlotNa - f : B.volgendSlotNa - ((f - B.eersteSlotNa) % B.volgendSlotNa);
-        return stuur(res, 401, { fout: "Deze docentcode klopt niet.", pogingenOver: over });
+      // Wall of Fame: openbaar, zonder docentcode. Mag 20 seconden in de cache van Vercel blijven.
+      if (/[?&]roem=/.test(req.url || "") || (req.query && req.query.roem)) {
+        const [ruw] = await redis([["LRANGE", K.roem, "0", String(ROEM.max - 1)]]);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Cache-Control", "public, max-age=0, s-maxage=20, stale-while-revalidate=60");
+        return res.end(JSON.stringify({ roem: roemLijst(ruw, false) }));
       }
-      if (getal(fouten) > 0) await redis([["DEL", slot, slotTot]]);   // goede code: foute pogingen vergeten
+      if (!(await docentToegang(req, res))) return;
       const nu = Date.now();
       const nuVak = Math.floor(nu / VIJF_MS);
       const vakken = Array.from({ length: VIJF_VAKKEN }, (_, i) => nuVak - VIJF_VAKKEN + 1 + i);
@@ -298,10 +397,11 @@ export default async function handler(req, res) {
         ["HGETALL", K.tijd("1")], ["HGETALL", K.tijd("3")], ["GET", K.tijdSinds],
         ["GET", K.tijdOwSinds],
         ...ONDERWERPEN.map(o => ["HGETALL", K.tijdOw(o)]),
-        ...vakken.map(v => ["HGETALL", K.vijf(v)])
+        ...vakken.map(v => ["HGETALL", K.vijf(v)]),
+        ["LRANGE", K.roem, "0", String(ROEM.max - 1)]
       ]);
       const [, actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds] = alles;
-      const extra = alles.slice(16);   // eerst de uren per onderwerp, dan de vijfminutenvakken
+      const extra = alles.slice(16, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
       // Tijdlijn: alleen geldige uren van de laatste 400 dagen
       const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
       const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
@@ -334,7 +434,8 @@ export default async function handler(req, res) {
           geopend: getal(ow[o + ":geopend"]),
           goed: getal(ow[o + ":goed"]),
           fout: getal(ow[o + ":fout"])
-        }]))
+        }])),
+        roem: roemLijst(roemRuw, true)               // Wall of Fame, met id om te kunnen verwijderen
       });
     }
 

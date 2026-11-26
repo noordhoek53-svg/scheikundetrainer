@@ -22,7 +22,7 @@
   --bg:#EDF3EE; --surface:#FFFFFF; --surface-2:#E1EBE4; --ink:#0F2A1F; --muted:#4A6257; --line:#CCDBD2;
   --green:#147A49; --green-ink:#FFFFFF; --green-soft:#D3EDDC; --head-bg:#0D3B27; --head-ink:#EAF6EE; --head-muted:#A9CDB9;
   --lime:#D2F26A; --lime-ink:#1B2805;
-  --good:#147A49; --good-soft:#DCF1E3; --bad:#B3321E; --bad-ink:#FFFFFF; --bad-soft:#FBE4DF; --hint:#7A5000; --hint-soft:#FCEFC9;
+  --good:#147A49; --good-soft:#DCF1E3; --bad:#B3321E; --bad-ink:#FFFFFF; --bad-soft:#FBE4DF; --hint:#BF5000; --hint-soft:#FFE6CF;
   --cell:#D3DFD7; --cell-on:#147A49; --cell-on-ink:#FFFFFF; --cell-3:#8EE0A8; --cell-3-ink:#0D3B27;
   --atom-H:#F4F7F5; --atom-O:#E5484D; --atom-C:#3A403C; --atom-N:#3E63DD; --atom-Cl:#46A758; --atom-S:#F2C230; --atom-F:#C9E27A; --atom-Br:#9A3324; --atom-I:#6B3FA0; --atom-stroke:#7F948A;
   --proton:#F28C28; --neutron:#8C9A93; --electron:#2F7DF6; --up:#7B61FF; --down:#0E9F9E; --proton-soft:#FDE6CF; --neutron-soft:#E3E8E5;
@@ -39,14 +39,14 @@
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
-  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
+  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#FFA45C; --hint-soft:#3A2412;
   --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --neutron-soft:#24332C; --proton-soft:#3A2817;
   --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); --shadow-lift:0 1px 0 rgba(0,0,0,.3),0 16px 34px -14px rgba(0,0,0,.8); --focus:#C8EB5C; --tile-1:#1E7B4E; --pop-shadow:0 2px 6px -1px rgba(0,0,0,.5),0 18px 36px -12px rgba(0,0,0,.8); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
-  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
+  --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#FFA45C; --hint-soft:#3A2412;
   --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --neutron-soft:#24332C; --proton-soft:#3A2817;
   --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); --shadow-lift:0 1px 0 rgba(0,0,0,.3),0 16px 34px -14px rgba(0,0,0,.8); --focus:#C8EB5C; --tile-1:#1E7B4E; --pop-shadow:0 2px 6px -1px rgba(0,0,0,.5),0 18px 36px -12px rgba(0,0,0,.8); color-scheme:dark}
 
@@ -82,13 +82,21 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .tally span{display:flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 4px;border-radius:10px;font-size:11px;color:var(--head-muted);line-height:1.2}
 .tally b{font-size:17px;color:var(--head-ink);font-family:var(--font-display)}
 .tally .g b{color:var(--lime)}
+.tally .h b{color:#FFB877}
 .tally .f b{color:#FFB3A3}
+/* Homeknop: klein, altijd zichtbaar in de kopbalk. Alleen op brede schermen met het woord Home erbij. */
+.home-btn{padding:0 11px}
+.home-btn[aria-current]{opacity:.6}
+@media (min-width:560px){.reset.home-btn .long{display:inline}}
+@media (max-width:519px){.tally .t{display:none}}
+@media (max-width:419px){.logo-tile{width:48px;height:48px;border-radius:10px;padding-top:5px}.logo-tile .s{font-size:20px}.logo-tile .n{font-size:6.8px}.logo-tile .z{font-size:8.5px;top:4px;left:5px}.top-in{gap:6px}.reset{height:40px;padding:0 9px}.tally span{min-width:36px;padding:3px 2px}}
+@media (max-width:359px){.top-in{gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}.logo-tile{width:42px;height:42px}.logo-tile .s{font-size:18px}.logo-tile .n{display:none}.reset{padding:0 8px}.tally span{min-width:31px}}
 .reset{flex:none;white-space:nowrap;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--head-ink);border-radius:12px;height:42px;padding:0 12px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px}
 .reset:hover{background:rgba(255,255,255,.08)}
 .reset .long{display:none}
 @media (max-width:559px){.reset .short{display:none}.reset{padding:0 11px}}
 @media (max-width:479px){.top-in{gap:8px}}
-@media (max-width:359px){.tally{gap:0}.tally span{min-width:36px;padding:3px 2px}}
+@media (max-width:359px){.tally{gap:0}.tally span{min-width:31px;padding:3px 1px}}
 @media (max-width:419px){.logo-word{display:none}}
 /* Tweekoloms blokken: op een telefoon onder elkaar */
 .split,.split>.split-a,.split>.split-b{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -120,6 +128,18 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .ptable .dk{fill:var(--cell-on)}
 
 .ptable text{font-family:var(--font-body);font-weight:700;fill:var(--cell-on-ink);pointer-events:none}
+.ptable .c:not(.k1):not(.k3):not(.k13) text{fill:var(--muted)}
+.ptable text.zn{font-weight:400}
+/* Schakelaars: alle symbolen en atoomnummers. Klein en rustig, direct onder het periodiek systeem. */
+.ptopts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 16px;margin-top:-8px}
+.sw{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 0;border:0;background:none;color:var(--muted);font-size:13px;font-weight:400;cursor:pointer}
+.sw-track{flex:none;width:24px;height:14px;border-radius:99px;background:var(--cell);position:relative;transition:background .15s}
+.sw-dot{position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--surface);transition:transform .18s var(--ease-out)}
+.sw[aria-checked="true"]{color:var(--ink)}
+.sw[aria-checked="true"] .sw-track{background:var(--green)}
+.sw[aria-checked="true"] .sw-dot{transform:translateX(10px)}
+@media (hover:hover){.sw:hover{color:var(--ink)}}
+.sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
 
 @media (prefers-reduced-motion:no-preference){.fresh .ptable .c{animation:cellIn .5s backwards;animation-delay:calc(var(--d)*6ms)}@keyframes cellIn{from{opacity:0;transform:translateY(4px)}}}
 .legend{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -299,6 +319,8 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .score .n{font-family:var(--font-display);font-weight:800;font-size:72px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats.two{grid-template-columns:repeat(2,1fr)}
+.stats.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:419px){.stats.four{grid-template-columns:repeat(2,1fr)}}
 .stat{border-radius:var(--r-md);padding:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .stat b{font-family:var(--font-display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--muted);line-height:1.25}
@@ -366,6 +388,7 @@ td.f{font-weight:700;font-size:17px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line)}
 .dots i.on{background:var(--good);border-color:var(--good)}
 .dots i.red{background:var(--bad);border-color:var(--bad)}
+.dots i.hi{background:var(--hint);border-color:var(--hint)}
 .pill.bad{background:var(--bad-soft);color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){@keyframes dotPop{0%{transform:scale(.3)}60%{transform:scale(1.3)}}.dots i.just{animation:dotPop .45s cubic-bezier(.2,.8,.2,1)}}
 .linkbtn{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;align-self:flex-start;min-height:40px}
@@ -498,6 +521,7 @@ td.f{font-weight:700;font-size:17px}
 .pg-gf b{font-family:var(--font-display);font-size:18px}
 .pg-gf .g b{color:var(--good)}
 .pg-gf .f b{color:var(--bad)}
+.pg-gf .hi b{color:var(--hint)}
 .pg-gf .muted{font-size:13px}
 .pg-list{display:flex;flex-direction:column;gap:12px}
 .stat b small{font-size:17px;color:var(--muted)}
@@ -734,6 +758,26 @@ td.f{font-weight:700;font-size:17px}
 .moldl dd{margin:0;font-weight:700}
 .molstory{background:var(--green-soft);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 @media (max-width:420px){.moldl div{grid-template-columns:1fr}}
+/* Wall of Fame (118-uitdaging) */
+.wof-h{display:flex;align-items:center;gap:10px}
+.wof-ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center}
+.wof-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.wof-list li{display:inline-flex;align-items:baseline;gap:8px;padding:6px 12px;border-radius:99px;background:var(--green-soft);border:1px solid var(--line)}
+.wof-n{font-weight:700;overflow-wrap:anywhere}
+.wof-d{font-size:13px;color:var(--muted);white-space:nowrap}
+.wof-box{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-md);background:var(--surface-2);text-align:left}
+.wof-q{display:flex;align-items:center;gap:10px;margin:0}
+.wof-box .help{margin:0}
+.wof-err{margin:0;color:var(--bad);font-weight:700}
+/* Bekende natuurkundigen */
+.nk-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.nk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.nk-pic{width:100%;max-width:84px;aspect-ratio:1;display:block;margin-bottom:4px}
+.nk-pic svg{width:100%;height:100%;display:block}
+.nk b{font-size:13px;line-height:1.2}
+.nk span:last-child{font-size:12px;line-height:1.2;color:var(--muted)}
+.wof-namen{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.wof-sub{margin:0;font-size:16px;font-family:var(--font-display)}
 </style>
 </head>
 <body>
@@ -936,6 +980,7 @@ const ICON = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   chev:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  home:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg>',
   chart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V6M17 16V9"/></svg>',
   reset:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
 };
@@ -944,11 +989,18 @@ const ICON = {
    OPSLAG (alleen in deze browser)
    ========================================================= */
 const KEY='stoftrainer-v1';
-function fresh(){ return {v:1, screen:{name:'home'}, counter:{goed:0,fout:0}, settings:{}, round:null, lesson:null, ch:null, best118:0, eq:{}, eqCur:null, calc:{}, calcCur:null, tileFormulas:{}, beg:null, prog:{n:{},it:{},les:{},ch:{tries:0,won:0}}}; }
+function fresh(){ return {v:1, screen:{name:'home'}, counter:{goed:0,fout:0,hint:0}, settings:{}, round:null, lesson:null, ch:null, best118:0, eq:{}, eqCur:null, calc:{}, calcCur:null, tileFormulas:{}, beg:null, prog:{n:{},it:{},les:{},ch:{tries:0,won:0}}}; }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s && s.v===1) return Object.assign(fresh(),s); }catch(e){} return fresh(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 let S = load();
 function count(ok,topic){ if(ok) S.counter.goed++; else S.counter.fout++; if(topic){ const n=P().n, r=n[topic]||(n[topic]=[0,0]); r[ok?0:1]++; track('answer',topic,ok); } }
+/* Opgelost met een hint: het eerste antwoord was fout, de tweede poging goed.
+   Dat telt niet als echte fout: de fout wordt omgezet naar "met hint" (oranje).
+   Op de server (docentenpagina) blijft het eerste antwoord gewoon als fout staan. */
+function hintFix(topic){
+  const c=S.counter; c.hint=(c.hint||0)+1; if(c.fout>0) c.fout--;
+  if(topic){ const r=P().n[topic]; if(r){ if(r[1]>0) r[1]--; r[2]=(r[2]||0)+1; } }
+}
 /* Telsysteem voor de docentenpagina (docent.html). Op de eigen website meldt de app aan /api/activiteit:
    een bezoek, een klik op een klasknop, een geopend onderwerp en elk eerste antwoord (goed of fout).
    Er gaat alleen een willekeurige browsercode mee: geen naam en geen ingevuld antwoord.
@@ -1009,11 +1061,12 @@ function transition(kind,fn){
    ========================================================= */
 let prevTally=null;
 function renderTop(){
-  const c=S.counter, now={t:c.goed+c.fout,g:c.goed,f:c.fout}, p=prevTally;
+  const c=S.counter, hi=c.hint||0, now={t:c.goed+c.fout+hi,g:c.goed,h:hi,f:c.fout}, p=prevTally;
   const bump=k=>p&&p[k]!==now[k]?' class="bump"':''; prevTally=now;
   document.getElementById('top').innerHTML=`
     <button class="logo" data-act="home" aria-label="Naar het startscherm"><span class="logo-tile" aria-hidden="true"><span class="z">66</span><span class="s">Dy</span><span class="n">dysprosium</span></span><span class="logo-word"><span class="lw-t">Physics</span><span class="lw-s">Scheikunde en Natuurkunde op het Zaanlands</span></span></button>
-    <div class="tally" aria-label="Teller"><span><b${bump('t')}>${now.t}</b>Totaal</span><span class="g"><b${bump('g')}>${c.goed}</b>Goed</span><span class="f"><b${bump('f')}>${c.fout}</b>Fout</span></div>
+    <div class="tally" aria-label="Teller"><span class="t"><b${bump('t')}>${now.t}</b>Totaal</span><span class="g"><b${bump('g')}>${c.goed}</b>Goed</span><span class="h" title="Goed na een hint: telt niet als fout"><b${bump('h')}>${hi}</b>Hint</span><span class="f"><b${bump('f')}>${c.fout}</b>Fout</span></div>
+    <button class="reset home-btn" data-act="home" aria-label="Naar het startscherm" title="Naar het startscherm"${S.screen.name==='home'?' aria-current="page"':''}>${ICON.home}<span class="long">Home</span></button>
     <button class="reset vg-btn" data-act="progress" aria-label="Voortgang bekijken" title="Voortgang bekijken"${S.screen.name==='voortgang'?' aria-current="page"':''}>${ICON.chart}<span class="long">Voortgang bekijken</span><span class="short">Voortgang</span></button>
     <button class="reset" data-act="askReset" aria-label="Voortgang resetten" title="Voortgang resetten">${ICON.reset}<span class="long">Voortgang resetten</span><span class="short">Reset</span></button>`;
 }
@@ -1161,18 +1214,29 @@ function ptKlas(z){
   }
   return PT_K[z];
 }
+// Schakelaars boven het periodiek systeem: alle symbolen tonen (ook bij de grijze elementen) en atoomnummers tonen
+function ptOpts(){ const o=S.settings.pt||{}; return {sym:!!o.sym, z:!!o.z}; }
 function vPTable(){
   let r='';
+  const o=ptOpts();
   for(let z=1;z<=118;z++){
     const [c,row]=ptPos(z), x=(c-1)*20, y=(row-1)*20, sym=PT_SYM[z-1], cls=ptKlas(z);
     const half = cls==='k13' ? `<path class="dk" d="M${x} ${y+17}L${x} ${y}L${x+17} ${y}Z" clip-path="url(#ptclip)"/>` : '';
-    r+=`<g class="c ${cls}" style="--d:${z}"><rect x="${x}" y="${y}" width="17" height="17" rx="3.5"/>${half}${cls?`<text x="${x+8.5}" y="${y+11.6}" text-anchor="middle" font-size="${sym.length>1?7.6:9}">${sym}</text>`:''}</g>`;
+    const showSym = cls || o.sym;
+    // Met atoomnummer: het nummer klein linksboven en het symbool iets lager en kleiner
+    const symTxt = !showSym ? '' : o.z
+      ? `<text x="${x+8.5}" y="${y+14.2}" text-anchor="middle" font-size="${sym.length>1?6.6:7.8}">${sym}</text>`
+      : `<text x="${x+8.5}" y="${y+11.6}" text-anchor="middle" font-size="${sym.length>1?7.6:9}">${sym}</text>`;
+    const zTxt = o.z ? `<text class="zn" x="${x+1.9}" y="${y+5.6}" font-size="${z>99?4:4.4}">${z}</text>` : '';
+    r+=`<g class="c ${cls}" style="--d:${z}"><rect x="${x}" y="${y}" width="17" height="17" rx="3.5"/>${half}${zTxt}${symTxt}</g>`;
   }
   return `<svg class="ptable" viewBox="0 0 357 189" tabindex="0" role="application" aria-label="Periodiek systeem. Donkergroen: elementen van klas 1. Lichtgroen: elementen van klas 3. Een vakje dat schuin in tweeën is gedeeld, hoort bij allebei. Kies een element met de pijltjestoetsen en druk op Enter voor de gegevens uit BINAS."><defs><clipPath id="ptclip" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx=".206" ry=".206"/></clipPath></defs><g aria-hidden="true">${r}</g></svg>`;
 }
+function ptSwitch(k,label){ const on=ptOpts()[k]; return `<button class="sw" role="switch" aria-checked="${on}" data-act="ptOpt" data-arg="${k}"><span class="sw-track" aria-hidden="true"><span class="sw-dot"></span></span>${label}</button>`; }
 function vHome(){
   return `<div class="home-wrap">${molAside('l')}<div class="home-main"><section class="hero">
     <div class="ptwrap">${vPTable()}<div class="ptzoom" aria-hidden="true"></div><div class="ptcard" hidden></div><p class="vh" aria-live="polite" data-ptlive></p></div>
+    <div class="ptopts" role="group" aria-label="Weergave periodiek systeem">${ptSwitch('sym','Alle symbolen')}${ptSwitch('z','Atoomnummers')}</div>
     <p class="legend"><span><i></i>Klas 1</span><span><i class="k3"></i>Klas 3</span><span><i class="k13"></i>Allebei</span><span class="pthint"><span class="hv">Klik</span><span class="tc">Tik</span> op een element voor gegevens uit BINAS</span></p>
     <h1 class="title-xl">Wat ga je oefenen?</h1>
     <p class="lead">Kies je klas. Je voortgang blijft bewaard in deze browser.</p>
@@ -1476,7 +1540,7 @@ function answerRound(given){
     if(ok){ q.status='first'; R.phase='feedback'; }
     else { R.phase='hint'; R.hint=hintFor(q,given); if(R.form==='mc') q.wrong.push(given); }
   } else if(R.phase==='hint'){
-    if(ok) q.status='hint'; else { q.status='miss'; if(R.form==='mc') q.wrong.push(given); }
+    if(ok){ q.status='hint'; hintFix(R.topic); progHint(R.topic,q.item.key); } else { q.status='miss'; if(R.form==='mc') q.wrong.push(given); }
     R.phase='feedback';
   }
   save(); render();
@@ -1553,7 +1617,7 @@ function vQuiz(){
   if(R.phase==='hint') fb=`<div class="fb hint" role="status"><strong>Nog niet goed</strong><p>${R.hint}</p><p class="yours">Probeer het nog een keer.</p></div>`;
   if(fbPhase){
     const ok=q.status!=='miss';
-    fb=`<div class="fb ${ok?'good':'bad'}" role="status"><strong>${ok?TICK:''}${q.status==='first'?'Goed!':q.status==='hint'?'Goed, na een hint':'Helaas'}</strong>
+    fb=`<div class="fb ${q.status==='hint'?'hint':ok?'good':'bad'}" role="status"><strong>${ok?TICK:''}${q.status==='first'?'Goed!':q.status==='hint'?'Goed, na een hint':'Helaas'}</strong>
       ${!ok?`<p>Het juiste antwoord is <b>${q.ansFormula?fmt(q.answer):h(q.answer)}</b>.</p>`:''}
       ${R.form==='type'?`<p class="yours">Jij typte: ${h(q.given[q.given.length-1])}</p>`:''}
       <p>${explainQ(q)}</p></div>
@@ -1762,10 +1826,11 @@ function vChallengeSetup(){
     <p>Alle 118 elementen komen in willekeurige volgorde. Je krijgt om en om de naam of het symbool en kiest het juiste antwoord uit vier. Een fout element komt terug na drie andere vragen.</p>
     <p class="help">Op een laptop kun je ook de cijfertoetsen 1 tot en met 4 gebruiken.</p>
     <div class="field"><span>Hoeveel fouten mag je maken?</span>
-    <div class="seg">${[3,5,8].map(n=>`<button data-act="${resumable?'askRestart':'chStart'}" data-arg="${n}">${n} fouten</button>`).join('')}</div></div>
+    <div class="seg">${[3,5].map(n=>`<button data-act="${resumable?'askRestart':'chStart'}" data-arg="${n}">${n} fouten</button>`).join('')}</div></div>
     <p class="pill good" style="align-self:flex-start">Beste score: ${S.best118} / 118</p>
   </div>
-  ${resumable?`<button class="btn lime wide" data-act="chResume">Hervat poging · ${C.correct} goed, nog ${C.limit-C.errors} ${C.limit-C.errors===1?'fout':'fouten'} over</button>`:''}`;
+  ${resumable?`<button class="btn lime wide" data-act="chResume">Hervat poging · ${C.correct} goed, nog ${C.limit-C.errors} ${C.limit-C.errors===1?'fout':'fouten'} over</button>`:''}
+  ${vRoem()}`;
 }
 function vChallenge(){
   const C=S.ch;
@@ -1776,6 +1841,7 @@ function vChallenge(){
     return `${head}<div class="qcard"><h2 class="title-l">${won?'Alle 118 goed!':'Poging voorbij'}</h2>
       <p>${won?'Je hebt het hele periodiek systeem uitgespeeld.':`Je maakte ${C.errors} fouten. Bij deze limiet stopt de poging bij fout ${C.limit+1}.`}</p>
       <div class="score"><span class="n" data-count="${C.correct}">${C.correct}</span><span class="muted">elementen goed · beste score ${S.best118}</span></div>
+      ${won?roemForm(C):''}
       ${!won&&C.given!=null?`<p class="note-box">Laatste vraag: ${chPromptText()} is <b>${chAnswerText()}</b>.</p>`:''}
       <button class="btn wide" data-act="topic" data-arg="e118">Nieuwe poging</button></div>`;
   }
@@ -1796,6 +1862,141 @@ function vChallenge(){
 function chPromptText(){ const C=S.ch, z=C.cur; return chDir()==='n2s'? `het symbool van ${h(PT_NAME[z-1])}` : h(PT_SYM[z-1]); }
 function chAnswerText(){ const C=S.ch, z=C.cur; return chDir()==='n2s'? h(PT_SYM[z-1]) : h(PT_NAME[z-1]); }
 
+
+/* ---------- Wall of Fame ----------
+   Wie alle 118 elementen uitspeelt, mag een voornaam of bijnaam invullen. Die komt op de Wall of Fame
+   bij het openen van de 118-uitdaging. De naam gaat naar /api/activiteit (soort "roem"). De server
+   controleert of deze browser echt 118 antwoorden gaf, filtert scheldwoorden en bewaart alleen de
+   naam en de datum. De docent kan namen verwijderen op de docentenpagina.
+   Zonder telsysteem (bijvoorbeeld als los bestand) is de Wall of Fame er niet. */
+const ROEM={list:null,t:0,busy:false,err:false,mine:[]};
+const ROEM_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>';
+function roemOnline(){ return /^https?:$/.test(location.protocol); }
+function roemLaad(force){
+  if(!roemOnline() || ROEM.busy || (!force && ROEM.t && Date.now()-ROEM.t<60000)) return;
+  ROEM.busy=true;
+  fetch(API+'?roem=1',{cache:'no-store'})
+    .then(r=>r.ok && (r.headers.get('content-type')||'').includes('json') ? r.json() : Promise.reject())
+    .then(d=>{ ROEM.list=Array.isArray(d.roem)?d.roem.filter(x=>x&&typeof x.naam==='string'):[]; ROEM.err=false; })
+    .catch(()=>{ ROEM.err=true; })
+    .finally(()=>{ ROEM.busy=false; ROEM.t=Date.now(); const el=document.querySelector('.wof-namen'); if(el) el.innerHTML=roemInner(); });
+}
+function roemNamen(){
+  const l=(ROEM.list||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  ROEM.mine.forEach(m=>{ if(!l.some(x=>x.naam===m.naam && Math.abs((x.t||0)-m.t)<120000)) l.unshift(m); });
+  return l;
+}
+function roemInner(){
+  const head=`<h3 class="wof-sub">Leerlingen</h3>`;
+  if(!ROEM.list && !ROEM.mine.length) return head+`<p class="help">${ROEM.err?'De Wall of Fame kan nu niet geladen worden.':'Even laden…'}</p>`;
+  const l=roemNamen();
+  if(!l.length) return head+'<p class="help">Nog niemand heeft alle 118 elementen uitgespeeld. Word jij de eerste?</p>';
+  const dag=t=>t?new Date(t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'';
+  return head+`<ol class="wof-list">${l.slice(0,40).map(x=>`<li><span class="wof-n">${h(x.naam)}</span><span class="wof-d">${dag(x.t)}</span></li>`).join('')}</ol>`;
+}
+function vRoem(){
+  if(!roemOnline()) return '';
+  setTimeout(()=>roemLaad(),0);
+  return `<section class="panel wof" aria-labelledby="wof-h"><h2 class="section-h wof-h" id="wof-h"><span class="wof-ic">${ROEM_ICON}</span>De Physics Wall of Fame</h2>
+    <p class="help">Speel alle 118 elementen uit en zet je naam tussen deze beroemde natuurkundigen.</p>
+    ${vNatuurkundigen()}<div class="wof-namen">${roemInner()}</div></section>`;
+}
+function roemForm(C){
+  if(!roemOnline()) return '';
+  if(C.roem==='saved') return `<div class="fb good" role="status"><strong>${TICK}Je staat op de Physics Wall of Fame</strong><p><b>${h(C.roemNaam)}</b> staat nu bij de 118-uitdaging.</p></div>`;
+  return `<div class="wof-box">
+    <p class="wof-q"><span class="wof-ic">${ROEM_ICON}</span><b>Zet je naam op de Physics Wall of Fame</b></p>
+    <p class="help">Alleen je voornaam of een bijnaam. Geen achternaam.</p>
+    <form class="typein" data-form="roem" autocomplete="off"><label class="vh" for="wofnaam">Voornaam of bijnaam</label><input id="wofnaam" maxlength="20" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Bijv. Sanne" value="${h(C.roemDraft||'')}"${C.roemErr?' data-autofocus':''}><button class="btn" type="submit"${C.roem==='busy'?' disabled':''}>${C.roem==='busy'?'Even geduld…':'Opslaan'}</button></form>
+    ${C.roemErr?`<p class="wof-err" role="alert">${h(C.roemErr)}</p>`:''}
+  </div>`;
+}
+function roemOpslaan(v){
+  const C=S.ch; if(!C || C.status!=='won' || C.roem==='saved' || C.roem==='busy') return;
+  const naam=String(v).normalize('NFC').replace(/\s+/g,' ').trim();
+  C.roemDraft=naam;
+  const err = naam.length<2||naam.length>20 ? 'Gebruik 2 tot 20 letters.'
+    : !/^\p{L}[\p{L} '\-.]*$/u.test(naam) ? 'Gebruik alleen letters, zonder cijfers of andere tekens.' : null;
+  const redraw=()=>{ save(); if(S.screen.name==='ch' && S.ch===C) render({still:true}); };
+  if(err){ C.roemErr=err; redraw(); return; }
+  C.roem='busy'; C.roemErr=null; redraw();
+  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({soort:'roem',naam,browser:BID})})
+    .then(r=>r.json().catch(()=>({})).then(d=>({ok:r.ok,d})))
+    .then(({ok,d})=>{
+      if(ok && d.opgeslagen){ C.roem='saved'; C.roemNaam=d.naam||naam; ROEM.mine.push({naam:C.roemNaam,t:d.t||Date.now()}); }
+      else { C.roem=null; C.roemErr=(d&&d.fout)||'Opslaan lukte niet. Probeer het zo nog eens.'; }
+    })
+    .catch(()=>{ C.roem=null; C.roemErr='Opslaan lukte niet. Controleer je internet en probeer het nog eens.'; })
+    .finally(redraw);
+}
+/* ---------- Bekende natuurkundigen bij de Physics Wall of Fame ----------
+   Eigen, gestileerde poppetjes (geen foto's of bestaande afbeeldingen), getekend met SVG.
+   Elk poppetje: huidskleur, kleding, haar of hoofddeksel en een paar kenmerken. */
+const NK = [
+  {naam:'Isaac Newton', wat:'zwaartekracht', skin:'#F1C9A5', coat:'#6B4A2F', bg:'#E7DCCB', stijl:'newton'},
+  {naam:'Marie Curie', wat:'radioactiviteit', skin:'#F3D2B8', coat:'#2E2E33', bg:'#DCE6EC', stijl:'curie'},
+  {naam:'Albert Einstein', wat:'E = mc²', skin:'#EFC8A6', coat:'#7D8591', bg:'#E3E0F0', stijl:'einstein'},
+  {naam:'Werner Heisenberg', wat:'onzekerheids\u00ADrelatie', skin:'#F1CDB0', coat:'#2C3E63', bg:'#DDE8DA', stijl:'heisenberg'},
+  {naam:'Chien-Shiung Wu', wat:'bètaverval', skin:'#EBC49B', coat:'#2A7F8F', bg:'#F4DFD6', stijl:'wu'},
+  {naam:'C.V. Raman', wat:'verstrooiing van licht', skin:'#8D5A3B', coat:'#3B3B4A', bg:'#F3E7C4', stijl:'raman'},
+  {naam:'Abdus Salam', wat:'elektrozwakke kracht', skin:'#A8734F', coat:'#34405A', bg:'#D9EEE6', stijl:'salam'},
+  {naam:'Katherine Johnson', wat:'banen van ruimtevaart', skin:'#6B4430', coat:'#B9506F', bg:'#E5E2F5', stijl:'johnson'}
+];
+function nkSVG(p){
+  const S=p.skin, eye='#2A1E18';
+  const voor=[], na=[];   // voor: achter het hoofd, na: over het hoofd heen
+  let kraag='', extra='';
+  switch(p.stijl){
+    case 'newton':   // lange witte krullenpruik, das (jabot)
+      voor.push(`<path d="M23 31c-3-19 37-19 34 0 6 9 5 24-1 28l-3-19c-1-4-25-4-26 0l-3 19c-6-4-7-19-1-28z" fill="#ECE7DE"/>`,
+        `<g fill="#DAD3C7"><circle cx="24" cy="44" r="4"/><circle cx="56" cy="44" r="4"/><circle cx="25" cy="52" r="4"/><circle cx="55" cy="52" r="4"/></g>`);
+      na.push(`<path d="M27 29c1-13 25-13 26 0-5-6-21-6-26 0z" fill="#ECE7DE"/>`);
+      kraag=`<path d="M36 55l4 9 4-9z" fill="#FFFFFF"/>`; break;
+    case 'curie':    // haar opgestoken in een knot
+      voor.push(`<circle cx="40" cy="15" r="6.5" fill="#4A3B33"/>`);
+      na.push(`<path d="M27 31c-2-15 28-15 26 0-3-7-23-7-26 0z" fill="#4A3B33"/>`);
+      kraag=`<path d="M34 56c2 3 10 3 12 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>`; break;
+    case 'einstein': // wild wit haar en een snor
+      voor.push(`<path d="M22 34c-6-6-2-14 3-14-2-6 6-10 10-7 2-4 9-4 11 0 5-3 12 1 10 7 6 0 8 9 2 14 4 4 0 10-4 8l-30 0c-4 2-7-4-2-8z" fill="#F1F1EE"/>`);
+      na.push(`<path d="M28 27c3-6 21-6 24 0-4-2-8-2-12-1-4-1-8-1-12 1z" fill="#F1F1EE"/>`);
+      extra=`<path d="M34 38.5c2-2 4-1.5 6-.5 2-1 4-1.5 6 .5-1 2-4 2.5-6 1.5-2 1-5 .5-6-1.5z" fill="#E4E4E0"/>`;
+      kraag=`<path d="M33 56l7 6 7-6" stroke="#5E6570" stroke-width="2" fill="none"/>`; break;
+    case 'heisenberg': // net haar met een scheiding, pak met stropdas
+      na.push(`<path d="M27 30c-1-13 26-15 26 0-2-4-8-7-15-7l-2 3c-3 0-6 1-9 4z" fill="#B88A5A"/>`);
+      kraag=`<path d="M34 56l6 10 6-10z" fill="#FFFFFF"/><path d="M39 58h2l1 8-2 3-2-3z" fill="#8E2F3A"/>`; break;
+    case 'wu':       // kort zwart haar, hoge kraag (qipao)
+      voor.push(`<path d="M25 33c-2-18 32-18 30 0l1 13h-7V34H31v12h-7z" fill="#1F1A1A"/>`);
+      na.push(`<path d="M26 32c-2-17 30-17 28 0-4-6-10-8-16-6-4 1-8 3-12 6z" fill="#1F1A1A"/>`);
+      kraag=`<rect x="33" y="53" width="14" height="6" rx="3" fill="#226B79"/><circle cx="44" cy="62" r="1.3" fill="#F2D27A"/>`; break;
+    case 'raman':    // tulband
+      na.push(`<path d="M25 29c-1-13 30-13 30 0 0 2-1 4-3 4-4-3-20-3-24 0-2 0-3-2-3-4z" fill="#F1E3C3"/>`,
+        `<path d="M29 23c6 3 16 3 22-1M27 28c8-3 18-3 26 0" stroke="#D8C49A" stroke-width="1.6" fill="none"/>`);
+      kraag=`<path d="M34 56l6 7 6-7" stroke="#FFFFFF" stroke-width="2" fill="none"/>`; break;
+    case 'salam':    // grijze baard en een muts (karakul)
+      na.push(`<path d="M28 36c0 12 6 16 12 16s12-4 12-16c-2 4-4 6-6 6-2-2-10-2-12 0-2 0-4-2-6-6z" fill="#D9D9D6"/>`,
+        `<path d="M28 24c0-6 24-6 24 0v4H28z" fill="#3A3A3A"/>`);
+      extra=`<path d="M36 41.5c2 1.5 6 1.5 8 0" stroke="#7A4A35" stroke-width="1.4" fill="none"/>`;
+      kraag=`<path d="M34 56l6 8 6-8z" fill="#FFFFFF"/>`; break;
+    case 'johnson':  // kort krullend haar, bril en een parelketting
+      na.push(`<g fill="#4B4B4B"><circle cx="30" cy="24" r="5"/><circle cx="37" cy="20" r="5.5"/><circle cx="44" cy="20" r="5.5"/><circle cx="51" cy="24" r="5"/><circle cx="27" cy="30" r="3.6"/><circle cx="53" cy="30" r="3.6"/></g>`);
+      extra=`<g stroke="#2A1E18" stroke-width="1.3" fill="none"><circle cx="35" cy="33" r="3.6"/><circle cx="45" cy="33" r="3.6"/><path d="M38.6 33h2.8"/></g>`;
+      kraag=`<g fill="#F7F3EA">${[30,33.5,37,40,43,46.5,50].map((x,i)=>`<circle cx="${x}" cy="${58+Math.abs(i-3)*-0.9+2.7}" r="1.5"/>`).join('')}</g>`; break;
+  }
+  const ogen = p.stijl==='johnson' ? `<circle cx="35" cy="33" r="1.4" fill="${eye}"/><circle cx="45" cy="33" r="1.4" fill="${eye}"/>`
+    : `<circle cx="35" cy="33" r="1.6" fill="${eye}"/><circle cx="45" cy="33" r="1.6" fill="${eye}"/>`;
+  return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false"><rect width="80" height="80" rx="18" fill="${p.bg}"/>
+    ${voor.join('')}
+    <rect x="35" y="42" width="10" height="14" rx="4" fill="${S}"/>
+    <path d="M13 80c0-17 11-24 27-24s27 7 27 24z" fill="${p.coat}"/>${kraag}
+    <circle cx="27" cy="34" r="3" fill="${S}"/><circle cx="53" cy="34" r="3" fill="${S}"/>
+    <ellipse cx="40" cy="33" rx="13" ry="15" fill="${S}"/>
+    ${na.join('')}${ogen}
+    <path d="M36 42c2 2 6 2 8 0" stroke="${eye}" stroke-width="1.4" fill="none" stroke-linecap="round"/>${extra}
+  </svg>`;
+}
+function vNatuurkundigen(){
+  return `<ul class="nk-grid" aria-label="Bekende natuurkundigen">${NK.map(p=>`<li class="nk"><span class="nk-pic">${nkSVG(p)}</span><b>${h(p.naam)}</b><span>${h(p.wat)}</span></li>`).join('')}</ul>`;
+}
 /* ---------- Reactievergelijkingen ---------- */
 function eqParse(s){
   const [l,r]=s.split('->');
@@ -1872,7 +2073,7 @@ function checkEq(){
   let type = a.bal ? (a.g>1 ? 'reduce' : 'ok') : 'wrong';
   if(E.checks===0) count(type==='ok',E.topic);
   E.checks++;
-  if(type==='ok'){ E.solved=true; if(E.checks===1){ st.solo++; st.hist.push('g'); } else st.helped++; }
+  if(type==='ok'){ E.solved=true; if(E.checks===1){ st.solo++; st.hist.push('g'); } else { st.helped++; st.hist.push('h'); if(!E.revealed) hintFix(E.topic); } }
   E.result={type,g:a.g};
   save(); render();
   if(type!=='ok') shakeCard();
@@ -1914,7 +2115,7 @@ function vEq(){
     if(R.type==='invalid') fb=`<div class="fb hint"><strong>Alleen hele getallen</strong><p>Gebruik getallen vanaf 1. Een leeg vakje telt als 1.</p></div>`;
     if(R.type==='revealed') fb=`<div class="fb bad" role="status"><strong>Het antwoord</strong><p>Zo is de vergelijking kloppend. Een leeg vakje betekent 1. Tel per element na dat links en rechts gelijk zijn.</p>${countsTable(a,null)}</div>
       <button class="btn wide" data-act="eqNext" data-autofocus>Naar de volgende vraag</button>`;
-    if(R.type==='ok') fb=`<div class="fb good" role="status"><strong>${TICK}${E.checks===1?'Kloppend, in één keer!':'Kloppend!'}</strong><p>Links en rechts staan van elk element evenveel atomen.</p>${countsTable(a,null)}</div>
+    if(R.type==='ok') fb=`<div class="fb ${E.checks===1?'good':'hint'}" role="status"><strong>${TICK}${E.checks===1?'Kloppend, in één keer!':'Kloppend, met hulp'}</strong><p>Links en rechts staan van elk element evenveel atomen.</p>${countsTable(a,null)}</div>
       <button class="btn wide" data-act="eqNext" data-autofocus>Volgende vergelijking</button>`;
     if(R.type==='reduce') fb=`<div class="fb hint" role="status"><strong>Het klopt, maar het kan kleiner</strong><p>Alle getallen zijn deelbaar door ${R.g}. Gebruik de kleinste gehele getallen.</p></div>`;
     if(R.type==='wrong'){
@@ -1924,8 +2125,8 @@ function vEq(){
       ${E.showWork?`<div class="work">${a.rows.map(r=>`<div><b>${r.e}</b>: links ${r.lw.map(([c,f,n])=>`${c} × ${fmt(f)} → ${c} × ${n}`).join(' + ')} = <b>${r.l}</b> · rechts ${r.rw.map(([c,f,n])=>`${c} × ${fmt(f)} → ${c} × ${n}`).join(' + ')} = <b>${r.r}</b></div>`).join('')}</div>`:''}</div>`;
     }
   }
-  const hist=st.hist.slice(-16), empty=Math.max(0,4-st.solo), justIdx=E.solved&&(E.revealed||E.checks===1)?hist.length-1:-1;
-  const dots=hist.map((d,i)=>`<i class="${d==='g'?'on':'red'}${i===justIdx?' just':''}"></i>`).join('')+'<i></i>'.repeat(empty);
+  const hist=st.hist.slice(-16), empty=Math.max(0,4-st.solo), justIdx=E.solved?hist.length-1:-1;
+  const dots=hist.map((d,i)=>`<i class="${d==='g'?'on':d==='h'?'hi':'red'}${i===justIdx?' just':''}"></i>`).join('')+'<i></i>'.repeat(empty);
   return `<div class="qhead">${backBtn('Niveaus','topic',E.topic)}<span class="prog">${ld[1]}</span></div>
   <div class="navrow"><div class="dots" aria-label="${st.solo} van 4 zelfstandig opgelost, ${st.revealed} keer antwoord getoond">${dots}</div><span class="help">${st.solo} zelfstandig · ${st.helped} met hulp${st.revealed?` · ${st.revealed} antwoord getoond`:''}</span></div>
   <div class="qcard" id="qcard">
@@ -2601,7 +2802,7 @@ function answerCalc(raw){
   C.last=String(raw).trim().slice(0,24);
   if(C.tries===0) count(r.type==='ok',C.topic);
   C.tries++; C.res=r;
-  if(r.type==='ok'){ C.phase='right'; if(C.tries===1){ st.solo++; st.hist.push('g'); } else st.helped++; }
+  if(r.type==='ok'){ C.phase='right'; if(C.tries===1){ st.solo++; st.hist.push('g'); } else { st.helped++; st.hist.push('h'); hintFix(C.topic); } }
   else if(C.tries===1) C.phase='hint';
   else { C.phase='guide'; C.guide={pos:0,ans:[]}; st.revealed++; st.hist.push('r'); }
   save(); render();
@@ -2922,7 +3123,7 @@ function vCalc(){
   let fb='';
   if(R && R.type==='nan') fb=`<div class="fb hint" role="status"><strong>Typ een getal</strong><p>Typ alleen het getal. Een komma mag, bijvoorbeeld 2,5.</p></div>`;
   else if(C.phase==='hint'){ const H=calcHint(C); fb=`<div class="fb hint" role="status"><strong>Nog niet goed</strong>${H.lead.map(t=>`<p>${t}</p>`).join('')}<p>Volg het stappenplan:</p>${stepsHTML(H.steps)}<p class="yours">Jij typte ${h(C.last)}&nbsp;${u}. Probeer het nog een keer.</p></div>`; }
-  else if(C.phase==='right') fb=`<div class="fb good" role="status"><strong>${TICK}${C.tries===1?'Goed!':'Goed, na een hint'}</strong><p>Zo kun je het opschrijven:</p>${calcStepsHTML(C)}</div>
+  else if(C.phase==='right') fb=`<div class="fb ${C.tries===1?'good':'hint'}" role="status"><strong>${TICK}${C.tries===1?'Goed!':'Goed, na een hint'}</strong><p>Zo kun je het opschrijven:</p>${calcStepsHTML(C)}</div>
     <button class="btn wide" data-act="calcNext" data-autofocus>Volgende opgave</button>`;
   else if(C.phase==='shown') fb=`<div class="fb bad" role="status"><strong>${R.type==='revealed'?'De uitwerking':R.type==='near'?'Bijna':'Helaas'}</strong>
     ${R.type!=='revealed'?`<p class="yours">Jij typte ${h(C.last)}&nbsp;${u}.${R.type==='near'?' Dat ligt dicht bij het antwoord. Controleer de dichtheid die je gebruikte, en rond pas aan het eind af.':''}</p>`:''}
@@ -2930,8 +3131,8 @@ function vCalc(){
     <button class="btn wide" data-act="calcNext" data-autofocus>Volgende opgave</button>`;
   else if(C.phase==='guide') fb=vGuide(C);
   if(C.mv && C.mv.mat) fb=fb.split('<button class="btn wide" data-act="calcNext" data-autofocus>Volgende opgave</button>').join(d1MatBlock(C));
-  const hist=st.hist.slice(-16), empty=Math.max(0,4-st.solo), just=!open&&(C.phase==='shown'||C.phase==='guide'||C.tries===1)?hist.length-1:-1;
-  const dots=hist.map((d,i)=>`<i class="${d==='g'?'on':'red'}${i===just?' just':''}"></i>`).join('')+'<i></i>'.repeat(empty);
+  const hist=st.hist.slice(-16), empty=Math.max(0,4-st.solo), just=!open&&(C.phase==='shown'||C.phase==='guide'||C.phase==='right')?hist.length-1:-1;
+  const dots=hist.map((d,i)=>`<i class="${d==='g'?'on':d==='h'?'hi':'red'}${i===just?' just':''}"></i>`).join('')+'<i></i>'.repeat(empty);
   return `<div class="split rev cs"><div class="split-a">
   <div class="qhead">${backBtn('Niveaus','topic',C.topic)}<span class="prog">${ld[1]}</span></div>
   <div class="navrow"><div class="dots" aria-label="${st.solo} van 4 in één keer goed${st.revealed?`, ${st.revealed} keer stap voor stap geholpen`:''}">${dots}</div><span class="help">${st.solo} zelfstandig · ${st.helped} met hulp${st.revealed?` · ${st.revealed} stap voor stap`:''}</span></div>
@@ -3186,7 +3387,8 @@ function answerBeg(given){
   if(q.dir==='o2b') B.given=String(given).trim().slice(0,40);
   const firstTry=B.phase==='ask';
   if(firstTry && !B.res[c.id]){ count(ok,B.topic||'begr3'); progItem('beg:'+B.set,(toe?'toe:':'')+c.id,ok); }
-  if(ok){ B.phase='feedback'; B.st= firstTry ? 'first' : 'hint'; }
+  if(ok){ B.phase='feedback'; B.st= firstTry ? 'first' : 'hint';
+    if(!firstTry && !B.res[c.id]){ hintFix(B.topic||'begr3'); progHint('beg:'+B.set,(toe?'toe:':'')+c.id); } }
   else {
     B.tries=(B.tries||0)+1; if(q.dir!=='o2b') B.wrong.push(String(given));
     if(B.tries>=BEG_TRIES){ B.phase='feedback'; B.st='miss'; }
@@ -3222,7 +3424,7 @@ function vToe(B){
 function vBeg(){
   const B=S.beg, q=B.cur, fbP=B.phase==='feedback';
   if(q.dir==='toe') return vBegShell(B, vToe(B) + (B.phase==='hint'?`<div class="fb hint" role="status"><strong>Nog niet goed</strong><p>${B.hint}</p><p class="yours">${begLeft(B)}</p></div>`:'')
-    + (fbP?`<div class="fb ${B.st!=='miss'?'good':'bad'}" role="status"><strong>${B.st!=='miss'?TICK:''}${B.st==='first'?'Goed!':B.st==='hint'?'Goed, na een hint':'Helaas'}</strong>
+    + (fbP?`<div class="fb ${B.st==='hint'?'hint':B.st!=='miss'?'good':'bad'}" role="status"><strong>${B.st!=='miss'?TICK:''}${B.st==='first'?'Goed!':B.st==='hint'?'Goed, na een hint':'Helaas'}</strong>
       <div class="begbook"><span class="lbl">Uitleg</span><p>${q.g.u}</p></div>
       ${B.st!=='first'&&B.back[q.id]<=3?'<p class="yours">Zo’n vraag komt straks nog een keer terug, met andere gegevens.</p>':''}</div>
       <button class="btn wide" data-act="begNext" data-autofocus>${B.queue.length?'Volgende vraag':'Naar je resultaat'}</button>`:''));
@@ -3238,7 +3440,7 @@ function vBeg(){
   else if(B.phase==='hint') fb=`<div class="fb hint" role="status"><strong>Nog niet goed</strong><p>${B.hint}</p><p class="yours">${q.dir==='o2b'?`Jij typte: ${h(B.given)}. `:''}${begLeft(B)}</p></div>`;
   if(fbP){
     const ok=B.st!=='miss', bk=BEG_BOOK[c.book], bt=bk[0], btxt=bk[1]||c.def, blab=bk[2]||'Uit je boek', again=B.st!=='first' && B.back[c.id]<=3;
-    fb=`<div class="fb ${ok?'good':'bad'}" role="status"><strong>${ok?TICK:''}${B.st==='first'?'Goed!':B.st==='hint'?'Goed, na een hint':'Helaas'}</strong>
+    fb=`<div class="fb ${B.st==='hint'?'hint':ok?'good':'bad'}" role="status"><strong>${ok?TICK:''}${B.st==='first'?'Goed!':B.st==='hint'?'Goed, na een hint':'Helaas'}</strong>
       ${q.dir==='o2b'?`<p>${ok?(B.spell?'Zo schrijf je het goed: ':''):'Het juiste begrip is '}<b>${h(c.term)}</b>${ok&&!B.spell?'':'.'}${B.given&&!ok?` Jij typte: ${h(B.given)}.`:''}</p>`:''}
       <div class="begbook"><span class="lbl">${h(blab)}: ${h(bt)}</span><p>${h(btxt)}</p></div>
       ${again?'<p class="yours">Dit begrip komt straks nog een keer terug.</p>':''}</div>
@@ -3475,12 +3677,13 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Voortgang bekijken ----------
    Alles staat alleen in deze browser (S.prog), net als de rest van de voortgang. Er gaat niets naar de server.
-   S.prog.n[onderwerp]       = [goed, fout] eerste antwoorden per onderdeel
-   S.prog.it[lijst][sleutel] = [goed, fout, laatste]   per stof of begrip; laatste=1 betekent: de laatste keer in één keer goed
+   S.prog.n[onderwerp]       = [goed, fout, hint] eerste antwoorden per onderdeel (hint: eerst fout, daarna met een hint goed)
+   S.prog.it[lijst][sleutel] = [goed, fout, laatste, hint]   per stof of begrip; laatste: 1 = in één keer goed, 2 = goed met een hint, 0 = fout
    S.prog.les[les][ronde]    = {best, tot, n, last}    beste score per lesonderdeel
    S.prog.ch                 = {tries, won}            afgeronde pogingen van de 118-elementenuitdaging */
 function P(){ const p=S.prog||(S.prog={}); p.n=p.n||{}; p.it=p.it||{}; p.les=p.les||{}; p.ch=p.ch||{tries:0,won:0}; return p; }
 function progItem(list,key,ok){ const it=P().it, m=it[list]||(it[list]={}), r=m[key]||(m[key]=[0,0,0]); r[ok?0:1]++; r[2]=ok?1:0; }
+function progHint(list,key){ const m=P().it[list], r=m&&m[key]; if(!r) return; if(r[1]>0) r[1]--; r[3]=(r[3]||0)+1; r[2]=2; }
 function progLesson(L){
   const m=P().les[L.topic]||(P().les[L.topic]={}), by={};
   L.qs.forEach(q=>{ const id=q.rid||(LESSONS[L.topic].find(r=>r.title===q.round)||{}).id; if(!id) return; const b=by[id]||(by[id]=[0,0]); b[1]++; if(q.firstOk) b[0]++; });
@@ -3489,7 +3692,7 @@ function progLesson(L){
 function progCh(won){ const c=P().ch; c.tries++; if(won) c.won++; }
 
 const PG_ST={good:['Beheerst','✓'],todo:['Nog oefenen','!'],new:['Nog niet geoefend','–']};
-function pgStatus(r){ return !r ? 'new' : r[2] ? 'good' : 'todo'; }
+function pgStatus(r){ return !r ? 'new' : r[2]===1 ? 'good' : 'todo'; }
 function pgBar(pct,label){ return `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${h(label)}"><i style="width:${pct}%"></i></div>`; }
 function pgPct(a,b){ return b ? Math.round(100*a/b) : 0; }
 function pgRow(title,sub,pct,done){ return `<div class="pg-row"><div class="pg-rt"><b>${title}</b><span>${sub}</span></div>${done?`<span class="pill good">${TICK}Klaar</span>`:`<span class="pg-rp">${pct}%</span>`}${pgBar(pct,title.replace(/<[^>]+>/g,'')+': '+pct+' procent')}</div>`; }
@@ -3500,7 +3703,7 @@ function pgChips(list,m){
   const tel=k=>grp[k].length;
   return `<p class="pg-legend">${['good','todo','new'].map(k=>`<span class="pc ${k}"><i aria-hidden="true">${PG_ST[k][1]}</i>${PG_ST[k][0]}: <b>${tel(k)}</b></span>`).join('')}</p>`
     + ['todo','good','new'].filter(tel).map(k=>`<h4 class="pg-h">${PG_ST[k][0]} (${tel(k)})</h4><ul class="pg-chips">${grp[k].map(x=>{ const r=m[x.key];
-        return `<li class="pc ${k}"><i aria-hidden="true">${PG_ST[k][1]}</i><span>${x.label}</span>${r?`<em>${r[0]} goed · ${r[1]} fout</em>`:''}</li>`; }).join('')}</ul>`).join('');
+        return `<li class="pc ${k}"><i aria-hidden="true">${PG_ST[k][1]}</i><span>${x.label}</span>${r?`<em>${r[0]} goed${r[3]?` · ${r[3]} met hint`:''} · ${r[1]} fout</em>`:''}</li>`; }).join('')}</ul>`).join('');
 }
 function pgListItems(t){ return items(t).map(it=>({key:it.key, label:`<b>${fmt(t==='elem'?it.sym:it.formula)}</b> ${h(it.name)}`})); }
 function pgBegSet(t){
@@ -3511,8 +3714,8 @@ function pgBegTerms(set){ const seen=new Set(), out=[]; BEG_SETS[set].chapters.f
 
 // Per onderdeel: percentage, korte regel en het uitgebreide schema
 function progTopic(t){
-  const T=TOPICS[t], p=P(), n=p.n[t]||[0,0];
-  let pct=0, line='', detail='', started=n[0]+n[1]>0;
+  const T=TOPICS[t], p=P(), n=p.n[t]||[0,0,0];
+  let pct=0, line='', detail='', started=n[0]+n[1]+(n[2]||0)>0;
   if(T.kind==='list'){
     const list=pgListItems(t), m=p.it[t]||{}, good=list.filter(x=>pgStatus(m[x.key])==='good').length, todo=list.filter(x=>pgStatus(m[x.key])==='todo').length;
     pct=pgPct(good,list.length); line=`${good} van ${list.length} ${t==='elem'?'elementen':'stoffen'} beheerst${todo?` · ${todo} nog oefenen`:''}`;
@@ -3556,7 +3759,7 @@ function progTopic(t){
 function progKlasDefault(){
   const f=S.screen.from||{}, t=f.topic&&TOPICS[f.topic];
   if(f.klas) return +f.klas; if(t) return t.klas;
-  const sum=k=>KLAS[k].reduce((a,t)=>{ const n=P().n[t]||[0,0]; return a+n[0]+n[1]; },0);
+  const sum=k=>KLAS[k].reduce((a,t)=>{ const n=P().n[t]||[0,0,0]; return a+n[0]+n[1]+(n[2]||0); },0);
   return sum(3)>sum(1) ? 3 : 1;
 }
 function openProgress(){
@@ -3567,12 +3770,12 @@ function openProgress(){
 function vVoortgang(){
   const s=S.screen; if(!s.klas){ s.klas=progKlasDefault(); }
   const k=s.klas, list=KLAS[k].map(t=>Object.assign({t},progTopic(t)));
-  const g=list.reduce((a,x)=>a+x.n[0],0), f=list.reduce((a,x)=>a+x.n[1],0), all=Math.round(list.reduce((a,x)=>a+x.pct,0)/list.length);
+  const g=list.reduce((a,x)=>a+x.n[0],0), f=list.reduce((a,x)=>a+x.n[1],0), hi=list.reduce((a,x)=>a+(x.n[2]||0),0), all=Math.round(list.reduce((a,x)=>a+x.pct,0)/list.length);
   const seg=`<div class="seg" role="group" aria-label="Klas">${[1,3].map(x=>`<button data-act="progKlas" data-arg="${x}" aria-pressed="${x===k}">${KLAS_NAME[x]}</button>`).join('')}</div>`;
   const cards=list.map(x=>`<section class="panel pg${x.started?'':' fresh-pg'}" aria-labelledby="pg-${x.t}">
       <div class="pg-head">${tileHTML(x.t)}<div class="pg-t"><h3 id="pg-${x.t}">${h(TOPICS[x.t].title)}</h3><p>${x.started?x.line:'Nog niet mee geoefend'}</p></div><span class="pg-pct">${x.pct===100?TICK:''}${x.pct}%</span></div>
       ${pgBar(x.pct,'Voortgang '+TOPICS[x.t].title+': '+x.pct+' procent')}
-      ${x.n[0]+x.n[1]?`<p class="pg-gf"><span class="g"><b>${x.n[0]}</b> Goed</span><span class="f"><b>${x.n[1]}</b> Fout</span><span class="muted">eerste antwoorden</span></p>`:''}
+      ${x.n[0]+x.n[1]+(x.n[2]||0)?`<p class="pg-gf"><span class="g"><b>${x.n[0]}</b> Goed</span><span class="hi"><b>${x.n[2]||0}</b> Met hint</span><span class="f"><b>${x.n[1]}</b> Fout</span><span class="muted">eerste antwoorden</span></p>`:''}
       <details class="pg-more"><summary><span>Bekijk details</span><span class="bch" aria-hidden="true">${ICON.chev}</span></summary><div class="pg-body">${x.detail}
         <button class="btn ghost wide" data-act="topic" data-arg="${x.t}">Ga oefenen</button></div></details>
     </section>`).join('');
@@ -3584,9 +3787,9 @@ function vVoortgang(){
   <section class="panel pg-sum" aria-label="Samenvatting ${KLAS_NAME[k]}">
     <div class="pg-head"><div class="pg-t"><h2 class="section-h">${KLAS_NAME[k]}</h2><p>Totale voortgang over ${list.length} onderdelen</p></div><span class="pg-pct big">${all}%</span></div>
     ${pgBar(all,'Totale voortgang '+KLAS_NAME[k]+': '+all+' procent')}
-    <div class="stats"><div class="stat"><b>${list.filter(x=>x.started).length}<small>/${list.length}</small></b><span>onderdelen gestart</span></div><div class="stat good"><b>${g}</b><span>Goed</span></div><div class="stat bad"><b>${f}</b><span>Fout</span></div></div>
+    <div class="stats four"><div class="stat"><b>${list.filter(x=>x.started).length}<small>/${list.length}</small></b><span>onderdelen gestart</span></div><div class="stat good"><b>${g}</b><span>Goed</span></div><div class="stat hint"><b>${hi}</b><span>Met hint</span></div><div class="stat bad"><b>${f}</b><span>Fout</span></div></div>
   </section>
-  <p class="help">Beheerst betekent: de laatste keer had je het in één keer goed. Goed en Fout tellen je eerste antwoorden sinds deze versie van de app. Met Voortgang resetten wis je ook dit overzicht.</p>
+  <p class="help">Beheerst betekent: de laatste keer had je het in één keer goed. Met hint betekent: eerst fout, daarna met een hint toch goed. Dat telt niet als fout. Met Voortgang resetten wis je ook dit overzicht.</p>
   </div><div class="split-b pg-list">${cards}</div></div>`;
 }
 
@@ -3995,6 +4198,9 @@ function shakeCard(){ const c=document.getElementById('qcard'); if(c){ c.classLi
 let pendingRestart=null;
 const ACT = {
   home:()=>go({name:'home'}),
+  ptOpt:k=>{ const o=ptOpts(); o[k]=!o[k]; S.settings.pt=o; save();
+    const svg=document.querySelector('.ptable'); if(svg){ document.getElementById('app').classList.remove('fresh'); svg.outerHTML=vPTable(); }   // zonder inloop-animatie
+    const b=document.querySelector(`.sw[data-arg="${k}"]`); if(b) b.setAttribute('aria-checked',String(o[k])); },
   menu:k=>go({name:'menu',klas:+k}),
   topic:t=>go({name:'topic',topic:t}),
   overview:t=>go({name:'overview',topic:t}),
@@ -4077,6 +4283,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target;
   if(f.dataset.form==='toets'){ toetsNav(1); return; }
+  if(f.dataset.form==='roem'){ roemOpslaan(f.querySelector('input').value); return; }
   if(f.dataset.form==='guide'){ const ins=[...f.querySelectorAll('input')], empty=ins.find(x=>!x.value.trim()); if(empty){ empty.focus(); return; } checkGuide(+f.dataset.i, ins.map(x=>x.value)); return; }
   const inp=f.querySelector('input'), v=inp.value;
   if(!v.trim()){ inp.focus(); return; }
