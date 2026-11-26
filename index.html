@@ -141,6 +141,16 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 @media (hover:hover){.sw:hover{color:var(--ink)}}
 .sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
 
+/* Schakelaar aangezet: atoomnummers en symbolen verschijnen zacht, golvend van H naar Og */
+@media (prefers-reduced-motion:no-preference){
+  .ptable.anim-z text.zn{animation:ptTxtIn .45s var(--ease-out) backwards;animation-delay:calc(var(--d)*4ms)}
+  .ptable.anim-z text:not(.zn){animation:ptSymDown .35s var(--ease-out) backwards;animation-delay:calc(var(--d)*4ms)}
+  .ptable.anim-z-uit text{animation:ptSymUp .3s var(--ease-out) backwards}
+  .ptable.anim-sym .c:not(.k1):not(.k3):not(.k13) text{animation:ptTxtIn .45s var(--ease-out) backwards;animation-delay:calc(var(--d)*4ms)}
+  @keyframes ptTxtIn{from{opacity:0;transform:translateY(-3px)}}
+  @keyframes ptSymDown{from{transform:translateY(-2.6px)}}
+  @keyframes ptSymUp{from{transform:translateY(2.6px)}}
+}
 @media (prefers-reduced-motion:no-preference){.fresh .ptable .c{animation:cellIn .5s backwards;animation-delay:calc(var(--d)*6ms)}@keyframes cellIn{from{opacity:0;transform:translateY(4px)}}}
 .legend{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
 .legend span{display:inline-flex;align-items:center;gap:8px}
@@ -769,13 +779,36 @@ td.f{font-weight:700;font-size:17px}
 .wof-q{display:flex;align-items:center;gap:10px;margin:0}
 .wof-box .help{margin:0}
 .wof-err{margin:0;color:var(--bad);font-weight:700}
-/* Bekende natuurkundigen */
+/* Bekende natuurkundigen: groter bij aanwijzen, aanklikken geeft een kaart met gegevens */
+.nk-wrap{position:relative}
 .nk-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
-.nk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
-.nk-pic{width:100%;max-width:84px;aspect-ratio:1;display:block;margin-bottom:4px}
+.nk-grid li{min-width:0;display:flex}
+.nk{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;background:none;border:0;padding:4px 0;color:inherit;font:inherit;cursor:pointer;border-radius:var(--r-sm)}
+.nk-pic{width:100%;max-width:84px;aspect-ratio:1;display:block;margin-bottom:4px;border-radius:18px;transition:transform .18s var(--ease-out),box-shadow .18s}
 .nk-pic svg{width:100%;height:100%;display:block}
+@media (hover:hover){.nk:hover .nk-pic{transform:scale(1.12);box-shadow:var(--pop-shadow)}}
+.nk:focus-visible{outline:none}.nk:focus-visible .nk-pic{transform:scale(1.12);box-shadow:0 0 0 3px var(--focus)}
+.nk:active .nk-pic{transform:scale(1.06)}
 .nk b{font-size:13px;line-height:1.2}
-.nk span:last-child{font-size:12px;line-height:1.2;color:var(--muted)}
+.nk-wat{font-size:12px;line-height:1.2;color:var(--muted);hyphens:manual}
+.nkcard{scroll-margin-top:96px;scroll-margin-bottom:16px;position:absolute;left:0;right:0;top:0;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--pop-shadow);transform-origin:0 0;overflow:hidden}
+.nkcard[hidden]{display:none}
+.nkc-in{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px}
+.nkc-head{display:flex;align-items:center;gap:12px;margin:-14px -16px 0;padding:12px 12px 12px 16px;background:var(--nk-bg)}
+.nkc-pic{flex:none;width:72px;height:72px}.nkc-pic svg{width:100%;height:100%;display:block}
+.nkc-t{flex:1;min-width:0}
+.nkc-t h3{margin:0;font-family:var(--font-display);font-size:22px;line-height:1.1;color:#13241B}
+.nkc-t p{margin:2px 0 0;font-weight:700;color:#3C4A43}
+.nkc-x{flex:none;align-self:flex-start;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.55);color:#13241B;display:grid;place-items:center;cursor:pointer}
+.nkc-data{margin:0;display:grid}
+.nkc-data div{display:flex;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:15px}
+.nkc-data div:first-child{border-top:0}
+.nkc-data dt{flex:none;width:6em;color:var(--muted)}
+@media (max-width:379px){.nkc-data div{flex-direction:column;gap:0}.nkc-pic{width:56px;height:56px}.nkc-t h3{font-size:19px}}
+.nkc-data dd{margin:0}
+.nkc-in h4{margin:4px 0 0;font-size:15px}
+.nkc-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.35}
+.nkc-weet{margin:0;padding:10px 12px;border-radius:var(--r-sm);background:var(--green-soft);font-size:15px;line-height:1.35}
 .wof-namen{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .wof-sub{margin:0;font-size:16px;font-family:var(--font-display)}
 </style>
@@ -1933,14 +1966,38 @@ function roemOpslaan(v){
    Eigen, gestileerde poppetjes (geen foto's of bestaande afbeeldingen), getekend met SVG.
    Elk poppetje: huidskleur, kleding, haar of hoofddeksel en een paar kenmerken. */
 const NK = [
-  {naam:'Isaac Newton', wat:'zwaartekracht', skin:'#F1C9A5', coat:'#6B4A2F', bg:'#E7DCCB', stijl:'newton'},
-  {naam:'Marie Curie', wat:'radioactiviteit', skin:'#F3D2B8', coat:'#2E2E33', bg:'#DCE6EC', stijl:'curie'},
-  {naam:'Albert Einstein', wat:'E = mc²', skin:'#EFC8A6', coat:'#7D8591', bg:'#E3E0F0', stijl:'einstein'},
-  {naam:'Werner Heisenberg', wat:'onzekerheids\u00ADrelatie', skin:'#F1CDB0', coat:'#2C3E63', bg:'#DDE8DA', stijl:'heisenberg'},
-  {naam:'Chien-Shiung Wu', wat:'bètaverval', skin:'#EBC49B', coat:'#2A7F8F', bg:'#F4DFD6', stijl:'wu'},
-  {naam:'C.V. Raman', wat:'verstrooiing van licht', skin:'#8D5A3B', coat:'#3B3B4A', bg:'#F3E7C4', stijl:'raman'},
-  {naam:'Abdus Salam', wat:'elektrozwakke kracht', skin:'#A8734F', coat:'#34405A', bg:'#D9EEE6', stijl:'salam'},
-  {naam:'Katherine Johnson', wat:'banen van ruimtevaart', skin:'#6B4430', coat:'#B9506F', bg:'#E5E2F5', stijl:'johnson'}
+  {naam:'Isaac Newton', wat:'zwaartekracht', skin:'#F1C9A5', coat:'#6B4A2F', bg:'#E7DCCB', stijl:'newton',
+   geb:1643, gebPl:'Woolsthorpe, Engeland', leeftijd:84, overl:1727, overlPl:'Londen, Engeland',
+   bekend:['De drie wetten van Newton over beweging en kracht','De gravitatiewet: waarom een appel valt en de maan om de aarde draait','Wit licht bestaat uit alle kleuren (proef met een prisma)','De spiegeltelescoop'],
+   weet:'De eenheid van kracht, de newton (N), is naar hem genoemd.'},
+  {naam:'Marie Curie', wat:'radioactiviteit', skin:'#F3D2B8', coat:'#2E2E33', bg:'#DCE6EC', stijl:'curie',
+   geb:1867, gebPl:'Warschau, Polen', leeftijd:66, overl:1934, overlPl:'Passy, Frankrijk',
+   bekend:['Bedacht het woord radioactiviteit','Ontdekte de elementen polonium en radium (met Pierre Curie)','Nobelprijs natuurkunde (1903) en scheikunde (1911)','Mobiele röntgenwagens in de Eerste Wereldoorlog'],
+   weet:'Ze was de eerste vrouw met een Nobelprijs. Het element curium is naar haar en Pierre genoemd.'},
+  {naam:'Albert Einstein', wat:'E = mc²', skin:'#EFC8A6', coat:'#7D8591', bg:'#E3E0F0', stijl:'einstein',
+   geb:1879, gebPl:'Ulm, Duitsland', leeftijd:76, overl:1955, overlPl:'Princeton, Verenigde Staten',
+   bekend:['De relativiteitstheorie: tijd en ruimte zijn niet voor iedereen gelijk','E = mc²: massa en energie zijn om te rekenen in elkaar','Het foto-elektrisch effect: licht bestaat uit pakketjes energie','Nobelprijs natuurkunde (1921)'],
+   weet:'Het element einsteinium is naar hem genoemd.'},
+  {naam:'Werner Heisenberg', wat:'onzekerheids­relatie', skin:'#F1CDB0', coat:'#2C3E63', bg:'#DDE8DA', stijl:'heisenberg',
+   geb:1901, gebPl:'Würzburg, Duitsland', leeftijd:74, overl:1976, overlPl:'München, Duitsland',
+   bekend:['Een van de grondleggers van de kwantummechanica','De onzekerheidsrelatie: je kunt plaats en snelheid van een deeltje nooit allebei precies weten','Nobelprijs natuurkunde (1932)'],
+   weet:'Hij kreeg de Nobelprijs toen hij pas 31 jaar was.'},
+  {naam:'Chien-Shiung Wu', wat:'bètaverval', skin:'#EBC49B', coat:'#2A7F8F', bg:'#F4DFD6', stijl:'wu',
+   geb:1912, gebPl:'Liuhe, China', leeftijd:84, overl:1997, overlPl:'New York, Verenigde Staten',
+   bekend:['Het Wu-experiment (1956) met bètaverval','Liet zien dat de natuur bij de zwakke kernkracht links en rechts niet gelijk behandelt','Eerste winnaar van de Wolfprijs voor natuurkunde (1978)'],
+   weet:'Ze werd de "First Lady of Physics" genoemd. De Nobelprijs voor dit onderzoek ging in 1957 naar twee collega’s, niet naar haar.'},
+  {naam:'C.V. Raman', wat:'verstrooiing van licht', skin:'#8D5A3B', coat:'#3B3B4A', bg:'#F3E7C4', stijl:'raman',
+   geb:1888, gebPl:'Tiruchirappalli, India', leeftijd:82, overl:1970, overlPl:'Bangalore, India',
+   bekend:['Het Raman-effect (1928): licht dat door moleculen wordt verstrooid, verandert een beetje van kleur','Nobelprijs natuurkunde (1930)','Onderzoek naar het geluid van muziekinstrumenten'],
+   weet:'Hij was de eerste Aziaat met een Nobelprijs in de natuurwetenschappen. In India is 28 februari naar zijn ontdekking de Nationale Dag van de Wetenschap.'},
+  {naam:'Abdus Salam', wat:'elektrozwakke kracht', skin:'#A8734F', coat:'#34405A', bg:'#D9EEE6', stijl:'salam',
+   geb:1926, gebPl:'Jhang, nu Pakistan', leeftijd:70, overl:1996, overlPl:'Oxford, Engeland',
+   bekend:['De elektrozwakke theorie: de elektromagnetische kracht en de zwakke kernkracht zijn twee kanten van één kracht','Nobelprijs natuurkunde (1979)','Richtte in Italië een instituut op voor natuurkundigen uit arme landen (ICTP, 1964)'],
+   weet:'Hij was de eerste Pakistaan die een Nobelprijs won.'},
+  {naam:'Katherine Johnson', wat:'banen van ruimtevaart', skin:'#6B4430', coat:'#B9506F', bg:'#E5E2F5', stijl:'johnson',
+   geb:1918, gebPl:'White Sulphur Springs, Verenigde Staten', leeftijd:101, overl:2020, overlPl:'Newport News, Verenigde Staten',
+   bekend:['Berekende met de hand de banen van de eerste Amerikaanse ruimtevluchten','Controleerde de baan van John Glenn rond de aarde (1962)','Rekende mee aan de vlucht van Apollo 11 naar de maan (1969)'],
+   weet:'Als zwarte vrouw werkte ze bij NASA in een tijd van rassenscheiding. De film Hidden Figures (2016) gaat over haar en haar collega’s.'}
 ];
 function nkSVG(p){
   const S=p.skin, eye='#2A1E18';
@@ -1995,8 +2052,47 @@ function nkSVG(p){
   </svg>`;
 }
 function vNatuurkundigen(){
-  return `<ul class="nk-grid" aria-label="Bekende natuurkundigen">${NK.map(p=>`<li class="nk"><span class="nk-pic">${nkSVG(p)}</span><b>${h(p.naam)}</b><span>${h(p.wat)}</span></li>`).join('')}</ul>`;
+  return `<div class="nk-wrap"><ul class="nk-grid" aria-label="Bekende natuurkundigen">${NK.map((p,i)=>`<li><button class="nk" type="button" data-act="nkOpen" data-arg="${i}" aria-haspopup="dialog"><span class="nk-pic">${nkSVG(p)}</span><b>${h(p.naam)}</b><span class="nk-wat">${h(p.wat)}</span></button></li>`).join('')}</ul>
+    <div class="nkcard" hidden role="dialog" aria-modal="false" aria-labelledby="nkc-name"></div></div>`;
 }
+function nkCardHTML(p){
+  return `<div class="nkc-in"><div class="nkc-head"><span class="nkc-pic">${nkSVG(p)}</span><div class="nkc-t"><h3 id="nkc-name">${h(p.naam)}</h3><p>${p.geb} – ${p.overl}</p></div>
+    <button class="nkc-x" type="button" data-act="nkClose" aria-label="Sluiten"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <dl class="nkc-data"><div><dt>Geboren</dt><dd><b>${p.geb}</b> · ${h(p.gebPl)}</dd></div><div><dt>Overleden</dt><dd><b>${p.overl}</b> · ${h(p.overlPl)}</dd></div><div><dt>Werd</dt><dd><b>${p.leeftijd}</b> jaar</dd></div></dl>
+    <h4>Bekend van</h4><ul class="nkc-list">${p.bekend.map(b=>`<li>${h(b)}</li>`).join('')}</ul>
+    <p class="nkc-weet"><b>Wist je dat?</b> ${h(p.weet)}</p></div>`;
+}
+let nkCur=null;
+function nkOpen(i){
+  const wrap=document.querySelector('.nk-wrap'); if(!wrap) return;
+  const card=wrap.querySelector('.nkcard'), btn=wrap.querySelectorAll('.nk')[i], p=NK[i]; if(!card||!btn||!p) return;
+  const was=!card.hidden && nkCur!=null;
+  card.getAnimations().forEach(a=>a.cancel());
+  card.innerHTML=nkCardHTML(p); card.hidden=false; card.style.setProperty('--nk-bg',p.bg); nkCur=i;
+  if(!reducedMotion()){
+    const from=btn.querySelector('.nk-pic').getBoundingClientRect(), to=card.getBoundingClientRect();
+    if(was) card.firstElementChild.animate([{opacity:0},{opacity:1}],{duration:160});
+    else {
+      card.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${from.width/to.width})`,opacity:.6},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+      card.firstElementChild.animate([{opacity:0},{opacity:1}],{duration:180,delay:120,fill:'backwards'});
+    }
+  }
+  card.querySelector('.nkc-x').focus({preventScroll:true});
+  const r=card.getBoundingClientRect(); if(r.bottom>innerHeight || r.top<0) card.scrollIntoView({block:'nearest',behavior:reducedMotion()?'auto':'smooth'});
+}
+function nkClose(){
+  const wrap=document.querySelector('.nk-wrap'), card=wrap&&wrap.querySelector('.nkcard'); if(!card||card.hidden) return;
+  const i=nkCur, btn=i!=null && wrap.querySelectorAll('.nk')[i]; nkCur=null;
+  const done=()=>{ card.hidden=true; card.innerHTML=''; };
+  if(btn) btn.focus({preventScroll:true});
+  if(reducedMotion()||!btn){ done(); return; }
+  const from=card.getBoundingClientRect(), to=btn.querySelector('.nk-pic').getBoundingClientRect();
+  const a=card.animate([{transform:'none',opacity:1},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width})`,opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  a.onfinish=()=>{ done(); card.getAnimations().forEach(x=>x.cancel()); };
+}
+// Sluiten met Escape of door ernaast te klikken
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && nkCur!=null) nkClose(); });
+document.addEventListener('click',e=>{ if(nkCur!=null && e.target.closest && !e.target.closest('.nkcard,.nk')) nkClose(); });
 /* ---------- Reactievergelijkingen ---------- */
 function eqParse(s){
   const [l,r]=s.split('->');
@@ -4198,8 +4294,15 @@ function shakeCard(){ const c=document.getElementById('qcard'); if(c){ c.classLi
 let pendingRestart=null;
 const ACT = {
   home:()=>go({name:'home'}),
+  nkOpen:i=>nkOpen(+i),
+  nkClose:()=>nkClose(),
   ptOpt:k=>{ const o=ptOpts(); o[k]=!o[k]; S.settings.pt=o; save();
-    const svg=document.querySelector('.ptable'); if(svg){ document.getElementById('app').classList.remove('fresh'); svg.outerHTML=vPTable(); }   // zonder inloop-animatie
+    const svg=document.querySelector('.ptable');
+    if(svg){
+      // Zonder de inloop-animatie van het hele systeem; alleen de nummers of symbolen komen er zacht bij
+      document.getElementById('app').classList.remove('fresh'); svg.outerHTML=vPTable();
+      const n=document.querySelector('.ptable'); if(n && !reducedMotion()) n.classList.add('anim-'+k+(o[k]?'':'-uit'));
+    }
     const b=document.querySelector(`.sw[data-arg="${k}"]`); if(b) b.setAttribute('aria-checked',String(o[k])); },
   menu:k=>go({name:'menu',klas:+k}),
   topic:t=>go({name:'topic',topic:t}),
