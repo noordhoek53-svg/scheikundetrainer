@@ -220,8 +220,10 @@ details.tbl .scroll{max-height:260px;overflow:auto}
 'use strict';
 /* Docentenpagina. De cijfers komen van /api/activiteit (zie api/activiteit.mjs).
    De docentcode blijft alleen in het geheugen van deze pagina en wordt nergens opgeslagen.
-   Zolang de pagina open is, ververst het overzicht elke minuut (zuinig met de database). */
-const API='/api/activiteit', VERVERS_MS=60000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
+   Zolang de pagina zichtbaar is, ververst het overzicht elke 2 minuten (zuinig met de database).
+   Is het tabblad verborgen, dan wordt er niet ververst. Kom je terug, dan alleen als de stand ouder is dan 2 minuten.
+   De app stuurt antwoorden elke minuut in één keer, dus de cijfers lopen hooguit een paar minuten achter. */
+const API='/api/activiteit', VERVERS_MS=120000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
 const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen'};
 const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
@@ -512,11 +514,11 @@ function vDash(){
     : D.since && D.splitSince-D.since>86400000 ? `<p class="muted">Sinds ${fmtDate(D.splitSince)}. Oudere gegevens tellen alleen mee in de totalen hierboven.</p>` : '';
   return `<a class="back" href="./">${ICON.back}Naar de app</a>
   <div class="dhead">
-    <div class="dtitle"><h1 class="title-l">Docentenpagina</h1><p class="muted">${D.since?`Gegevens sinds ${fmtDate(D.since)}. `:''}Bijgewerkt om ${fmtTime(demo?Date.now():lastOk)}.</p></div>
+    <div class="dtitle"><h1 class="title-l">Docentenpagina</h1><p class="muted">${D.since?`Gegevens sinds ${fmtDate(D.since)}. `:''}Bijgewerkt om ${fmtTime(demo?Date.now():lastOk)}. Ververst elke 2 minuten.</p></div>
   </div>
   ${note}
   <div class="kpis">
-    <div class="kpi"><span class="kl"><i class="live${D.active?' on':''}"></i>Nu actief</span><b>${nf(D.active)}</b><span class="ks">browsers in de afgelopen 90 seconden</span></div>
+    <div class="kpi"><span class="kl"><i class="live${D.active?' on':''}"></i>Nu actief</span><b>${nf(D.active)}</b><span class="ks">browsers in de afgelopen 2,5 minuut</span></div>
     <div class="kpi"><span class="kl">Browsers</span>${D.browsers==null?'<b>–</b><span class="ks">nog niet beschikbaar</span>':`<b data-count="${D.browsers}">${nf(D.browsers)}</b><span class="ks">verschillende browsers, naar schatting. ${nf(D.visits)} bezoeken.</span>`}</div>
     <div class="kpi"><span class="kl">Eerste antwoorden</span><b data-count="${tot}">${nf(tot)}</b><span class="ks">${nf(D.goed)} goed en ${nf(D.fout)} fout</span></div>
     <div class="kpi"><span class="kl">Goed bij eerste poging</span><b>${pct==null?'–':`<span data-count="${pct}">${pct}</span>%`}</b><span class="ks">van alle eerste antwoorden</span></div>
@@ -623,7 +625,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.act==='roemNee'){ roemVraag=null; render(false); }
   if(el.dataset.act==='roemJa') roemWeg(el.dataset.arg);
 });
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && (!lastOk || Date.now()-lastOk>=VERVERS_MS)) refresh(); });
 
 render(true);
 </script>

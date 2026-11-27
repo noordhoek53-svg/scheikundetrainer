@@ -1051,19 +1051,61 @@ function oldBrowserId(){ try{ const v=localStorage.getItem('stoftrainer-activite
 const BID=(()=>{ try{ const ok=b=>!!b && /^(?:[a-f0-9]{16}|[a-f0-9-]{36})$/.test(b); const b=localStorage.getItem(BKEY); if(ok(b)) return b; const o=oldBrowserId(); const n=ok(o)?o:randomCode(); localStorage.setItem(BKEY,n); return n; }catch(e){ return randomCode(); } })();
 try{ localStorage.removeItem('stoftrainer-tellers-v1'); }catch(e){}
 let apiFails=0;
+/* Wachtrij: meldingen worden niet meer één voor één verstuurd, maar verzameld en elke minuut
+   in één keer opgestuurd (soort "batch"). Dat spaart de database veel opdrachten.
+   - De wachtrij staat in localStorage, zodat er niets verloren gaat als het versturen mislukt.
+     Wat niet aankomt, gaat de volgende keer mee (ook na het sluiten en opnieuw openen van de app).
+   - Bij wegschakelen of sluiten van het tabblad gaat de wachtrij meteen weg met navigator.sendBeacon.
+   - Per keer hooguit 40 antwoorden (de server telt er per apparaat maximaal 45 per minuut).
+   - Voor de Wall of Fame wordt de wachtrij eerst verstuurd (wachtrijNu), zodat alle antwoorden er zijn. */
+const QKEY='stoftrainer-wachtrij-v1', Q_MS=60000, Q_MAX=500, Q_PER_KEER=100, Q_ANTW_PER_KEER=40;
+let Q=(()=>{ try{ const q=JSON.parse(localStorage.getItem(QKEY)); return Array.isArray(q)?q.filter(x=>x&&typeof x.s==='string').slice(-Q_MAX):[]; }catch(e){ return []; } })();
+let qBezig=false;
+function qBewaar(){ try{ if(Q.length) localStorage.setItem(QKEY,JSON.stringify(Q)); else localStorage.removeItem(QKEY); }catch(e){} }
+function telOnline(){ return apiFails<3 && /^https?:$/.test(location.protocol); }
 function meld(data){
-  if(apiFails>=3 || !/^https?:$/.test(location.protocol)) return;
-  try{
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({browser:BID},data)),keepalive:true})
-      .then(r=>{
-        // Geen telsysteem op dit adres: stoppen met melden. Een storing telt pas na drie keer.
-        if(r.status===404 || r.status===405 || !(r.headers.get('content-type')||'').includes('json')) apiFails=3;
-        else if(r.status>=500) apiFails++;
-        else apiFails=0;
-      })
-      .catch(()=>{ apiFails++; });
-  }catch(e){ apiFails++; }
+  if(!telOnline()) return;
+  const t=Date.now(), x=data.soort==='bezoek'?{s:'b'}
+    : data.soort==='klas'?{s:'k',k:data.klas}
+    : data.soort==='onderwerp'?{s:'o',o:data.onderwerp}
+    : data.soort==='antwoord'?{s:'a',o:data.onderwerp,g:data.goed?1:0,t}
+    : null;
+  if(!x) return;
+  Q.push(x); if(Q.length>Q_MAX) Q.splice(0,Q.length-Q_MAX);
+  qBewaar();
 }
+// Het eerste stuk van de wachtrij: hooguit Q_PER_KEER meldingen en Q_ANTW_PER_KEER antwoorden
+function qStuk(){ let n=0,a=0; while(n<Q.length && n<Q_PER_KEER){ if(Q[n].s==='a'){ if(a>=Q_ANTW_PER_KEER) break; a++; } n++; } return n; }
+function qBody(n){ return JSON.stringify({soort:'batch',browser:BID,items:Q.slice(0,n)}); }
+// Verstuurt één stuk met fetch. Geeft een belofte die true geeft als het gelukt is.
+function wachtrijVerstuur(){
+  if(qBezig || !Q.length || !telOnline()) return Promise.resolve(false);
+  const n=qStuk(), stuk=Q.splice(0,n), body=JSON.stringify({soort:'batch',browser:BID,items:stuk});
+  qBewaar(); qBezig=true;   // alvast uit de wachtrij; bij een mislukking gaat het stuk terug vooraan
+  const terug=()=>{ Q.unshift(...stuk); if(Q.length>Q_MAX) Q.splice(Q_MAX); qBewaar(); };
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true})
+    .then(r=>{
+      // Geen telsysteem op dit adres: stoppen met melden en de wachtrij weggooien. Een storing telt pas na drie keer.
+      if(r.status===404 || r.status===405 || !(r.headers.get('content-type')||'').includes('json')){ apiFails=3; Q=[]; qBewaar(); return false; }
+      if(r.status>=500){ apiFails++; terug(); return false; }
+      apiFails=0; return true;   // ook 400 (ongeldig): niet opnieuw proberen
+    })
+    .catch(()=>{ apiFails++; terug(); return false; })
+    .finally(()=>{ qBezig=false; });
+}
+// Alles nu versturen (in stukken), bijvoorbeeld vóór het opslaan van een naam op de Wall of Fame
+async function wachtrijNu(){ for(let i=0;i<4 && Q.length;i++){ if(qBezig) await new Promise(ok=>setTimeout(ok,300)); else if(!(await wachtrijVerstuur())) break; } }
+// Tabblad verborgen of gesloten: met sendBeacon, want die komt ook aan als de pagina verdwijnt
+function wachtrijBaken(){
+  if(qBezig || !Q.length || !telOnline() || !navigator.sendBeacon) return;
+  const n=qStuk();
+  let ok=false; try{ ok=navigator.sendBeacon(API,new Blob([qBody(n)],{type:'text/plain;charset=UTF-8'})); }catch(e){}
+  if(ok){ Q.splice(0,n); qBewaar(); }   // niet gelukt: blijft bewaard voor de volgende keer
+}
+setInterval(wachtrijVerstuur,Q_MS);
+if(Q.length) setTimeout(wachtrijVerstuur,5000);   // van de vorige keer blijven liggen: snel alsnog versturen
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') wachtrijBaken(); });
+window.addEventListener('pagehide',wachtrijBaken);
 function track(kind,a,ok){
   if(kind==='klas') meld({soort:'klas',klas:+a});
   else if(kind==='open') meld({soort:'onderwerp',onderwerp:a});
@@ -1971,7 +2013,8 @@ function roemOpslaan(v){
   const redraw=()=>{ save(); if(S.screen.name==='ch' && S.ch===C) render({still:true}); };
   if(err){ C.roemErr=err; redraw(); return; }
   C.roem='busy'; C.roemErr=null; redraw();
-  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({soort:'roem',naam,browser:BID})})
+  // Eerst de verzamelde antwoorden versturen, zodat de server alle 118 antwoorden kent
+  wachtrijNu().then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({soort:'roem',naam,browser:BID})}))
     .then(r=>r.json().catch(()=>({})).then(d=>({ok:r.ok,d})))
     .then(({ok,d})=>{
       if(ok && d.opgeslagen){ C.roem='saved'; C.roemNaam=d.naam||naam; ROEM.mine.push({naam:C.roemNaam,t:d.t||Date.now()}); }

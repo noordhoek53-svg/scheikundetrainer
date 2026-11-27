@@ -5,7 +5,19 @@
 //   POST {soort:"klas", klas:1|3, browser}                        → klasknop +1 voor die klas
 //   POST {soort:"onderwerp", onderwerp, browser}                  → onderwerp geopend +1
 //   POST {soort:"antwoord", goed:true|false, onderwerp, browser}  → goed of fout +1 (totaal en per onderwerp), browser actief
+//   POST {soort:"batch", browser, items:[...]}                    → alles hierboven in één keer (zie BATCH hieronder)
 //   GET  met kop "x-docentcode"                                   → de cijfers voor docent.html
+//
+// BATCH (sinds 26-11-2026, om de database te sparen): de app verzamelt meldingen en stuurt ze
+// elke minuut samen op. items is een lijst met:
+//   {s:"b"}                      bezoek
+//   {s:"k", k:1|3}               klasknop
+//   {s:"o", o:onderwerp}         onderwerp geopend
+//   {s:"a", o:onderwerp, g:1|0, t:tijdstip in ms}   eerste antwoord, goed (1) of fout (0)
+// De server telt alles eerst bij elkaar op en schrijft dan per teller één keer
+// (bijvoorbeeld 10 goede antwoorden = één keer +10 in plaats van tien keer +1).
+// Hooguit BATCH_MAX meldingen per keer. De limieten hieronder gelden per melding,
+// net als bij losse meldingen.
 //
 // Wall of Fame (118-elementenuitdaging):
 //   GET  ?roem=1                                                  → de namen (openbaar, zonder code)
@@ -53,7 +65,8 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 
-const ACTIEF_MS = 90 * 1000;
+const ACTIEF_MS = 150 * 1000;   // "Nu actief": antwoord in de laatste 2,5 minuut (de app stuurt elke minuut)
+const BATCH_MAX = 100, BATCH_TERUG_MS = 7 * 86400000;   // max. meldingen per batch; tijdstippen ouder dan 7 dagen worden "nu"
 const K = {
   bezoeken: "stoftrainer:bezoeken",
   goed: "stoftrainer:goed",
@@ -106,11 +119,12 @@ function redisConfig() {
   return url && token ? { url: url.replace(/\/$/, ""), token } : null;
 }
 
-// Voert meerdere Redis-opdrachten in één keer uit (Upstash REST-pipeline)
+// Voert meerdere Redis-opdrachten in één verzoek uit (Upstash REST-pipeline).
+// Gewone pipeline, geen transactie (multi-exec): dat is hier niet nodig en spaart opdrachten.
 async function redis(opdrachten) {
   const cfg = redisConfig();
   if (!cfg) throw Object.assign(new Error("Database niet ingesteld"), { code: "GEEN_DB" });
-  const r = await fetch(cfg.url + "/multi-exec", {
+  const r = await fetch(cfg.url + "/pipeline", {
     method: "POST",
     headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json" },
     body: JSON.stringify(opdrachten)
@@ -164,15 +178,25 @@ function vanEigenSite(req) {
 
 // Telt de melding mee voor de limiet. Geeft "ok", "ip" (boven de limiet per IP) of "browser" (boven de limiet per browser).
 async function limiet(req, id, isAntwoord) {
+  const uit = await limietTel(req, id, 1, isAntwoord ? 1 : 0);
+  if (uit.ip) return "ip";
+  if (id && isAntwoord && uit.antwoordenToegestaan < 1) return "browser";
+  return "ok";
+}
+// Telt n meldingen (waarvan nA antwoorden) in één keer mee voor de limiet.
+// Geeft {ip: true} als dit IP-adres boven de limiet zit, en anders hoeveel van de nA antwoorden
+// nog binnen de limiet per browser vallen.
+async function limietTel(req, id, n, nA) {
   const minuut = Math.floor(Date.now() / 60000);
   const sleutel = PREFIX_LIMIET + ipHash(req) + ":" + minuut;
-  const opdr = [["HINCRBY", sleutel, "ip", "1"]];
-  if (id && isAntwoord) opdr.push(["HINCRBY", sleutel, "b:" + createHash("sha256").update(id).digest("base64url").slice(0, 12), "1"]);
+  const opdr = [["HINCRBY", sleutel, "ip", String(n)]];
+  if (id && nA) opdr.push(["HINCRBY", sleutel, "b:" + createHash("sha256").update(id).digest("base64url").slice(0, 12), String(nA)]);
   opdr.push(["EXPIRE", sleutel, "120"]);
   const uit = await redis(opdr);
-  if (getal(uit[0]) > BEVEILIGING.perIpPerMinuut) return "ip";
-  if (id && isAntwoord && getal(uit[1]) > BEVEILIGING.perBrowserPerMinuut) return "browser";
-  return "ok";
+  if (getal(uit[0]) > BEVEILIGING.perIpPerMinuut) return { ip: true, antwoordenToegestaan: 0 };
+  if (!id || !nA) return { ip: false, antwoordenToegestaan: nA };
+  const eerder = getal(uit[1]) - nA;   // antwoorden van deze browser in deze minuut vóór deze melding
+  return { ip: false, antwoordenToegestaan: Math.max(0, Math.min(nA, BEVEILIGING.perBrowserPerMinuut - eerder)) };
 }
 function browserHash(id) { return createHash("sha256").update(id).digest("base64url").slice(0, 16); }
 
@@ -207,7 +231,7 @@ async function leesBody(req) {
   if (tekst === null) {
     tekst = await new Promise((ok, nee) => {
       let s = "";
-      req.on("data", c => { s += c; if (s.length > 2000) nee(new Error("te groot")); });
+      req.on("data", c => { s += c; if (s.length > 20000) nee(new Error("te groot")); });
       req.on("end", () => ok(s));
       req.on("error", nee);
     });
@@ -273,6 +297,73 @@ async function docentToegang(req, res) {
   return true;
 }
 
+// ---- Batch: meerdere meldingen in één keer ----
+async function batch(req, res, body, id, nu) {
+  const ruw = Array.isArray(body.items) ? body.items.slice(0, BATCH_MAX) : [];
+  // Alleen geldige meldingen; de rest wordt overgeslagen
+  const items = [];
+  for (const x of ruw) {
+    if (!x || typeof x !== "object") continue;
+    if (x.s === "b") items.push({ s: "b" });
+    else if (x.s === "k" && KLASSEN[String(x.k)]) items.push({ s: "k", k: String(x.k) });
+    else if (x.s === "o" && ONDERWERPEN.includes(x.o)) items.push({ s: "o", o: x.o });
+    else if (x.s === "a" && (x.g === 1 || x.g === 0 || typeof x.g === "boolean")) {
+      const t = Number(x.t);
+      items.push({ s: "a", o: ONDERWERPEN.includes(x.o) ? x.o : null, g: !!x.g,
+        t: Number.isFinite(t) && t >= nu - BATCH_TERUG_MS && t <= nu ? Math.round(t) : nu });
+    }
+  }
+  if (!items.length) return stuur(res, 200, { ok: true, verwerkt: 0 });
+  const antwoorden = items.filter(x => x.s === "a");
+  const lim = await limietTel(req, id, items.length, antwoorden.length);
+  if (lim.ip) return stuur(res, 200, { ok: true });   // boven de limiet per IP: stil negeren
+
+  // Boven de limiet per browser tellen de overige antwoorden niet mee (net als bij losse meldingen).
+  // Voor de Wall of Fame tellen alle antwoorden bij de 118-uitdaging wel mee.
+  const telt = antwoorden.slice(0, lim.antwoordenToegestaan);
+  const e118 = id ? antwoorden.filter(x => x.o === "e118").length : 0;
+
+  // Eerst alles optellen, dan per teller één opdracht
+  const plus = new Map();   // "sleutel\u0000veld" (of alleen sleutel) → aantal
+  const tel = (sleutel, veld, n = 1) => { const k = veld == null ? sleutel : sleutel + "\u0000" + veld; plus.set(k, (plus.get(k) || 0) + n); };
+  const vijfSleutels = new Set();
+  let bezoeken = 0, laatsteAntwoord = 0;
+  const klassen = new Set();
+  for (const x of items) {
+    if (x.s === "b") { bezoeken++; tel(K.bezoeken); }
+    else if (x.s === "k") { tel(K.klassen, x.k); klassen.add(x.k); }
+    else if (x.s === "o") tel(K.onderwerpen, x.o + ":geopend");
+  }
+  for (const x of telt) {
+    tel(x.g ? K.goed : K.fout);
+    laatsteAntwoord = Math.max(laatsteAntwoord, x.t);
+    if (!x.o) continue;
+    const uur = String(Math.floor(x.t / UUR_MS));
+    tel(K.onderwerpen, x.o + (x.g ? ":goed" : ":fout"));
+    tel(K.tijd(KLAS_VAN[x.o]), uur);
+    tel(K.tijdOw(x.o), uur);
+    if (x.t > nu - 2 * UUR_MS) { const v = K.vijf(Math.floor(x.t / VIJF_MS)); tel(v, x.o); vijfSleutels.add(v); }
+  }
+  const opdr = [];
+  for (const [k, n] of plus) {
+    const [sleutel, veld] = k.split("\u0000");
+    opdr.push(veld === undefined ? ["INCRBY", sleutel, String(n)] : ["HINCRBY", sleutel, veld, String(n)]);
+  }
+  for (const v of vijfSleutels) opdr.push(["EXPIRE", v, "7200"]);
+  if (bezoeken) {
+    // Eén keer per bezoek: de startdatums vastleggen (als ze er nog niet zijn) en oude browser-ID's opruimen
+    opdr.push(["SETNX", K.sinds, String(nu)], ["SETNX", K.uitsplitsing, String(nu)],
+      ["SETNX", K.tijdSinds, String(nu)], ["SETNX", K.tijdOwSinds, String(nu)],
+      ["ZREMRANGEBYSCORE", K.actief, "0", String(nu - ACTIEF_MS * 10)]);
+    if (id) opdr.push(["PFADD", K.browsers, id]);
+  }
+  if (id) for (const k of klassen) opdr.push(["PFADD", K.klasBrowsers(k), id]);
+  if (id && laatsteAntwoord > nu - ACTIEF_MS) opdr.push(["ZADD", K.actief, String(laatsteAntwoord), id]);
+  if (e118) opdr.push(["INCRBY", K.roemTel(browserHash(id)), String(e118)], ["EXPIRE", K.roemTel(browserHash(id)), String(ROEM.telSeconden)]);
+  if (opdr.length) await redis(opdr);
+  return stuur(res, 200, { ok: true, verwerkt: items.length });
+}
+
 export default async function handler(req, res) {
   try {
     if (req.method === "POST") {
@@ -283,6 +374,7 @@ export default async function handler(req, res) {
       // Beveiliging: niet van de eigen site, of boven de limiet → stil negeren.
       // De app krijgt gewoon "ok" terug, zodat oudere versies niet in de war raken.
       if (!vanEigenSite(req)) return stuur(res, 200, { ok: true });
+      if (body.soort === "batch") return await batch(req, res, body, id, nu);
       const onderwerp = ONDERWERPEN.includes(body.onderwerp) ? body.onderwerp : null;
       const lim = await limiet(req, id, body.soort === "antwoord");
       if (lim === "ip") return stuur(res, 200, { ok: true });
@@ -385,8 +477,8 @@ export default async function handler(req, res) {
       const nu = Date.now();
       const nuVak = Math.floor(nu / VIJF_MS);
       const vakken = Array.from({ length: VIJF_VAKKEN }, (_, i) => nuVak - VIJF_VAKKEN + 1 + i);
+      // Oude browser-ID's in "Nu actief" worden bij elk bezoek opgeruimd, niet hier: dat spaart een schrijfopdracht per keer verversen.
       const alles = await redis([
-        ["ZREMRANGEBYSCORE", K.actief, "0", String(nu - ACTIEF_MS * 10)],
         ["ZCOUNT", K.actief, String(nu - ACTIEF_MS), "+inf"],
         ["GET", K.goed], ["GET", K.fout], ["GET", K.bezoeken], ["GET", K.sinds],
         ["PFCOUNT", K.browsers],
@@ -400,8 +492,8 @@ export default async function handler(req, res) {
         ...vakken.map(v => ["HGETALL", K.vijf(v)]),
         ["LRANGE", K.roem, "0", String(ROEM.max - 1)]
       ]);
-      const [, actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds] = alles;
-      const extra = alles.slice(16, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
+      const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds] = alles;
+      const extra = alles.slice(15, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
       // Tijdlijn: alleen geldige uren van de laatste 400 dagen
       const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
       const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
