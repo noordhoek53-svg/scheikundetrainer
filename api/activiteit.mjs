@@ -33,6 +33,10 @@
 // uur (alleen aantallen, geen browser-ID). Zo kan docent.html de activiteit over tijd tonen,
 // gekleurd per onderwerp. Uren ouder dan 400 dagen worden niet meer teruggestuurd.
 // Voor "Afgelopen uur" is er ook een teller per vijf minuten. Die verdwijnt na twee uur vanzelf.
+// Sinds 28-11-2026 telt elk GOED antwoord ook mee per onderwerp per uur (stoftrainer:tijd:goed,
+// veld "<onderwerp>:<uurnummer>") en per vijf minuten (veld "<onderwerp>:g" in de vijfminutenteller).
+// Fout = aantal antwoorden in dat uur − goed. Zo kan docent.html goed en fout per periode tonen
+// (bijvoorbeeld vandaag). Dit zijn nieuwe sleutels/velden: bestaande tellers veranderen niet.
 //
 // "browser" en "onderwerp" mogen ontbreken, zodat oudere versies van de app blijven werken.
 // De uitsplitsing per klas en onderwerp begint bij de eerste melding van de nieuwe app.
@@ -82,7 +86,9 @@ const K = {
   tijdSinds: "stoftrainer:tijd-sinds",                   // start van de tijdlijn
   tijdOw: o => "stoftrainer:tijd:ow:" + o,              // hash: uurnummer → aantal antwoorden voor dit onderwerp
   tijdOwSinds: "stoftrainer:tijd-ow-sinds",             // start van de tijdlijn per onderwerp
-  vijf: slot => "stoftrainer:vijfmin:" + slot,          // hash: onderwerp → aantal antwoorden in dit vijfminutenvak (vervalt na 2 uur)
+  vijf: slot => "stoftrainer:vijfmin:" + slot,          // hash: onderwerp → aantal antwoorden in dit vijfminutenvak (vervalt na 2 uur); "<onderwerp>:g" → waarvan goed
+  tijdGoed: "stoftrainer:tijd:goed",                    // hash: "<onderwerp>:<uurnummer>" → aantal goede antwoorden (sinds 28-11-2026)
+  tijdGoedSinds: "stoftrainer:tijd-goed-sinds",         // start van de telling goed per uur
   roem: "stoftrainer:roem",                             // lijst: Wall of Fame, nieuwste eerst, JSON {id, naam, t}
   roemTel: b => "stoftrainer:roem:tel:" + b,            // antwoorden bij de 118-uitdaging per (gehashte) browser, vervalt na 3 uur
   roemIp: (ip, uur) => "stoftrainer:roem:ip:" + ip + ":" + uur  // namen per (gehashte) IP per uur, vervalt vanzelf
@@ -342,7 +348,8 @@ async function batch(req, res, body, id, nu) {
     tel(K.onderwerpen, x.o + (x.g ? ":goed" : ":fout"));
     tel(K.tijd(KLAS_VAN[x.o]), uur);
     tel(K.tijdOw(x.o), uur);
-    if (x.t > nu - 2 * UUR_MS) { const v = K.vijf(Math.floor(x.t / VIJF_MS)); tel(v, x.o); vijfSleutels.add(v); }
+    if (x.g) tel(K.tijdGoed, x.o + ":" + uur);
+    if (x.t > nu - 2 * UUR_MS) { const v = K.vijf(Math.floor(x.t / VIJF_MS)); tel(v, x.o); if (x.g) tel(v, x.o + ":g"); vijfSleutels.add(v); }
   }
   const opdr = [];
   for (const [k, n] of plus) {
@@ -353,7 +360,7 @@ async function batch(req, res, body, id, nu) {
   if (bezoeken) {
     // Eén keer per bezoek: de startdatums vastleggen (als ze er nog niet zijn) en oude browser-ID's opruimen
     opdr.push(["SETNX", K.sinds, String(nu)], ["SETNX", K.uitsplitsing, String(nu)],
-      ["SETNX", K.tijdSinds, String(nu)], ["SETNX", K.tijdOwSinds, String(nu)],
+      ["SETNX", K.tijdSinds, String(nu)], ["SETNX", K.tijdOwSinds, String(nu)], ["SETNX", K.tijdGoedSinds, String(nu)],
       ["ZREMRANGEBYSCORE", K.actief, "0", String(nu - ACTIEF_MS * 10)]);
     if (id) opdr.push(["PFADD", K.browsers, id]);
   }
@@ -419,6 +426,11 @@ export default async function handler(req, res) {
           ["SETNX", K.tijdOwSinds, String(nu)],
           ["HINCRBY", K.vijf(Math.floor(nu / VIJF_MS)), onderwerp, "1"],
           ["EXPIRE", K.vijf(Math.floor(nu / VIJF_MS)), "7200"]
+        );
+        if (onderwerp && body.goed) opdr.push(
+          ["HINCRBY", K.tijdGoed, onderwerp + ":" + Math.floor(nu / UUR_MS), "1"],
+          ["HINCRBY", K.vijf(Math.floor(nu / VIJF_MS)), onderwerp + ":g", "1"],
+          ["SETNX", K.tijdGoedSinds, String(nu)]
         );
         if (id) opdr.push(["ZADD", K.actief, String(nu), id]);
         if (id && onderwerp === "e118") opdr.push(["INCR", K.roemTel(browserHash(id))], ["EXPIRE", K.roemTel(browserHash(id)), String(ROEM.telSeconden)]);
@@ -488,18 +500,25 @@ export default async function handler(req, res) {
         ["GET", K.uitsplitsing],
         ["HGETALL", K.tijd("1")], ["HGETALL", K.tijd("3")], ["GET", K.tijdSinds],
         ["GET", K.tijdOwSinds],
+        ["HGETALL", K.tijdGoed], ["GET", K.tijdGoedSinds],
         ...ONDERWERPEN.map(o => ["HGETALL", K.tijdOw(o)]),
         ...vakken.map(v => ["HGETALL", K.vijf(v)]),
         ["LRANGE", K.roem, "0", String(ROEM.max - 1)]
       ]);
-      const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds] = alles;
-      const extra = alles.slice(15, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
+      const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
+      const extra = alles.slice(17, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
       // Tijdlijn: alleen geldige uren van de laatste 400 dagen
       const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
       const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
         .filter(([u, n]) => /^\d+$/.test(u) && +u >= vanaf && getal(n) > 0).map(([u, n]) => [u, getal(n)]));
       const g = parseInt(goed || "0", 10), f = parseInt(fout || "0", 10);
       const kl = hashNaarObject(klassenRuw), ow = hashNaarObject(onderwerpenRuw);
+      // Goed per onderwerp per uur: "<onderwerp>:<uur>" → aantal, omgezet naar onderwerp → uur → aantal
+      const goedPerUur = Object.fromEntries(ONDERWERPEN.map(o => [o, {}]));
+      for (const [veld, n] of Object.entries(hashNaarObject(tijdGoedRuw))) {
+        const m = /^([a-z0-9]+):(\d+)$/.exec(veld);
+        if (m && goedPerUur[m[1]] && +m[2] >= vanaf && getal(n) > 0) goedPerUur[m[1]][m[2]] = getal(n);
+      }
       return stuur(res, 200, {
         nuActief: parseInt(actief || "0", 10),
         totaal: g + f,               // altijd gelijk aan goed + fout
@@ -522,6 +541,12 @@ export default async function handler(req, res) {
           const x = hashNaarObject(extra[ONDERWERPEN.length + i]);
           return [String(v), Object.fromEntries(ONDERWERPEN.filter(o => getal(x[o]) > 0).map(o => [o, getal(x[o])]))];
         })),                                          // vijfminutenvak (ms / 300.000) → onderwerp → aantal
+        goedSinds: tijdGoedSinds ? parseInt(tijdGoedSinds, 10) : null,
+        goedPerUur,                                   // onderwerp → uurnummer → aantal goede antwoorden
+        vijfMinutenGoed: Object.fromEntries(vakken.map((v, i) => {
+          const x = hashNaarObject(extra[ONDERWERPEN.length + i]);
+          return [String(v), Object.fromEntries(ONDERWERPEN.filter(o => getal(x[o + ":g"]) > 0).map(o => [o, getal(x[o + ":g"])]))];
+        })),                                          // vijfminutenvak → onderwerp → aantal goede antwoorden
         perOnderwerp: Object.fromEntries(ONDERWERPEN.map(o => [o, {
           geopend: getal(ow[o + ":geopend"]),
           goed: getal(ow[o + ":goed"]),

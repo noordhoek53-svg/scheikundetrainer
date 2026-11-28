@@ -122,6 +122,10 @@ p{margin:0}
 .live{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line)}
 .live.on{background:var(--good)}
 .ksection{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.pbar{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.pbar-l{font-size:14px;font-weight:700;color:var(--muted)}
+.pbar .muted{font-size:14px;margin:0}
+.ptag{font-family:var(--font-body);font-size:15px;font-weight:700;color:var(--green);margin-left:8px}
 .kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:860px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -241,16 +245,16 @@ const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daa
 // Voorbeeld-tijdlijn: schooldagen druk, avonden wat, weekenden rustig, en drukker in de week voor een toets.
 // Per onderwerp, met een verschuiving door het jaar heen (eerst de eerste onderwerpen, later de laatste).
 function demoTijdlijn(){
-  const ow={}, kl={1:{},3:{}}, v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
+  const ow={}, gd={}, v5g={}, kl={1:{},3:{}}, v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
   let seed=7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  for(const k of [1,3]) for(const t of KLAS[k]) ow[t]={};
+  for(const k of [1,3]) for(const t of KLAS[k]){ ow[t]={}; gd[t]={}; }
   for(let t=Math.floor(start/UUR)*UUR;t<=nu;t+=UUR){ const d=new Date(t), wd=d.getDay(), hr=d.getHours(), toets=Math.abs(d-new Date(d.getFullYear(),10,26))<6*86400000?2.2:1, f=Math.min(1,(t-start)/(nu-start||1));
     const base= wd===0||wd===6 ? (hr>=11&&hr<=21?1.2:0) : hr>=8&&hr<=15 ? 6 : hr>=16&&hr<=21 ? 2.5 : 0;
     for(const k of [1,3]){ const ts=KLAS[k]; ts.forEach((o,i)=>{ const w=Math.exp(-Math.pow(i/(ts.length-1)-f,2)*6);
-      const n=Math.round(base*toets*(k===1?1.3:1)*w*(0.3+rnd()*1.4)); if(n>0){ const u=Math.floor(t/UUR); ow[o][u]=n; kl[k][u]=(kl[k][u]||0)+n; } }); } }
+      const n=Math.round(base*toets*(k===1?1.3:1)*w*(0.3+rnd()*1.4)); if(n>0){ const u=Math.floor(t/UUR); ow[o][u]=n; kl[k][u]=(kl[k][u]||0)+n; gd[o][u]=Math.round(n*(0.55+0.35*((i*37)%10)/10)); } }); } }
   const cur=Math.floor(nu/VIJF);
-  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of [1,3]) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; }
-  return {kl,ow,v5};
+  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of [1,3]) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; v5g[cur-i]=Object.fromEntries(Object.entries(x).map(([o,n])=>[o,Math.round(n*.7)])); }
+  return {kl,ow,v5,gd,v5g};
 }
 let view='lock', code='', D=null, demo=false, busy=false, err=null, lastOk=0, stale=false, timer=null, refreshing=false;
 
@@ -274,6 +278,10 @@ function normalize(r){
     tlo:r.tijdlijnPerOnderwerp&&typeof r.tijdlijnPerOnderwerp==='object' ? Object.fromEntries(Object.keys(TITEL).map(t=>[t,uurMap(r.tijdlijnPerOnderwerp[t])])) : null,
     tloSince:r.tijdlijnPerOnderwerpSinds?Number(r.tijdlijnPerOnderwerpSinds):null,
     v5:r.vijfMinuten&&typeof r.vijfMinuten==='object' ? vijfMap(r.vijfMinuten) : null,
+    // Goed per onderwerp per uur en per vijf minuten (sinds 28-11-2026). Fout = antwoorden − goed.
+    tg:r.goedPerUur&&typeof r.goedPerUur==='object' ? Object.fromEntries(Object.keys(TITEL).map(t=>[t,uurMap(r.goedPerUur[t])])) : null,
+    tgSince:r.goedSinds?Number(r.goedSinds):null,
+    v5g:r.vijfMinutenGoed&&typeof r.vijfMinutenGoed==='object' ? vijfMap(r.vijfMinutenGoed) : null,
     topics:Object.fromEntries(Object.keys(TITEL).map(t=>{ const x=po[t]||{}; return [t,{geopend:n(x.geopend),goed:n(x.goed),fout:n(x.fout)}]; })),
     roem:Array.isArray(r.roem) ? r.roem.filter(x=>x&&typeof x.naam==='string'&&typeof x.id==='string').map(x=>({id:x.id,naam:x.naam,t:n(x.t)})) : null
   };
@@ -351,17 +359,30 @@ function vLock(){
   </div>`;
 }
 
-function klasCard(k){
-  const K=D.klas[k];
-  const rows=KLAS[k].map(t=>{ const x=D.topics[t], n=x.goed+x.fout; return {t,x,n,p:n?Math.round(x.goed/n*100):null}; });
-  const scored=rows.filter(r=>r.n>=LAAG_MIN), low=scored.length>1? scored.reduce((a,b)=>b.p<a.p?b:a) : null;
+function klasCard(k,now){
+  const K=D.klas[k], alles=periode==='alles';
+  const rows=KLAS[k].map(t=>{ const x=periodeCijfers(t,now); return {t,x,n:x.n,p:x.bekend?Math.round(x.goed/x.bekend*100):null}; });
+  const scored=rows.filter(r=>r.x.bekend>=LAAG_MIN), low=scored.length>1? scored.reduce((a,b)=>b.p<a.p?b:a) : null;
+  const sn=rows.reduce((a,r)=>a+r.n,0), sg=rows.reduce((a,r)=>a+r.x.goed,0), sb=rows.reduce((a,r)=>a+r.x.bekend,0), sp=sb?Math.round(sg/sb*100):null;
+  const fig = alles
+    ? `<div><b data-count="${K.keuzes}">${nf(K.keuzes)}</b><span>keer gekozen met de klasknop</span></div><div><b data-count="${K.browsers}">${nf(K.browsers)}</b><span>browsers, naar schatting</span></div>`
+    : `<div><b data-count="${sn}">${nf(sn)}</b><span>eerste ${sn===1?'antwoord':'antwoorden'} ${PNAAM[periode]}</span></div><div><b>${sp==null?'–':sp+'%'}</b><span>goed bij de eerste poging</span></div>`;
+  const sub=r=>{
+    const x=r.x;
+    if(alles) return `${nf(x.geopend)} keer geopend. Eerste antwoorden: ${nf(x.goed)} goed en ${nf(x.fout)} fout.`;
+    if(!r.n) return `Niet geoefend ${PNAAM[periode]}.`;
+    const a=`${nf(r.n)} eerste ${r.n===1?'antwoord':'antwoorden'}`;
+    if(x.bekend===r.n) return `${a}: ${nf(x.goed)} goed en ${nf(x.fout)} fout.`;
+    if(!x.bekend) return `${a}. Goed of fout is van deze antwoorden nog niet bekend.`;
+    return `${a}. Van ${nf(x.bekend)} is bekend: ${nf(x.goed)} goed en ${nf(x.fout)} fout.`;
+  };
   return `<section class="kcard" aria-labelledby="kh${k}">
     <h2 class="section-h" id="kh${k}">${KLAS_NAME[k]}</h2>
-    <div class="kfig"><div><b data-count="${K.keuzes}">${nf(K.keuzes)}</b><span>keer gekozen met de klasknop</span></div><div><b data-count="${K.browsers}">${nf(K.browsers)}</b><span>browsers, naar schatting</span></div></div>
+    <div class="kfig">${fig}</div>
     <ul class="meters">${rows.map(r=>`<li class="meter-row">
       <div class="mtop"><span class="mname">${h(TITEL[r.t])}</span>${low&&low.t===r.t?'<span class="pill bad">laagste score</span>':''}<span class="mpct">${r.p==null?'–':r.p+'%'}</span></div>
-      <div class="meter" role="img" aria-label="${h(TITEL[r.t])}: ${r.p==null?'nog geen antwoorden':r.p+' procent goed bij de eerste poging'}" title="${r.p==null?'Nog geen antwoorden':`${r.p}% goed: ${nf(r.x.goed)} goed en ${nf(r.x.fout)} fout`}"><i style="width:${r.p||0}%"></i></div>
-      <p class="msub">${nf(r.x.geopend)} keer geopend. Eerste antwoorden: ${nf(r.x.goed)} goed en ${nf(r.x.fout)} fout.</p>
+      <div class="meter" role="img" aria-label="${h(TITEL[r.t])}: ${r.p==null?'geen goed of fout bekend':r.p+' procent goed bij de eerste poging'}" title="${r.p==null?'Geen goed of fout bekend':`${r.p}% goed: ${nf(r.x.goed)} goed en ${nf(r.x.fout)} fout`}"><i style="width:${r.p||0}%"></i></div>
+      <p class="msub">${sub(r)}</p>
     </li>`).join('')}</ul>
   </section>`;
 }
@@ -374,12 +395,14 @@ function klasCard(k){
    Elk onderwerp heeft een vaste kleur (--c1 t/m --c7, in de volgorde van KLAS). Antwoorden van vóór
    de telling per onderwerp tellen mee in grijs (--c0) als "onderwerp onbekend". */
 const UUR=3600000, VIJF=300000, VIJF_VAKKEN=12;
-const RANGES=[['uur','Afgelopen uur'],['dag','Vandaag'],['week','7 dagen'],['maand','30 dagen'],['jaar','Schooljaar']];
+const RANGES=[['uur','Afgelopen uur'],['dag','Vandaag'],['week','7 dagen'],['maand','30 dagen'],['jaar','Schooljaar'],['alles','Alles']];
+const PNAAM={uur:'het afgelopen uur',dag:'vandaag',week:'de afgelopen 7 dagen',maand:'de afgelopen 30 dagen',jaar:'dit schooljaar',alles:'sinds het begin'};
 const PER={uur:'vijf minuten',dag:'uur',week:'dag',maand:'dag',jaar:'week'};
 const NU_BEZIG={uur:'het vak van vijf minuten',dag:'het uur',week:'de dag',maand:'de dag',jaar:'de week'};
 const KOP={uur:'Tijd',dag:'Uur',week:'Dag',maand:'Dag',jaar:'Week'};
 const ONBEKEND='Onderwerp onbekend (oudere telling)';
-let range='week';
+// periode: de keuze bovenaan, geldt voor de hele pagina. range: de indeling van de grafiek (bij "Alles" het schooljaar per week).
+let periode='dag', range='dag';
 function uurMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ const n=Math.round(Number(o[k])); if(/^\d+$/.test(k)&&n>0) m[k]=n; } return m; }
 function vijfMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ if(!/^\d+$/.test(k)) continue; const x=o[k]||{}, r={}; for(const t in TITEL){ const n=Math.round(Number(x[t])); if(n>0) r[t]=n; } m[k]=r; } return m; }
 const kleur=(k,t)=>`var(--c${KLAS[k].indexOf(t)+1})`;
@@ -434,6 +457,23 @@ function tickLbl(b,i,n){
 function niceMax(v){ const st=v/4; if(st<=1) return 4; const p=Math.pow(10,Math.floor(Math.log10(st))), f=st/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p*4; }
 // Onderwerpen van één vakje, van veel naar weinig (voor tabel en tooltip)
 function delen(k,b){ const l=KLAS[k].filter(t=>b.per[t]).map(t=>({t,n:b.per[t],c:kleur(k,t),naam:TITEL[t]})); if(b.rest) l.push({t:'',n:b.rest,c:'var(--c0)',naam:ONBEKEND}); return l.sort((a,c)=>c.n-a.n); }
+/* Cijfers per onderwerp voor de gekozen periode.
+   n: eerste antwoorden in de periode (uit de tijdlijn per onderwerp).
+   goed/fout: alleen voor uren (of vakken van vijf minuten) waarin goed al werd bijgehouden (sinds goedSinds);
+   bekend = goed + fout. Het uur waarin de telling begon telt niet mee, omdat dat uur maar half is geteld.
+   Bij "Alles" de gewone tellers sinds het begin. */
+function periodeCijfers(t,now){
+  if(periode==='alles'){ const x=D.topics[t]; return {n:x.goed+x.fout,goed:x.goed,fout:x.fout,bekend:x.goed+x.fout,geopend:x.geopend}; }
+  const bs=buckets(now); let n=0, goed=0, bekend=0;
+  if(periode==='uur'){
+    const v=D.v5||{}, vg=D.v5g||{}, start=D.tgSince?Math.floor(D.tgSince/VIJF)+1:Infinity;
+    for(const b of bs){ const a=(v[b.slot]||{})[t]||0; n+=a; if(D.v5g&&b.slot>=start){ bekend+=a; goed+=Math.min(a,(vg[b.slot]||{})[t]||0); } }
+  } else {
+    const m=(D.tlo&&D.tlo[t])||{}, g=(D.tg&&D.tg[t])||{}, s=bs[0].s, e=bs[bs.length-1].e, start=D.tgSince?Math.floor(D.tgSince/UUR)+1:Infinity;
+    for(const u in m){ const ts=+u*UUR; if(ts<s||ts>=e) continue; n+=m[u]; if(D.tg&&+u>=start){ bekend+=m[u]; goed+=Math.min(m[u],g[u]||0); } }
+  }
+  return {n,goed,fout:bekend-goed,bekend,geopend:null};
+}
 function tlCard(k,ser){
   const tot=ser.reduce((a,b)=>a+b.n,0), top=ser.reduce((a,b)=>b.n>a.n?b:a,ser[0]);
   const som={}; for(const t of KLAS[k]) som[t]=ser.reduce((a,b)=>a+b.per[t],0);
@@ -453,15 +493,13 @@ function tlCard(k,ser){
 }
 function tlSection(){
   if(!D.tl) return `<div class="ksection"><h2 class="section-h">Activiteit over tijd</h2><p class="demo-note"><span><strong>Nog geen tijdlijn.</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per uur.</span></p></div>`;
-  const seg=`<div class="seg" role="group" aria-label="Periode">${RANGES.map(([v,l])=>`<button type="button" data-act="range" data-arg="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div>`;
   const oud=(range==='uur'?!D.v5:!D.tlo);
   const now=demo?Date.now():(lastOk||Date.now()), s1=series(1,now), s3=series(3,now);
   TL={1:s1,3:s3,ymax:niceMax(Math.max(1,...s1.map(b=>b.n),...s3.map(b=>b.n)))};
   const sinds=D.tloSince||D.tlSince;
   return `<div class="ksection tl">
-    <h2 class="section-h">Activiteit over tijd</h2>
-    <p class="muted">${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Beide klassen hebben dezelfde schaal.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
-    ${seg}
+    <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
+    <p class="muted">${periode==='alles'?'Bij "Alles" toont de grafiek het schooljaar. ':''}${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Beide klassen hebben dezelfde schaal.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
     ${oud?`<p class="demo-note"><span><strong>${range==='uur'?'Nog geen cijfers per vijf minuten.':'Nog geen kleuren per onderwerp.'}</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per onderwerp${range==='uur'?' en per vijf minuten':''}.</span></p>`:''}
     ${!oud&&range!=='uur'&&D.tloSince&&D.tlSince&&D.tloSince-D.tlSince>3600000?`<p class="muted">Kleuren per onderwerp sinds ${fmtDate(D.tloSince)}. Daarvoor is alleen het totaal bekend (grijs).</p>`:''}
   </div>
@@ -503,8 +541,29 @@ function drawCharts(){
 }
 let rsz=null; window.addEventListener('resize',()=>{ clearTimeout(rsz); rsz=setTimeout(drawCharts,150); });
 
+// Uitleg onder de periodeknoppen: sinds wanneer goed en fout per periode bekend zijn
+function goedNote(){
+  if(periode==='alles') return `<p class="muted">Alle tellers sinds het begin${D.since?` (${fmtDate(D.since)})`:''}.</p>`;
+  if(!D.tg) return `<p class="muted">Aantal antwoorden per periode is bekend. Goed en fout per periode nog niet: zet de nieuwe api/activiteit.mjs in je Vercel-project.</p>`;
+  if(!D.tgSince) return `<p class="muted">Goed en fout per periode worden bijgehouden zodra de eerste leerling de app opent.</p>`;
+  const vanaf=(Math.floor(D.tgSince/UUR)+1)*UUR;
+  return demo ? '' : `<p class="muted">Goed en fout per periode zijn bekend vanaf ${fmtDate(vanaf)} ${fmtTime(vanaf)}. Van eerdere antwoorden is alleen het aantal bekend.</p>`;
+}
 function vDash(){
-  const tot=D.goed+D.fout, pct=tot?Math.round(D.goed/tot*100):null;
+  const now=demo?Date.now():(lastOk||Date.now()), alles=periode==='alles';
+  // Kerncijfers voor de gekozen periode. Bij "Alles" de totalen sinds het begin.
+  let tot=D.goed+D.fout, goed=D.goed, fout=D.fout, bekend=tot;
+  if(!alles){
+    tot=0; goed=0; bekend=0;
+    for(const k of [1,3]){ const ser=series(k,now); tot+=ser.reduce((a,b)=>a+b.n,0); }
+    for(const t in TITEL){ const x=periodeCijfers(t,now); goed+=x.goed; bekend+=x.bekend; }
+    fout=bekend-goed;
+  }
+  const pct=bekend?Math.round(goed/bekend*100):null;
+  const ptag=`<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span>`;
+  const pbar=`<div class="pbar"><span class="pbar-l" id="pbar-l">Periode</span>
+    <div class="seg" role="group" aria-labelledby="pbar-l">${RANGES.map(([v,l])=>`<button type="button" data-act="periode" data-arg="${v}" aria-pressed="${periode===v}">${l}</button>`).join('')}</div>
+    ${goedNote()}</div>`;
   const note = demo
     ? `<div class="demo-note"><p><strong>Voorbeeldcijfers.</strong> Dit zijn geen echte gegevens. De server was niet bereikbaar, dus je ziet alleen hoe het overzicht eruitziet.</p><button class="linkbtn" type="button" data-act="lock">Terug naar het codescherm</button></div>`
     : stale ? `<p class="demo-note" role="status"><span><strong>Verversen lukt nu niet.</strong> Je ziet de stand van ${fmtTime(lastOk)}.</span></p>` : '';
@@ -517,14 +576,15 @@ function vDash(){
     <div class="dtitle"><h1 class="title-l">Docentenpagina</h1><p class="muted">${D.since?`Gegevens sinds ${fmtDate(D.since)}. `:''}Bijgewerkt om ${fmtTime(demo?Date.now():lastOk)}. Ververst elke 2 minuten.</p></div>
   </div>
   ${note}
+  ${pbar}
   <div class="kpis">
     <div class="kpi"><span class="kl"><i class="live${D.active?' on':''}"></i>Nu actief</span><b>${nf(D.active)}</b><span class="ks">browsers in de afgelopen 2,5 minuut</span></div>
-    <div class="kpi"><span class="kl">Browsers</span>${D.browsers==null?'<b>–</b><span class="ks">nog niet beschikbaar</span>':`<b data-count="${D.browsers}">${nf(D.browsers)}</b><span class="ks">verschillende browsers, naar schatting. ${nf(D.visits)} bezoeken.</span>`}</div>
-    <div class="kpi"><span class="kl">Eerste antwoorden</span><b data-count="${tot}">${nf(tot)}</b><span class="ks">${nf(D.goed)} goed en ${nf(D.fout)} fout</span></div>
-    <div class="kpi"><span class="kl">Goed bij eerste poging</span><b>${pct==null?'–':`<span data-count="${pct}">${pct}</span>%`}</b><span class="ks">van alle eerste antwoorden</span></div>
+    <div class="kpi"><span class="kl">Browsers</span>${D.browsers==null?'<b>–</b><span class="ks">nog niet beschikbaar</span>':`<b data-count="${D.browsers}">${nf(D.browsers)}</b><span class="ks">verschillende browsers, naar schatting, sinds het begin. ${nf(D.visits)} bezoeken.</span>`}</div>
+    <div class="kpi"><span class="kl">Eerste antwoorden</span><b data-count="${tot}">${nf(tot)}</b><span class="ks">${PNAAM[periode]}${bekend?`: ${nf(goed)} goed en ${nf(fout)} fout${bekend<tot?` (van ${nf(bekend)} bekend)`:''}`:tot?'. Goed of fout nog niet bekend.':''}</span></div>
+    <div class="kpi"><span class="kl">Goed bij eerste poging</span><b>${pct==null?'–':`<span data-count="${pct}">${pct}</span>%`}</b><span class="ks">${alles?'van alle eerste antwoorden':PNAAM[periode]}</span></div>
   </div>
-  <div class="ksection"><h2 class="section-h">Per klas en onderwerp</h2>${splitNote}</div>
-  ${D.split?`<div class="kgrid">${klasCard(1)}${klasCard(3)}</div>`:''}
+  <div class="ksection"><h2 class="section-h">Per klas en onderwerp${ptag}</h2>${alles?splitNote:''}</div>
+  ${D.split?`<div class="kgrid">${klasCard(1,now)}${klasCard(3,now)}</div>`:''}
   ${tlSection()}
   ${roemSection()}
   <p class="privacy">Eén leerling kan op meerdere apparaten of in meerdere browsers meetellen. De app gebruikt een willekeurige browsercode en stuurt geen naam en geen ingevuld antwoord mee.</p>`;
@@ -618,8 +678,8 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
-  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
-  if(el.dataset.act==='range'){ range=el.dataset.arg; render(false); }
+  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.goedPerUur=x.gd; DEMO.vijfMinutenGoed=x.v5g; DEMO.goedSinds=DEMO.sinds; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
+  if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); }
   if(el.dataset.act==='lock'){ demo=false; D=null; show('lock'); }
   if(el.dataset.act==='roemVraag'){ roemVraag=el.dataset.arg; roemFout=null; render(false); const b=document.querySelector('[data-act="roemJa"]'); if(b) b.focus({preventScroll:true}); }
   if(el.dataset.act==='roemNee'){ roemVraag=null; render(false); }
