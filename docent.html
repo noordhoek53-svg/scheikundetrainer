@@ -18,7 +18,7 @@
 <meta name="robots" content="noindex">
 <style>
 /* Docentenpagina van Physics (Scheikunde en Natuurkunde op het Zaanlands). Zelfde huisstijl als de app, met een bredere kolom (max 1000px).
-   De cijfers komen van /api/activiteit; de docentcode gaat mee in de kop "x-docentcode". */
+   De cijfers komen van /api/activiteit; de sessie (eigen login) gaat mee in de kop "x-sessie", of de oude docentcode in "x-docentcode". */
 :root{
   --bg:#EDF3EE; --surface:#FFFFFF; --surface-2:#E1EBE4; --ink:#0F2A1F; --muted:#4A6257; --line:#CCDBD2;
   --green:#147A49; --green-ink:#FFFFFF; --green-soft:#D3EDDC; --head-bg:#0D3B27; --head-ink:#EAF6EE; --head-muted:#A9CDB9;
@@ -94,6 +94,14 @@ p{margin:0}
 .typein input{flex:1 1 200px;min-width:0;min-height:60px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:24px;font-weight:700;padding:0 16px;letter-spacing:.02em}
 .typein input:focus{border-color:var(--green);outline:none}
 .typein .btn{flex:1 1 140px}
+.loginform{display:flex;flex-direction:column;gap:12px;align-self:stretch}
+.loginform label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:700;color:var(--muted)}
+.loginform input{min-height:56px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;font-weight:700;padding:0 16px}
+.loginform input:focus{border-color:var(--green);outline:none}
+.loginform .btn{align-self:stretch}
+.wiebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px;color:var(--muted)}
+.wiebar b{color:var(--ink)}
+.wiebar .linkbtn,.wiebar a.linkbtn{min-height:40px;display:inline-flex;align-items:center;padding:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Codescherm */
@@ -223,7 +231,9 @@ details.tbl .scroll{max-height:260px;overflow:auto}
 <script>
 'use strict';
 /* Docentenpagina. De cijfers komen van /api/activiteit (zie api/activiteit.mjs).
-   De docentcode blijft alleen in het geheugen van deze pagina en wordt nergens opgeslagen.
+   Inloggen met je eigen gebruikersnaam en wachtwoord (beheer op /admin). Je ziet alleen de klassen die de beheerder voor je aanzette;
+   de server stuurt ook alleen die cijfers. De sessiecode staat in sessionStorage van dit tabblad (weg als je het tabblad sluit).
+   De oude gedeelde docentcode blijft alleen in het geheugen van deze pagina, zolang de beheerder hem niet uitzet.
    Zolang de pagina zichtbaar is, ververst het overzicht elke 2 minuten (zuinig met de database).
    Is het tabblad verborgen, dan wordt er niet ververst. Kom je terug, dan alleen als de stand ouder is dan 2 minuten.
    De app stuurt antwoorden elke minuut in één keer, dus de cijfers lopen hooguit een paar minuten achter. */
@@ -233,7 +243,11 @@ const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',ato
   ion4:'Ionen: namen en formules',ion5:'Ionen: namen en formules',zb5:'Zuren en basen'};
 const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3'],4:['ion4'],5:['ion5','zb5']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
-const KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
+const ALLE_KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
+let KLASSEN=ALLE_KLASSEN.slice();   // de klassen die deze docent mag zien (komt van de server)
+const SESSIE_SLEUTEL='stoftrainer-sessie';
+const leesSessie=()=>{ try{ return sessionStorage.getItem(SESSIE_SLEUTEL)||''; }catch(e){ return ''; } };
+const bewaarSessie=v=>{ try{ if(v) sessionStorage.setItem(SESSIE_SLEUTEL,v); else sessionStorage.removeItem(SESSIE_SLEUTEL); }catch(e){} };
 const ICON={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
@@ -247,18 +261,18 @@ const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daa
 // Voorbeeld-tijdlijn: schooldagen druk, avonden wat, weekenden rustig, en drukker in de week voor een toets.
 // Per onderwerp, met een verschuiving door het jaar heen (eerst de eerste onderwerpen, later de laatste).
 function demoTijdlijn(){
-  const ow={}, gd={}, v5g={}, kl=Object.fromEntries(KLASSEN.map(k=>[k,{}])), v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
+  const ow={}, gd={}, v5g={}, kl=Object.fromEntries(ALLE_KLASSEN.map(k=>[k,{}])), v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
   let seed=7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  for(const k of KLASSEN) for(const t of KLAS[k]){ ow[t]={}; gd[t]={}; }
+  for(const k of ALLE_KLASSEN) for(const t of KLAS[k]){ ow[t]={}; gd[t]={}; }
   for(let t=Math.floor(start/UUR)*UUR;t<=nu;t+=UUR){ const d=new Date(t), wd=d.getDay(), hr=d.getHours(), toets=Math.abs(d-new Date(d.getFullYear(),10,26))<6*86400000?2.2:1, f=Math.min(1,(t-start)/(nu-start||1));
     const base= wd===0||wd===6 ? (hr>=11&&hr<=21?1.2:0) : hr>=8&&hr<=15 ? 6 : hr>=16&&hr<=21 ? 2.5 : 0;
-    for(const k of KLASSEN){ const ts=KLAS[k]; ts.forEach((o,i)=>{ const w=ts.length>1?Math.exp(-Math.pow(i/(ts.length-1)-f,2)*6):1;
+    for(const k of ALLE_KLASSEN){ const ts=KLAS[k]; ts.forEach((o,i)=>{ const w=ts.length>1?Math.exp(-Math.pow(i/(ts.length-1)-f,2)*6):1;
       const n=Math.round(base*toets*(k===1?1.3:1)*w*(0.3+rnd()*1.4)); if(n>0){ const u=Math.floor(t/UUR); ow[o][u]=n; kl[k][u]=(kl[k][u]||0)+n; gd[o][u]=Math.round(n*(0.55+0.35*((i*37)%10)/10)); } }); } }
   const cur=Math.floor(nu/VIJF);
-  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of KLASSEN) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; v5g[cur-i]=Object.fromEntries(Object.entries(x).map(([o,n])=>[o,Math.round(n*.7)])); }
+  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of ALLE_KLASSEN) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; v5g[cur-i]=Object.fromEntries(Object.entries(x).map(([o,n])=>[o,Math.round(n*.7)])); }
   return {kl,ow,v5,gd,v5g};
 }
-let view='lock', code='', D=null, demo=false, busy=false, err=null, lastOk=0, stale=false, timer=null, refreshing=false;
+let view=leesSessie()?'laden':'lock', code='', sessie=leesSessie(), wie=null, modus='login', D=null, demo=false, busy=false, err=null, lastOk=0, stale=false, timer=null, refreshing=false;
 
 function h(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const nf=n=>Number(n).toLocaleString('nl-NL');
@@ -269,7 +283,11 @@ const fmtTime=ms=>new Date(ms).toLocaleTimeString('nl-NL',{hour:'2-digit',minute
 function normalize(r){
   const n=v=>{ const x=Number(v); return Number.isFinite(x)&&x>0?Math.round(x):0; };
   const pk=r.perKlas||{}, po=r.perOnderwerp||{};
+  // Alleen de klassen die de server meestuurt (oudere server zonder "klassen": alle)
+  KLASSEN = Array.isArray(r.klassen) ? ALLE_KLASSEN.filter(k=>r.klassen.map(String).includes(String(k))) : ALLE_KLASSEN.slice();
+  if(!KLASSEN.length) KLASSEN=ALLE_KLASSEN.slice();
   return {
+    beperkt:!!r.beperkt, wie:r.wie&&typeof r.wie==='object'?{rol:String(r.wie.rol||''),naam:typeof r.wie.naam==='string'?r.wie.naam:''}:null,
     active:n(r.nuActief), goed:n(r.goed), fout:n(r.fout), visits:n(r.bezoeken),
     browsers:r.browsers==null?null:n(r.browsers),
     since:r.sinds?Number(r.sinds):null, splitSince:r.uitsplitsingSinds?Number(r.uitsplitsingSinds):null,
@@ -290,39 +308,73 @@ function normalize(r){
 }
 
 // status 0 betekent: geen antwoord van het telsysteem (geen server, geen internet of een andere pagina)
-async function haal(c){
+// Kop voor de server: de sessie van je eigen login, of de oude docentcode
+const authKop=()=>sessie?{'x-sessie':sessie}:{'x-docentcode':code};
+async function haal(){
   let r;
-  try{ r=await fetch(API,{headers:{'x-docentcode':c},cache:'no-store',credentials:'same-origin'}); }
+  try{ r=await fetch(API,{headers:authKop(),cache:'no-store',credentials:'same-origin'}); }
   catch(e){ return {status:0}; }
   let body=null; try{ body=await r.json(); }catch(e){}
   if(!body || typeof body!=='object' || Array.isArray(body)) return {status:0};
   if(r.ok) return 'goed' in body ? {status:200,body} : {status:0};
+  return {status:r.status, fout:typeof body.fout==='string'?body.fout:'', wacht:Number.isFinite(body.wachtSeconden)?body.wachtSeconden:0, over:Number.isFinite(body.pogingenOver)?body.pogingenOver:null, codeUit:!!body.codeUit};
+}
+// Inloggen met gebruikersnaam en wachtwoord. Geeft een sessie terug (of een foutmelding zoals bij de docentcode).
+async function login(gebruiker,wachtwoord){
+  let r, body=null;
+  try{ r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({soort:'login',gebruiker,wachtwoord}),cache:'no-store',credentials:'same-origin'}); body=await r.json(); }
+  catch(e){ return {status:0}; }
+  if(!body || typeof body!=='object') return {status:0};
+  if(r.ok) return typeof body.sessie==='string' ? {status:200,sessie:body.sessie} : {status:0};
   return {status:r.status, fout:typeof body.fout==='string'?body.fout:'', wacht:Number.isFinite(body.wachtSeconden)?body.wachtSeconden:0, over:Number.isFinite(body.pogingenOver)?body.pogingenOver:null};
 }
+async function uitloggen(){
+  const s=sessie; stopTimer(); sessie=''; bewaarSessie(''); code=''; D=null; wie=null; err=null; modus='login'; show('lock');
+  if(s){ try{ await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-sessie':s},body:JSON.stringify({soort:'uitlog'}),credentials:'same-origin'}); }catch(e){} }
+}
+// Bij het openen: is er nog een sessie in dit tabblad, dan meteen het overzicht
+async function hervat(){
+  const res=await haal();
+  if(res.status===200){ D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); return; }
+  if(res.status===401){ sessie=''; bewaarSessie(''); }
+  else if(res.status!==0) sessie='';
+  err = res.status===0 ? {msg:'De server is niet bereikbaar. Probeer het zo nog eens.'} : res.status===401 ? null : {msg:res.fout||'Er ging iets mis. Log opnieuw in.'};
+  view='lock'; render(true);
+}
 
-async function unlock(c){
+async function unlock(c,gebruiker,wachtwoord){
   if(busy) return;
   busy=true; err=null;
   const btn=document.querySelector('#lockform .btn'); if(btn){ btn.disabled=true; btn.textContent='Even geduld…'; }
   const old=document.querySelector('.lock-err'); if(old) old.remove();
-  const res=await haal(c);
+  let res;
+  if(gebruiker!=null){
+    res=await login(gebruiker,wachtwoord);
+    if(res.status===200){ sessie=res.sessie; bewaarSessie(sessie); code=''; res=await haal(); }
+  } else { sessie=''; code=c; res=await haal(); }
   busy=false;
-  if(res.status===200){ code=c; D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); return; }
+  if(res.status===200){ D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); return; }
+  code='';
   if(res.status===429){ err=null; render(false); bevries(res.wacht||60); return; }
-  err = res.status===401 ? {msg:'Deze docentcode klopt niet.'+(res.over?` Nog ${res.over} ${res.over===1?'poging':'pogingen'}.`:'')}
+  const pogingen=res.over?` Nog ${res.over} ${res.over===1?'poging':'pogingen'}.`:'';
+  err = res.codeUit ? {msg:res.fout}
+      : res.status===401 && gebruiker!=null ? {msg:'Gebruikersnaam of wachtwoord klopt niet.'+pogingen}
+      : res.status===401 ? {msg:'Deze docentcode klopt niet.'+pogingen}
       : res.status===0 ? {msg:'De server is niet bereikbaar. Open deze pagina via je eigen website.',unreachable:true}
       : {msg:res.fout||'Er ging iets mis. Probeer het zo nog eens.'};
   render(false);
 }
 
 async function refresh(){
-  if(view!=='dash' || demo || !code || document.hidden || refreshing) return;
+  if(view!=='dash' || demo || (!code && !sessie) || document.hidden || refreshing) return;
   refreshing=true;
-  const res=await haal(code);
+  const res=await haal();
   refreshing=false;
   if(view!=='dash' || demo) return;
   if(res.status===200){ D=normalize(res.body); lastOk=Date.now(); stale=false; render(false); }
-  else if(res.status===401){ stopTimer(); code=''; D=null; err={msg:'De docentcode is veranderd. Vul de nieuwe code in.'}; show('lock'); }
+  else if(res.status===401){ stopTimer(); D=null;
+    err={msg: sessie ? 'Je bent uitgelogd. Je login is verlopen of door de beheerder gewijzigd. Log opnieuw in.' : res.codeUit ? res.fout : 'De docentcode is veranderd. Vul de nieuwe code in.'};
+    if(sessie){ sessie=''; bewaarSessie(''); modus='login'; } code=''; show('lock'); }
   else { stale=true; render(false); }
 }
 // Te veel foute pogingen: de hele pagina bevriest, met een aftelling. De server houdt dit ook bij.
@@ -332,7 +384,7 @@ function bevries(sec){
   document.querySelectorAll('body > *:not(.freeze)').forEach(el=>{ el.inert=true; el.setAttribute('aria-hidden','true'); });
   let f=document.querySelector('.freeze');
   if(!f){ f=document.createElement('div'); f.className='freeze'; f.setAttribute('role','alertdialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-labelledby','freeze-h');
-    f.innerHTML='<div class="freeze-card" tabindex="-1"><h2 id="freeze-h">Even wachten</h2><div class="freeze-tijd" aria-live="off"></div><p>Te veel foute pogingen met de docentcode. Daarna kun je het opnieuw proberen.</p></div>';
+    f.innerHTML='<div class="freeze-card" tabindex="-1"><h2 id="freeze-h">Even wachten</h2><div class="freeze-tijd" aria-live="off"></div><p>Te veel foute pogingen. Daarna kun je het opnieuw proberen.</p></div>';
     document.body.appendChild(f); }
   f.querySelector('.freeze-card').focus();
   const tik=()=>{
@@ -340,7 +392,7 @@ function bevries(sec){
     f.querySelector('.freeze-tijd').textContent=Math.floor(over/60)+':'+String(over%60).padStart(2,'0');
     if(over<=0){ clearInterval(freezeTimer); freezeTimer=null; f.remove();
       document.querySelectorAll('body > *').forEach(el=>{ el.inert=false; el.removeAttribute('aria-hidden'); });
-      const inp=document.getElementById('dcode'); if(inp){ inp.value=''; inp.focus({preventScroll:true}); } }
+      const inp=document.getElementById(modus==='code'?'dcode':'dwachtwoord'); if(inp){ inp.value=''; inp.focus({preventScroll:true}); } }
   };
   if(freezeTimer) clearInterval(freezeTimer);
   tik(); freezeTimer=setInterval(tik,250);
@@ -351,12 +403,24 @@ function startTimer(){ stopTimer(); timer=setInterval(refresh,VERVERS_MS); }
 function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
 
 function vLock(){
+  if(view==='laden') return `<div class="panel dlock"><span class="tile" aria-hidden="true">${ICON.lock}</span><h1 class="title-l">Docentenpagina</h1><p class="lead" role="status">Even geduld…</p></div>`;
+  const form = modus==='code'
+    ? `<p class="lead">Vul de gedeelde docentcode in om het overzicht te openen.</p>
+    <form class="typein" id="lockform" data-form="code" autocomplete="off"><label class="vh" for="dcode">Docentcode</label><input id="dcode" type="password" placeholder="Docentcode" autocomplete="off"><button class="btn" type="submit">Open overzicht</button></form>
+    <button class="linkbtn" type="button" data-act="modus" data-arg="login">Inloggen met gebruikersnaam en wachtwoord</button>`
+    : `<p class="lead">Log in met de gebruikersnaam en het wachtwoord die je van de beheerder kreeg.</p>
+    <form class="loginform" id="lockform" data-form="login">
+      <label for="dgebruiker">Gebruikersnaam<input id="dgebruiker" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"></label>
+      <label for="dwachtwoord">Wachtwoord<input id="dwachtwoord" type="password" autocomplete="current-password" maxlength="200"></label>
+      <button class="btn" type="submit">Inloggen</button>
+    </form>
+    <p class="muted">Wachtwoord vergeten? Vraag de beheerder om een nieuw wachtwoord.</p>
+    <button class="linkbtn" type="button" data-act="modus" data-arg="code">Ik heb de gedeelde docentcode</button>`;
   return `<a class="back" href="./">${ICON.back}Naar de app</a>
   <div class="panel dlock">
     <span class="tile" aria-hidden="true">${ICON.lock}</span>
     <h1 class="title-l">Docentenpagina</h1>
-    <p class="lead">Vul je docentcode in om het overzicht te openen.</p>
-    <form class="typein" id="lockform" autocomplete="off"><label class="vh" for="dcode">Docentcode</label><input id="dcode" type="password" placeholder="Docentcode" autocomplete="off"><button class="btn" type="submit">Open overzicht</button></form>
+    ${form}
     ${err?`<div class="lock-err" role="alert"><p><strong>${h(err.msg)}</strong></p>${err.unreachable?'<button class="linkbtn" type="button" data-act="demo">Bekijk de indeling met voorbeeldcijfers</button>':''}</div>`:''}
   </div>`;
 }
@@ -558,10 +622,11 @@ function vDash(){
   if(!alles){
     tot=0; goed=0; bekend=0;
     for(const k of KLASSEN){ const ser=series(k,now); tot+=ser.reduce((a,b)=>a+b.n,0); }
-    for(const t in TITEL){ const x=periodeCijfers(t,now); goed+=x.goed; bekend+=x.bekend; }
+    for(const t of KLASSEN.flatMap(k=>KLAS[k])){ const x=periodeCijfers(t,now); goed+=x.goed; bekend+=x.bekend; }
     fout=bekend-goed;
   }
   const pct=bekend?Math.round(goed/bekend*100):null;
+  const kbSom=KLASSEN.reduce((a,k)=>a+D.klas[k].browsers,0);
   const ptag=`<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span>`;
   const pbar=`<div class="pbar"><span class="pbar-l" id="pbar-l">Periode</span>
     <div class="seg" role="group" aria-labelledby="pbar-l">${RANGES.map(([v,l])=>`<button type="button" data-act="periode" data-arg="${v}" aria-pressed="${periode===v}">${l}</button>`).join('')}</div>
@@ -577,11 +642,13 @@ function vDash(){
   <div class="dhead">
     <div class="dtitle"><h1 class="title-l">Docentenpagina</h1><p class="muted">${D.since?`Gegevens sinds ${fmtDate(D.since)}. `:''}Bijgewerkt om ${fmtTime(demo?Date.now():lastOk)}. Ververst elke 2 minuten.</p></div>
   </div>
+  ${wieBar()}
   ${note}
   ${pbar}
   <div class="kpis">
-    <div class="kpi"><span class="kl"><i class="live${D.active?' on':''}"></i>Nu actief</span><b>${nf(D.active)}</b><span class="ks">browsers in de afgelopen 2,5 minuut</span></div>
-    <div class="kpi"><span class="kl">Browsers</span>${D.browsers==null?'<b>–</b><span class="ks">nog niet beschikbaar</span>':`<b data-count="${D.browsers}">${nf(D.browsers)}</b><span class="ks">verschillende browsers, naar schatting, sinds het begin. ${nf(D.visits)} bezoeken.</span>`}</div>
+    <div class="kpi"><span class="kl"><i class="live${D.active?' on':''}"></i>Nu actief</span><b>${nf(D.active)}</b><span class="ks">browsers in de afgelopen 2,5 minuut${D.beperkt?', in de hele app':''}</span></div>
+    ${D.beperkt?`<div class="kpi"><span class="kl">Browsers</span><b data-count="${kbSom}">${nf(kbSom)}</b><span class="ks">kozen ${klasLijst()}, naar schatting, sinds het begin.</span></div>`
+    :`<div class="kpi"><span class="kl">Browsers</span>${D.browsers==null?'<b>–</b><span class="ks">nog niet beschikbaar</span>':`<b data-count="${D.browsers}">${nf(D.browsers)}</b><span class="ks">verschillende browsers, naar schatting, sinds het begin. ${nf(D.visits)} bezoeken.</span>`}</div>`}
     <div class="kpi"><span class="kl">Eerste antwoorden</span><b data-count="${tot}">${nf(tot)}</b><span class="ks">${PNAAM[periode]}${bekend?`: ${nf(goed)} goed en ${nf(fout)} fout${bekend<tot?` (van ${nf(bekend)} bekend)`:''}`:tot?'. Goed of fout nog niet bekend.':''}</span></div>
     <div class="kpi"><span class="kl">Goed bij eerste poging</span><b>${pct==null?'–':`<span data-count="${pct}">${pct}</span>%`}</b><span class="ks">${alles?'van alle eerste antwoorden':PNAAM[periode]}</span></div>
   </div>
@@ -590,6 +657,16 @@ function vDash(){
   ${tlSection()}
   ${roemSection()}
   <p class="privacy">Eén leerling kan op meerdere apparaten of in meerdere browsers meetellen. De app gebruikt een willekeurige browsercode en stuurt geen naam en geen ingevuld antwoord mee.</p>`;
+}
+
+// Wie er is ingelogd, met uitloggen (en voor de beheerder een link naar het beheer)
+const klasLijst=()=>{ const n=KLASSEN.map(String); return 'klas '+(n.length>1?n.slice(0,-1).join(', ')+' en '+n[n.length-1]:n[0]); };
+function wieBar(){
+  if(demo) return '';
+  const w=D.wie||{};
+  if(w.rol==='admin') return `<div class="wiebar"><span>Ingelogd als <b>${h(w.naam)}</b> (beheerder), je ziet alle klassen.</span><a class="linkbtn" href="admin">Collega's beheren</a><button class="linkbtn" type="button" data-act="uitlog">Uitloggen</button></div>`;
+  if(w.rol==='docent') return `<div class="wiebar"><span>Ingelogd als <b>${h(w.naam)}</b>. Je ziet ${klasLijst()}.</span><button class="linkbtn" type="button" data-act="uitlog">Uitloggen</button></div>`;
+  return `<div class="wiebar"><span>Geopend met de gedeelde docentcode.</span><button class="linkbtn" type="button" data-act="uitlog">Sluiten</button></div>`;
 }
 
 /* Wall of Fame van de 118-uitdaging: namen bekijken en verwijderen.
@@ -621,11 +698,11 @@ async function roemVoeg(naam,datum){
   if(demo){ D.roem.unshift({id:'d'+Date.now(),naam,t}); D.roem.sort((a,b)=>b.t-a.t); roemFout=null; render(false); return; }
   roemBezig='voeg'; roemFout=null; render(false);
   let b={}, status=0;
-  try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-docentcode':code},body:JSON.stringify({soort:'roemvoeg',naam,datum:t}),credentials:'same-origin'}); status=r.status; b=await r.json().catch(()=>({})); }
+  try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',...authKop()},body:JSON.stringify({soort:'roemvoeg',naam,datum:t}),credentials:'same-origin'}); status=r.status; b=await r.json().catch(()=>({})); }
   catch(e){}
   roemBezig=null;
   if(status===200 && b.item){ lastAdded=true; D.roem.unshift({id:b.item.id,naam:b.item.naam,t:b.item.t}); D.roem.sort((x,y)=>y.t-x.t); }
-  else roemFout = status===401 ? 'De docentcode klopt niet meer. Laad de pagina opnieuw.' : status===429 ? 'Even wachten: te veel foute pogingen met de docentcode.' : (b.fout||'Toevoegen lukte niet. Probeer het zo nog eens.');
+  else roemFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===429 ? 'Even wachten: te veel foute pogingen.' : (b.fout||'Toevoegen lukte niet. Probeer het zo nog eens.');
   render(false);
   if(!roemFout){ const i=document.getElementById('roemnaam'); if(i) i.focus({preventScroll:true}); }
 }
@@ -634,11 +711,11 @@ async function roemWeg(id){
   if(demo){ D.roem=D.roem.filter(x=>x.id!==id); roemVraag=null; render(false); return; }
   roemBezig=id; roemFout=null; render(false);
   let ok=false, status=0;
-  try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-docentcode':code},body:JSON.stringify({soort:'roemweg',id}),credentials:'same-origin'}); status=r.status; const b=await r.json().catch(()=>({})); ok=r.ok && 'verwijderd' in b; }
+  try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',...authKop()},body:JSON.stringify({soort:'roemweg',id}),credentials:'same-origin'}); status=r.status; const b=await r.json().catch(()=>({})); ok=r.ok && 'verwijderd' in b; }
   catch(e){}
   roemBezig=null; roemVraag=null;
   if(ok) D.roem=D.roem.filter(x=>x.id!==id);
-  else roemFout = status===401 ? 'De docentcode klopt niet meer. Laad de pagina opnieuw.' : status===429 ? 'Even wachten: te veel foute pogingen met de docentcode.' : 'Verwijderen lukte niet. Probeer het zo nog eens.';
+  else roemFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===429 ? 'Even wachten: te veel foute pogingen.' : 'Verwijderen lukte niet. Probeer het zo nog eens.';
   render(false);
 }
 
@@ -646,12 +723,13 @@ function render(fresh){
   const app=document.getElementById('app');
   app.classList.toggle('fresh',!!fresh);
   // Bij verversen: wat je in het toevoegformulier typte blijft staan
-  const keep=['roemnaam','roemdatum'].map(id=>{ const el=document.getElementById(id); return el?[id,el.value,document.activeElement===el]:null; }).filter(Boolean);
+  const keep=['roemnaam','roemdatum','dgebruiker'].map(id=>{ const el=document.getElementById(id); return el?[id,el.value,document.activeElement===el]:null; }).filter(Boolean);
   app.innerHTML = view==='dash' ? vDash() : vLock();
+  const lf=document.getElementById('lockform'); if(lf) lf.dataset.form=modus;
   keep.forEach(([id,v,f])=>{ const el=document.getElementById(id); if(el){ if(!(id==='roemnaam'&&!roemFout&&!roemBezig&&lastAdded)) el.value=v; if(f) el.focus({preventScroll:true}); } }); lastAdded=false;
   if(view==='dash') drawCharts();
   if(fresh) countUp(app);
-  if(view==='lock'){ const inp=document.getElementById('dcode'); if(inp) inp.focus({preventScroll:true}); }
+  if(view==='lock'){ const g=document.getElementById('dgebruiker'), inp=document.getElementById(modus==='code'?'dcode':g&&g.value?'dwachtwoord':'dgebruiker'); if(inp) inp.focus({preventScroll:true}); }
 }
 function show(v){ transition('fade',()=>{ view=v; render(true); window.scrollTo(0,0); }); }
 function transition(kind,fn){
@@ -674,6 +752,11 @@ function countUp(root){
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.dataset.form==='roemvoeg'){ const n=document.getElementById('roemnaam'), d=document.getElementById('roemdatum'); if(!n.value.trim()){ n.focus(); return; } roemVoeg(n.value,d&&d.value); return; }
+  if(e.target.dataset.form==='login'){
+    const g=document.getElementById('dgebruiker'), w=document.getElementById('dwachtwoord');
+    if(!g.value.trim()){ g.focus(); return; } if(!w.value){ w.focus(); return; }
+    unlock(null,g.value.trim(),w.value); return;
+  }
   const inp=document.getElementById('dcode'), v=inp?inp.value.trim():'';
   if(!v){ if(inp) inp.focus(); return; }
   unlock(v);
@@ -682,7 +765,9 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.goedPerUur=x.gd; DEMO.vijfMinutenGoed=x.v5g; DEMO.goedSinds=DEMO.sinds; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
   if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); }
-  if(el.dataset.act==='lock'){ demo=false; D=null; show('lock'); }
+  if(el.dataset.act==='lock'){ demo=false; D=null; KLASSEN=ALLE_KLASSEN.slice(); show('lock'); }
+  if(el.dataset.act==='modus'){ modus=el.dataset.arg; err=null; render(false); }
+  if(el.dataset.act==='uitlog') uitloggen();
   if(el.dataset.act==='roemVraag'){ roemVraag=el.dataset.arg; roemFout=null; render(false); const b=document.querySelector('[data-act="roemJa"]'); if(b) b.focus({preventScroll:true}); }
   if(el.dataset.act==='roemNee'){ roemVraag=null; render(false); }
   if(el.dataset.act==='roemJa') roemWeg(el.dataset.arg);
@@ -690,6 +775,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && (!lastOk || Date.now()-lastOk>=VERVERS_MS)) refresh(); });
 
 render(true);
+if(view==='laden') hervat();
 </script>
 
 </body>

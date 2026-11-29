@@ -6,7 +6,25 @@
 //   POST {soort:"onderwerp", onderwerp, browser}                  → onderwerp geopend +1
 //   POST {soort:"antwoord", goed:true|false, onderwerp, browser}  → goed of fout +1 (totaal en per onderwerp), browser actief
 //   POST {soort:"batch", browser, items:[...]}                    → alles hierboven in één keer (zie BATCH hieronder)
-//   GET  met kop "x-docentcode"                                   → de cijfers voor docent.html
+//   GET  met kop "x-sessie" (of "x-docentcode")                   → de cijfers voor docent.html (alleen de eigen klassen)
+//
+// LOGINS (sinds 29-11-2026): elke collega heeft een eigen gebruikersnaam en wachtwoord, en ziet
+// alleen de klassen (leerjaren) die de beheerder voor hem of haar aanzet.
+//   POST {soort:"login", gebruiker, wachtwoord}                   → {sessie, rol, naam, klassen}
+//   POST {soort:"uitlog"} met kop "x-sessie"                      → sessie weg
+//   POST {soort:"beheer", actie, ...} met kop "x-sessie" van de beheerder (admin.html):
+//        actie "lijst" | "voeg" {gebruiker, klassen, wachtwoord} | "klassen" {gebruiker, klassen}
+//              | "wachtwoord" {gebruiker, wachtwoord} | "weg" {gebruiker} | "code" {aan}
+// De beheerder logt in met ADMIN_GEBRUIKER en ADMIN_WACHTWOORD uit de omgevingsvariabelen van Vercel
+// (staat dus niet in de code). Beheerder ziet alle klassen.
+// Wachtwoorden van collega's worden alleen als scrypt-hash bewaard (met zout), nooit leesbaar.
+// Een sessie is een willekeurige code van 256 bits; in de database staat alleen een hash ervan.
+// Sessies vervallen vanzelf (docent na 12 uur, beheerder na 2 uur). Nieuw wachtwoord, klassen
+// gewijzigd of collega verwijderd: werkt meteen, oude sessies van die collega vervallen direct.
+// Foute logins tellen mee voor hetzelfde slot als de docentcode (zie 3. hieronder).
+// De oude gedeelde DOCENTCODE werkt nog (ziet alles), tot de beheerder hem uitzet op admin.html.
+// Nieuwe sleutels: stoftrainer:docenten (hash), stoftrainer:sessie:* (vervallen vanzelf),
+// stoftrainer:instelling:docentcode-uit. Bestaande tellers veranderen niet.
 //
 // BATCH (sinds 26-11-2026, om de database te sparen): de app verzamelt meldingen en stuurt ze
 // elke minuut samen op. items is een lijst met:
@@ -43,7 +61,8 @@
 // Oudere gegevens tellen alleen mee in de algemene totalen.
 //
 // Omgevingsvariabelen (Vercel → Settings → Environment Variables):
-//   DOCENTCODE                                  de code voor docent.html
+//   DOCENTCODE                                  de oude gedeelde code voor docent.html (mag weg)
+//   ADMIN_GEBRUIKER / ADMIN_WACHTWOORD          login van de beheerder (wachtwoord minstens 12 tekens)
 //   UPSTASH_REDIS_REST_URL / _TOKEN             of (via de Vercel-koppeling)
 //   KV_REST_API_URL / KV_REST_API_TOKEN
 //
@@ -67,7 +86,7 @@
 // Nieuwe sleutels staan onder "stoftrainer:limiet:" en "stoftrainer:slot:" en vervallen vanzelf.
 // Bestaande tellers worden door deze beveiliging niet aangeraakt.
 
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual, randomBytes, scrypt as scryptCb } from "node:crypto";
 
 const ACTIEF_MS = 150 * 1000;   // "Nu actief": antwoord in de laatste 2,5 minuut (de app stuurt elke minuut)
 const BATCH_MAX = 100, BATCH_TERUG_MS = 7 * 86400000;   // max. meldingen per batch; tijdstippen ouder dan 7 dagen worden "nu"
@@ -91,8 +110,12 @@ const K = {
   tijdGoedSinds: "stoftrainer:tijd-goed-sinds",         // start van de telling goed per uur
   roem: "stoftrainer:roem",                             // lijst: Wall of Fame, nieuwste eerst, JSON {id, naam, t}
   roemTel: b => "stoftrainer:roem:tel:" + b,            // antwoorden bij de 118-uitdaging per (gehashte) browser, vervalt na 3 uur
-  roemIp: (ip, uur) => "stoftrainer:roem:ip:" + ip + ":" + uur  // namen per (gehashte) IP per uur, vervalt vanzelf
+  roemIp: (ip, uur) => "stoftrainer:roem:ip:" + ip + ":" + uur,  // namen per (gehashte) IP per uur, vervalt vanzelf
+  docenten: "stoftrainer:docenten",                     // hash: gebruikersnaam → JSON {k: klassen, h: wachtwoord-hash, v: versie, t: aangemaakt}
+  sessie: h => "stoftrainer:sessie:" + h,               // JSON {g: gebruiker, r: "docent"|"admin", v: versie}, vervalt vanzelf
+  codeUit: "stoftrainer:instelling:docentcode-uit"      // bestaat = de oude gedeelde docentcode werkt niet meer
 };
+const TOEGANG = { docentUren: 12, adminUren: 2, maxDocenten: 100, wachtwoordMin: 10, adminWachtwoordMin: 12 };
 const ROEM = { nodig: 118, telSeconden: 3 * 3600, perIpPerUur: 20, max: 100 };
 // ---- Beveiliging: pas hier de getallen aan ----
 const BEVEILIGING = {
@@ -144,14 +167,6 @@ async function redis(opdrachten) {
   if (!Array.isArray(lijst)) throw Object.assign(new Error("Onverwacht antwoord van database"), { code: "DB_FOUT" });
   for (const x of lijst) if (x && x.error) throw Object.assign(new Error(x.error), { code: "DB_FOUT" });
   return lijst.map(x => (x && "result" in x ? x.result : x));
-}
-
-function codeKlopt(gegeven) {
-  const juist = process.env.DOCENTCODE;
-  if (!juist || typeof gegeven !== "string" || !gegeven) return false;
-  const a = createHash("sha256").update(gegeven).digest();
-  const b = createHash("sha256").update(juist).digest();
-  return timingSafeEqual(a, b);
 }
 
 // ---- Beveiliging: hulpfuncties ----
@@ -281,29 +296,174 @@ function hashNaarObject(waarde) {
   return waarde && typeof waarde === "object" ? waarde : {};
 }
 
-// Docentcode controleren, met het slot na te veel foute pogingen vanaf dit IP-adres.
-// Geeft true bij een goede code. Anders is het antwoord (401, 429 of 500) al verstuurd en geeft hij false.
-async function docentToegang(req, res) {
-  if (!process.env.DOCENTCODE) { stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." }); return false; }
+// ---- Slot na te veel foute pogingen vanaf dit IP-adres (docentcode en logins samen) ----
+// slotVrij geeft het slot terug, of null als er gewacht moet worden (dan is het antwoord 429 al verstuurd).
+async function slotVrij(req, res, extra = []) {
   const slot = PREFIX_SLOT + ipHash(req), slotTot = slot + ":tot";
-  const [fouten, tot] = await redis([["GET", slot], ["GET", slotTot]]);
+  const [fouten, tot, ...rest] = await redis([["GET", slot], ["GET", slotTot], ...extra]);
   const wacht = Math.ceil((getal(tot) - Date.now()) / 1000);
-  if (wacht > 0) { teVaak(res, wacht, getal(fouten)); return false; }
-  if (!codeKlopt(req.headers["x-docentcode"])) {
-    const B = BEVEILIGING;
-    const [n] = await redis([["INCR", slot], ["EXPIRE", slot, String(B.vergeetFoutenNaSeconden)]]);
-    const f = getal(n);
-    const sec = f === B.eersteSlotNa ? B.eersteSlotSeconden
-      : f > B.eersteSlotNa && (f - B.eersteSlotNa) % B.volgendSlotNa === 0 ? B.volgendSlotSeconden : 0;
-    if (sec) {
-      await redis([["SET", slotTot, String(Date.now() + sec * 1000), "EX", String(sec)]]);
-      teVaak(res, sec, f); return false;
-    }
-    const over = f < B.eersteSlotNa ? B.eersteSlotNa - f : B.volgendSlotNa - ((f - B.eersteSlotNa) % B.volgendSlotNa);
-    stuur(res, 401, { fout: "Deze docentcode klopt niet.", pogingenOver: over }); return false;
+  if (wacht > 0) { teVaak(res, wacht, getal(fouten)); return null; }
+  return { slot, slotTot, fouten: getal(fouten), rest };
+}
+async function slotFout(res, s, melding) {
+  const B = BEVEILIGING;
+  const [n] = await redis([["INCR", s.slot], ["EXPIRE", s.slot, String(B.vergeetFoutenNaSeconden)]]);
+  const f = getal(n);
+  const sec = f === B.eersteSlotNa ? B.eersteSlotSeconden
+    : f > B.eersteSlotNa && (f - B.eersteSlotNa) % B.volgendSlotNa === 0 ? B.volgendSlotSeconden : 0;
+  if (sec) {
+    await redis([["SET", s.slotTot, String(Date.now() + sec * 1000), "EX", String(sec)]]);
+    return teVaak(res, sec, f);
   }
-  if (getal(fouten) > 0) await redis([["DEL", slot, slotTot]]);   // goede code: foute pogingen vergeten
-  return true;
+  const over = f < B.eersteSlotNa ? B.eersteSlotNa - f : B.volgendSlotNa - ((f - B.eersteSlotNa) % B.volgendSlotNa);
+  return stuur(res, 401, { fout: melding, pogingenOver: over });
+}
+async function slotGoed(s) { if (s.fouten > 0) await redis([["DEL", s.slot, s.slotTot]]); }   // goed: foute pogingen vergeten
+
+// ---- Logins: wachtwoorden, sessies en toegang ----
+const sha = s => createHash("sha256").update(String(s)).digest("base64url");
+function gelijk(a, b) {   // vergelijken zonder dat de tijd iets verraadt
+  return timingSafeEqual(createHash("sha256").update(String(a)).digest(), createHash("sha256").update(String(b)).digest());
+}
+const scrypt = (pw, zout) => new Promise((ok, nee) =>
+  scryptCb(String(pw).normalize("NFC"), zout, 32, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => e ? nee(e) : ok(k)));
+async function maakHash(pw) {
+  const zout = randomBytes(16);
+  return "s1$" + zout.toString("base64url") + "$" + (await scrypt(pw, zout)).toString("base64url");
+}
+const NEP_HASH = "s1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+async function hashKlopt(pw, opgeslagen) {
+  const [soort, zout, hash] = String(opgeslagen || NEP_HASH).split("$");
+  if (soort !== "s1" || !zout || !hash) return false;
+  const uit = await scrypt(pw, Buffer.from(zout, "base64url")), juist = Buffer.from(hash, "base64url");
+  return uit.length === juist.length && timingSafeEqual(uit, juist) && !!opgeslagen;
+}
+function adminInfo() {
+  const g = String(process.env.ADMIN_GEBRUIKER || "").trim().toLowerCase(), w = process.env.ADMIN_WACHTWOORD || "";
+  if (!g || w.length < TOEGANG.adminWachtwoordMin) return null;
+  return { g, w, v: sha("admin|" + g + "|" + w).slice(0, 12) };   // v verandert als de beheerder het wachtwoord in Vercel wijzigt
+}
+function schoneGebruiker(w) {
+  const s = String(w ?? "").trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9._-]{2,29}$/.test(s) ? s : null;
+}
+function schoneKlassen(lijst) {
+  return Array.isArray(lijst) ? KLASNRS.filter(k => lijst.map(String).includes(k)) : [];
+}
+function leesDocent(json) {
+  try { const d = JSON.parse(json); return d && typeof d.h === "string" ? { ...d, k: schoneKlassen(d.k) } : null; } catch { return null; }
+}
+async function maakSessie(g, r, v) {
+  const sessie = randomBytes(32).toString("base64url");
+  const uren = r === "admin" ? TOEGANG.adminUren : TOEGANG.docentUren;
+  await redis([["SET", K.sessie(sha(sessie)), JSON.stringify({ g, r, v, t: Date.now() }), "EX", String(uren * 3600)]]);
+  return sessie;
+}
+// Geeft {rol, naam, klassen} bij een geldige sessie, anders null
+async function leesSessie(sessie) {
+  if (typeof sessie !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(sessie)) return null;
+  const [ruw] = await redis([["GET", K.sessie(sha(sessie))]]);
+  let s; try { s = JSON.parse(ruw); } catch { return null; }
+  if (!s || typeof s.g !== "string") return null;
+  if (s.r === "admin") {
+    const a = adminInfo();
+    return a && a.g === s.g && a.v === s.v ? { rol: "admin", naam: s.g, klassen: KLASNRS } : null;
+  }
+  const [d] = await redis([["HGET", K.docenten, s.g]]);
+  const doc = leesDocent(d);
+  return doc && doc.v === s.v && doc.k.length ? { rol: "docent", naam: s.g, klassen: doc.k } : null;
+}
+
+// Toegang tot de docentenpagina: met een sessie (eigen login) of met de oude gedeelde docentcode.
+// Geeft {rol, naam, klassen}. Anders is het antwoord (401, 403, 429 of 500) al verstuurd en geeft hij null.
+async function docentToegang(req, res, { alleenAdmin = false } = {}) {
+  const h = req.headers || {};
+  if (h["x-sessie"]) {
+    const s = await leesSessie(h["x-sessie"]);
+    if (!s) { stuur(res, 401, { fout: "Je bent uitgelogd. Log opnieuw in.", uitgelogd: true }); return null; }
+    if (alleenAdmin && s.rol !== "admin") { stuur(res, 403, { fout: "Dit kan alleen de beheerder." }); return null; }
+    return s;
+  }
+  if (alleenAdmin) { stuur(res, 401, { fout: "Log in als beheerder.", uitgelogd: true }); return null; }
+  if (!process.env.DOCENTCODE && !adminInfo()) { stuur(res, 500, { fout: "Er is nog geen DOCENTCODE ingesteld in Vercel." }); return null; }
+  const s = await slotVrij(req, res, [["GET", K.codeUit]]);
+  if (!s) return null;
+  if (!process.env.DOCENTCODE || s.rest[0]) {
+    stuur(res, 401, { fout: "De gedeelde docentcode werkt niet meer. Log in met je eigen gebruikersnaam en wachtwoord.", codeUit: true }); return null;
+  }
+  const c = h["x-docentcode"];
+  if (typeof c !== "string" || !c || !gelijk(c, process.env.DOCENTCODE)) { await slotFout(res, s, "Deze docentcode klopt niet."); return null; }
+  await slotGoed(s);
+  return { rol: "code", naam: null, klassen: KLASNRS };
+}
+
+async function login(req, res, body) {
+  const s = await slotVrij(req, res);
+  if (!s) return;
+  const g = String(body.gebruiker ?? "").trim().toLowerCase().slice(0, 60), pw = String(body.wachtwoord ?? "").slice(0, 200);
+  const a = adminInfo();
+  let ok = null;
+  if (a && g && pw && gelijk(g, a.g) && gelijk(pw, a.w)) ok = { g: a.g, r: "admin", v: a.v, klassen: KLASNRS };
+  else {
+    const naam = schoneGebruiker(g);
+    const [d] = naam ? await redis([["HGET", K.docenten, naam]]) : [null];
+    const doc = leesDocent(d);
+    // Ook bij een onbekende naam wordt een hash berekend, zodat de tijd niet verraadt welke namen bestaan
+    if ((await hashKlopt(pw, doc && doc.h)) && doc.k.length) ok = { g: naam, r: "docent", v: doc.v, klassen: doc.k };
+  }
+  if (!ok) return slotFout(res, s, "Gebruikersnaam of wachtwoord klopt niet.");
+  await slotGoed(s);
+  const sessie = await maakSessie(ok.g, ok.r, ok.v);
+  return stuur(res, 200, { ok: true, sessie, rol: ok.r, naam: ok.g, klassen: ok.klassen });
+}
+
+// ---- Beheer (admin.html): collega's toevoegen, klassen kiezen, wachtwoord, verwijderen ----
+async function beheerLijst(res, melding) {
+  const [ruw, uit] = await redis([["HGETALL", K.docenten], ["GET", K.codeUit]]);
+  const docenten = Object.entries(hashNaarObject(ruw)).map(([g, j]) => { const d = leesDocent(j); return d ? { gebruiker: g, klassen: d.k, t: getal(d.t) } : null; })
+    .filter(Boolean).sort((x, y) => x.gebruiker.localeCompare(y.gebruiker));
+  return stuur(res, 200, { ok: true, ...melding, docenten, klassen: KLASNRS, codeIngesteld: !!process.env.DOCENTCODE, codeAan: !!process.env.DOCENTCODE && !uit });
+}
+async function beheer(req, res, body) {
+  const wie = await docentToegang(req, res, { alleenAdmin: true });
+  if (!wie) return;
+  const actie = body.actie;
+  if (actie === "lijst") return beheerLijst(res);
+  if (actie === "code") {
+    await redis([body.aan ? ["DEL", K.codeUit] : ["SET", K.codeUit, "1"]]);
+    return beheerLijst(res);
+  }
+  const g = schoneGebruiker(body.gebruiker);
+  if (!g) return stuur(res, 400, { fout: "Gebruikersnaam: 3 tot 30 tekens, alleen kleine letters, cijfers, punt, streepje of liggend streepje." });
+  const klassen = schoneKlassen(body.klassen), pw = typeof body.wachtwoord === "string" ? body.wachtwoord : "";
+  const pwFout = pw.length < TOEGANG.wachtwoordMin ? `Het wachtwoord moet minstens ${TOEGANG.wachtwoordMin} tekens hebben.` : pw.length > 200 ? "Het wachtwoord is te lang." : null;
+  if ((actie === "voeg" || actie === "klassen") && !klassen.length) return stuur(res, 400, { fout: "Kies minstens één klas." });
+  if (actie === "voeg") {
+    if (pwFout) return stuur(res, 400, { fout: pwFout });
+    const a = adminInfo();
+    if (a && g === a.g) return stuur(res, 400, { fout: "Deze gebruikersnaam is van de beheerder. Kies een andere." });
+    const [n] = await redis([["HLEN", K.docenten]]);
+    if (getal(n) >= TOEGANG.maxDocenten) return stuur(res, 400, { fout: `Er kunnen maximaal ${TOEGANG.maxDocenten} collega's in.` });
+    const d = { k: klassen, h: await maakHash(pw), v: randomBytes(6).toString("base64url"), t: Date.now() };
+    const [nieuw] = await redis([["HSETNX", K.docenten, g, JSON.stringify(d)]]);
+    if (!nieuw) return stuur(res, 400, { fout: "Deze gebruikersnaam bestaat al." });
+    return beheerLijst(res, { gedaan: "voeg", gebruiker: g });
+  }
+  if (actie === "klassen" || actie === "wachtwoord") {
+    if (actie === "wachtwoord" && pwFout) return stuur(res, 400, { fout: pwFout });
+    const [ruw] = await redis([["HGET", K.docenten, g]]);
+    const d = leesDocent(ruw);
+    if (!d) return stuur(res, 404, { fout: "Deze collega bestaat niet (meer)." });
+    if (actie === "klassen") d.k = klassen;
+    else { d.h = await maakHash(pw); d.v = randomBytes(6).toString("base64url"); }   // nieuwe versie: oude sessies vervallen
+    await redis([["HSET", K.docenten, g, JSON.stringify(d)]]);
+    return beheerLijst(res, { gedaan: actie, gebruiker: g });
+  }
+  if (actie === "weg") {
+    await redis([["HDEL", K.docenten, g]]);
+    return beheerLijst(res, { gedaan: "weg", gebruiker: g });
+  }
+  return stuur(res, 400, { fout: "Onbekende actie." });
 }
 
 // ---- Batch: meerdere meldingen in één keer ----
@@ -380,6 +540,15 @@ export default async function handler(req, res) {
       const body = await leesBody(req);
       const nu = Date.now();
       const id = browserId(body.browser);
+
+      // Logins en beheer: geen tellers, dus ook geen herkomstcontrole (de sessie gaat in een kop mee, niet in een cookie)
+      if (body.soort === "login") return await login(req, res, body);
+      if (body.soort === "uitlog") {
+        const sessie = req.headers && req.headers["x-sessie"];
+        if (typeof sessie === "string" && /^[A-Za-z0-9_-]{43}$/.test(sessie)) await redis([["DEL", K.sessie(sha(sessie))]]);
+        return stuur(res, 200, { ok: true });
+      }
+      if (body.soort === "beheer") return await beheer(req, res, body);
 
       // Beveiliging: niet van de eigen site, of boven de limiet → stil negeren.
       // De app krijgt gewoon "ok" terug, zodat oudere versies niet in de war raken.
@@ -458,7 +627,9 @@ export default async function handler(req, res) {
         return stuur(res, 200, { ok: true, opgeslagen: true, naam, t: nu });
       }
       if (body.soort === "roemvoeg") {
-        if (!(await docentToegang(req, res))) return;
+        const wie = await docentToegang(req, res);
+        if (!wie) return;
+        if (!wie.klassen.includes("1")) return stuur(res, 403, { ok: false, fout: "De Wall of Fame hoort bij klas 1." });
         const naam = schoneNaam(body.naam);
         if (!naam) return stuur(res, 400, { ok: false, fout: "Gebruik 2 tot 20 letters, zonder cijfers." });
         if (ongepast(naam)) return stuur(res, 400, { ok: false, fout: "Deze naam houdt het filter tegen." });
@@ -469,7 +640,9 @@ export default async function handler(req, res) {
         return stuur(res, 200, { ok: true, toegevoegd: true, item });
       }
       if (body.soort === "roemweg") {
-        if (!(await docentToegang(req, res))) return;
+        const wie = await docentToegang(req, res);
+        if (!wie) return;
+        if (!wie.klassen.includes("1")) return stuur(res, 403, { ok: false, fout: "De Wall of Fame hoort bij klas 1." });
         const doel = typeof body.id === "string" ? body.id : "";
         const [ruw] = await redis([["LRANGE", K.roem, "0", "-1"]]);
         const raak = (Array.isArray(ruw) ? ruw : []).find(x => { try { return JSON.parse(x).id === doel; } catch { return false; } });
@@ -488,12 +661,15 @@ export default async function handler(req, res) {
         res.setHeader("Cache-Control", "public, max-age=0, s-maxage=20, stale-while-revalidate=60");
         return res.end(JSON.stringify({ roem: roemLijst(ruw, false) }));
       }
-      if (!(await docentToegang(req, res))) return;
+      const wie = await docentToegang(req, res);
+      if (!wie) return;
+      // Alleen de klassen (en hun onderwerpen) waar deze docent toegang toe heeft. Wat niet mag, wordt ook niet opgehaald.
+      const KLS = wie.klassen, OWS = KLS.flatMap(k => KLASSEN[k]), beperkt = KLS.length < KLASNRS.length, metRoem = KLS.includes("1");
       const nu = Date.now();
       const nuVak = Math.floor(nu / VIJF_MS);
       const vakken = Array.from({ length: VIJF_VAKKEN }, (_, i) => nuVak - VIJF_VAKKEN + 1 + i);
       // Oude browser-ID's in "Nu actief" worden bij elk bezoek opgeruimd, niet hier: dat spaart een schrijfopdracht per keer verversen.
-      const alles = await redis([
+      const opdr = [
         ["ZCOUNT", K.actief, String(nu - ACTIEF_MS), "+inf"],
         ["GET", K.goed], ["GET", K.fout], ["GET", K.bezoeken], ["GET", K.sinds],
         ["PFCOUNT", K.browsers],
@@ -502,59 +678,68 @@ export default async function handler(req, res) {
         ["GET", K.uitsplitsing],
         ["GET", K.tijdSinds],
         ["GET", K.tijdOwSinds],
-        ["HGETALL", K.tijdGoed], ["GET", K.tijdGoedSinds],
-        ...KLASNRS.map(k => ["PFCOUNT", K.klasBrowsers(k)]),
-        ...KLASNRS.map(k => ["HGETALL", K.tijd(k)]),
-        ...ONDERWERPEN.map(o => ["HGETALL", K.tijdOw(o)]),
-        ...vakken.map(v => ["HGETALL", K.vijf(v)]),
-        ["LRANGE", K.roem, "0", String(ROEM.max - 1)]
-      ]);
+        ["HGETALL", K.tijdGoed], ["GET", K.tijdGoedSinds]
+      ];
+      const plek = {};   // waar elk deel in het antwoord staat
+      const zet = (naam, lijst) => { plek[naam] = opdr.length; opdr.push(...lijst); };
+      zet("kb", KLS.map(k => ["PFCOUNT", K.klasBrowsers(k)]));
+      zet("kt", KLS.map(k => ["HGETALL", K.tijd(k)]));
+      zet("ow", OWS.map(o => ["HGETALL", K.tijdOw(o)]));
+      zet("vijf", vakken.map(v => ["HGETALL", K.vijf(v)]));
+      if (metRoem) zet("roem", [["LRANGE", K.roem, "0", String(ROEM.max - 1)]]);
+      const alles = await redis(opdr);
       const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, onderwerpenRuw, uitsplitsing, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
-      const nk = KLASNRS.length, kb = alles.slice(13, 13 + nk), kt = alles.slice(13 + nk, 13 + 2 * nk);   // per klas: browsers en uren
-      const extra = alles.slice(13 + 2 * nk, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
+      const deel = (naam, n) => alles.slice(plek[naam], plek[naam] + n);
+      const kb = deel("kb", KLS.length), kt = deel("kt", KLS.length), owUren = deel("ow", OWS.length), vijfRuw = deel("vijf", vakken.length).map(hashNaarObject);
       // Tijdlijn: alleen geldige uren van de laatste 400 dagen
       const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
       const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
         .filter(([u, n]) => /^\d+$/.test(u) && +u >= vanaf && getal(n) > 0).map(([u, n]) => [u, getal(n)]));
-      const g = parseInt(goed || "0", 10), f = parseInt(fout || "0", 10);
       const kl = hashNaarObject(klassenRuw), ow = hashNaarObject(onderwerpenRuw);
+      const perOnderwerp = Object.fromEntries(OWS.map(o => [o, {
+        geopend: getal(ow[o + ":geopend"]),
+        goed: getal(ow[o + ":goed"]),
+        fout: getal(ow[o + ":fout"])
+      }]));
+      // Totalen: alle klassen samen, of bij een beperkte login alleen de eigen onderwerpen
+      const g = beperkt ? OWS.reduce((a, o) => a + perOnderwerp[o].goed, 0) : parseInt(goed || "0", 10);
+      const f = beperkt ? OWS.reduce((a, o) => a + perOnderwerp[o].fout, 0) : parseInt(fout || "0", 10);
       // Goed per onderwerp per uur: "<onderwerp>:<uur>" → aantal, omgezet naar onderwerp → uur → aantal
-      const goedPerUur = Object.fromEntries(ONDERWERPEN.map(o => [o, {}]));
+      const goedPerUur = Object.fromEntries(OWS.map(o => [o, {}]));
       for (const [veld, n] of Object.entries(hashNaarObject(tijdGoedRuw))) {
         const m = /^([a-z0-9]+):(\d+)$/.exec(veld);
         if (m && goedPerUur[m[1]] && +m[2] >= vanaf && getal(n) > 0) goedPerUur[m[1]][m[2]] = getal(n);
       }
       return stuur(res, 200, {
-        nuActief: parseInt(actief || "0", 10),
+        wie: { rol: wie.rol, naam: wie.naam },     // wie er is ingelogd (rol "code" = oude gedeelde docentcode)
+        klassen: KLS,                                // de klassen die deze docent mag zien
+        beperkt,
+        nuActief: parseInt(actief || "0", 10),       // hele app
         totaal: g + f,               // altijd gelijk aan goed + fout
         goed: g,
         fout: f,
-        bezoeken: parseInt(bezoeken || "0", 10),
+        bezoeken: parseInt(bezoeken || "0", 10),     // hele app
         sinds: sinds ? parseInt(sinds, 10) : null,
         tijd: nu,
-        browsers: getal(browsers),   // schatting
+        browsers: getal(browsers),   // schatting, hele app
         uitsplitsingSinds: uitsplitsing ? parseInt(uitsplitsing, 10) : null,
-        perKlas: Object.fromEntries(KLASNRS.map((k, i) => [k, { keuzes: getal(kl[k]), browsers: getal(kb[i]) }])),
+        perKlas: Object.fromEntries(KLS.map((k, i) => [k, { keuzes: getal(kl[k]), browsers: getal(kb[i]) }])),
         tijdlijnSinds: tijdSinds ? parseInt(tijdSinds, 10) : null,
-        tijdlijn: Object.fromEntries(KLASNRS.map((k, i) => [k, uren(kt[i])])),   // uurnummer → aantal antwoorden
+        tijdlijn: Object.fromEntries(KLS.map((k, i) => [k, uren(kt[i])])),   // uurnummer → aantal antwoorden
         tijdlijnPerOnderwerpSinds: tijdOwSinds ? parseInt(tijdOwSinds, 10) : null,
-        tijdlijnPerOnderwerp: Object.fromEntries(ONDERWERPEN.map((o, i) => [o, uren(extra[i])])),
+        tijdlijnPerOnderwerp: Object.fromEntries(OWS.map((o, i) => [o, uren(owUren[i])])),
         vijfMinuten: Object.fromEntries(vakken.map((v, i) => {
-          const x = hashNaarObject(extra[ONDERWERPEN.length + i]);
-          return [String(v), Object.fromEntries(ONDERWERPEN.filter(o => getal(x[o]) > 0).map(o => [o, getal(x[o])]))];
+          const x = vijfRuw[i];
+          return [String(v), Object.fromEntries(OWS.filter(o => getal(x[o]) > 0).map(o => [o, getal(x[o])]))];
         })),                                          // vijfminutenvak (ms / 300.000) → onderwerp → aantal
         goedSinds: tijdGoedSinds ? parseInt(tijdGoedSinds, 10) : null,
         goedPerUur,                                   // onderwerp → uurnummer → aantal goede antwoorden
         vijfMinutenGoed: Object.fromEntries(vakken.map((v, i) => {
-          const x = hashNaarObject(extra[ONDERWERPEN.length + i]);
-          return [String(v), Object.fromEntries(ONDERWERPEN.filter(o => getal(x[o + ":g"]) > 0).map(o => [o, getal(x[o + ":g"])]))];
+          const x = vijfRuw[i];
+          return [String(v), Object.fromEntries(OWS.filter(o => getal(x[o + ":g"]) > 0).map(o => [o, getal(x[o + ":g"])]))];
         })),                                          // vijfminutenvak → onderwerp → aantal goede antwoorden
-        perOnderwerp: Object.fromEntries(ONDERWERPEN.map(o => [o, {
-          geopend: getal(ow[o + ":geopend"]),
-          goed: getal(ow[o + ":goed"]),
-          fout: getal(ow[o + ":fout"])
-        }])),
-        roem: roemLijst(roemRuw, true)               // Wall of Fame, met id om te kunnen verwijderen
+        perOnderwerp,
+        roem: metRoem ? roemLijst(alles[plek.roem], true) : null   // Wall of Fame (hoort bij klas 1), met id om te kunnen verwijderen
       });
     }
 
