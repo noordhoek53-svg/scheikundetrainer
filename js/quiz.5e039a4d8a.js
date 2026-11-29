@@ -27,7 +27,7 @@ function answerOf(it,dir){ return dir==='n2s'? it.sym : dir==='n2f'? it.formula 
 function promptOf(it,dir){ return dir==='s2n'? it.sym : dir==='f2n'? it.formula : it.name; }
 function buildQ(topic,it,dir,form){
   const toName = dir==='s2n'||dir==='f2n';
-  const q = {topic,dir,form,key:it.key+'|'+dir,item:it,ask:ASK[topic][dir],prompt:promptOf(it,dir),promptFormula:toName,answer:answerOf(it,dir),ansFormula:!toName,status:null,given:[],wrong:[]};
+  const q = {topic,dir,form,key:it.key+'|'+dir,item:it,ask:(HK(topic)&&HK(topic).vraag)?HK(topic).vraag(it,dir):ASK[topic][dir],prompt:promptOf(it,dir),promptFormula:toName,answer:answerOf(it,dir),ansFormula:!toName,status:null,given:[],wrong:[]};
   if(form==='mc') q.opts = shuffle([q.answer,...distractors(topic,it,dir)]);
   return q;
 }
@@ -213,7 +213,7 @@ function vQuiz(){
     answer=optsBlock(q.opts,{formula:q.ansFormula,disabled:fbPhase,wrong:q.wrong,right:fbPhase?q.answer:null,act:'pick'});
   } else if(!fbPhase){
     const ionF=T.ionen && q.ansFormula;
-    answer=`<form class="typein" data-form="type" autocomplete="off"><label class="vh" for="ans">Jouw antwoord</label><input id="ans" name="ans" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${ionF?(T.hk==='zb'?'Formule':'Formule met lading'):T.ionen?'Naam van het ion':q.ansFormula?(q.dir==='n2s'?'Symbool':'Formule'):'Naam'}"${ionF?` data-ionvoorbeeld="${T.hk}"`:''} data-autofocus>${ionF?`<div class="ionhulp"><div class="ionrij"><span class="ionrij-l" id="ir-i">Index</span><div class="ionknop" role="group" aria-labelledby="ir-i">${['₁','₂','₃','₄','₅','₆'].map(c=>`<button type="button" data-act="ionTeken" data-arg="${c}" aria-label="index ${SUB_CIJFER.indexOf(c)}">${c}</button>`).join('')}</div></div>
+    answer=`<form class="typein" data-form="type" autocomplete="off"><label class="vh" for="ans">Jouw antwoord</label><input id="ans" name="ans" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${ionF?(T.hk==='zb'?'Formule':'Formule met lading'):T.ionen?(T.hk==='zb'?'Naam van de stof':'Naam van het ion'):q.ansFormula?(q.dir==='n2s'?'Symbool':'Formule'):'Naam'}"${ionF?` data-ionvoorbeeld="${T.hk}"`:''} data-autofocus>${ionF?`<div class="ionhulp"><div class="ionrij"><span class="ionrij-l" id="ir-i">Index</span><div class="ionknop" role="group" aria-labelledby="ir-i">${['₁','₂','₃','₄','₅','₆'].map(c=>`<button type="button" data-act="ionTeken" data-arg="${c}" aria-label="index ${SUB_CIJFER.indexOf(c)}">${c}</button>`).join('')}</div></div>
       <div class="ionrij"><span class="ionrij-l" id="ir-l">Lading</span><div class="ionknop" role="group" aria-labelledby="ir-l">${['¹','²','³','⁴','⁵','⁶','⁺','⁻'].map(c=>`<button type="button" data-act="ionTeken" data-arg="${c}" aria-label="lading ${c==='⁺'?'plus':c==='⁻'?'min':SUP_CIJFER.indexOf(c)}">${c}</button>`).join('')}</div></div><p class="help ionvb" aria-live="polite" data-ionvb data-leeg="Typ de symbolen. Tik de kleine cijfers en de lading met de knoppen, zoals ${HK(R.topic).vbTekst(q.item)}.">Typ de symbolen. Tik de kleine cijfers en de lading met de knoppen, zoals ${HK(R.topic).vbTekst(q.item)}.</p></div>`:''}<button class="btn" type="submit">Controleer</button></form>`
       + (ionF?''
         : T.ionen?`<p class="help">${HK(R.topic).naamHulp(q.item)}</p>`:'');

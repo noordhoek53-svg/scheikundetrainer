@@ -100,7 +100,7 @@ function zbHint(q,given){
     if(lading) return 'Dit is een molecuul zonder lading. Laat de lading weg.';
     const a=ionAtoomHint(g,it.key); if(a) return a;
     const namen=it.els.map(e=>NAME_OF[e]);
-    return `In deze stof zitten de atoomsoorten ${namen.length>1? namen.slice(0,-1).join(', ')+' en '+namen[namen.length-1] : namen[0]}.`;
+    return `In dit molecuul zitten de atoomsoorten ${namen.length>1? namen.slice(0,-1).join(', ')+' en '+namen[namen.length-1] : namen[0]}.`;
   }
   const g=ionNaam(given);
   const spel=ionSpelHint(g,zbNamen(it)); if(spel) return spel;
@@ -153,4 +153,5 @@ function zbVoorbeeld(s){
 }
 const HK_zb = {items:zbItems, check:zbCheck, hint:zbHint, uitleg:zbUitleg, fout:zbFouteKeuzes, overzicht:zbOverzicht,
   groep:(it,k)=>it.soort===k, typUitleg:zbTypUitleg, vbTekst:it=>it.key==='H2SO4'?'HNO₃ of OH⁻':it.key==='OH^-'?'H₂SO₄ of NH₃':'H₂SO₄ of OH⁻', live:zbLive, voorbeeld:zbVoorbeeld,
+  vraag:(it,dir)=>{ const w=it.soort==='zuur'?'dit zuur':'deze base'; return dir==='n2f'?`Wat is de formule van ${w}?`:`Hoe heet ${w}?`; },
   naamHulp:()=>'Typ de naam van de stof. Hoofdletters en streepjes maken niet uit.'};
