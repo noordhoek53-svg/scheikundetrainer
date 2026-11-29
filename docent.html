@@ -229,31 +229,33 @@ details.tbl .scroll{max-height:260px;overflow:auto}
    De app stuurt antwoorden elke minuut in één keer, dus de cijfers lopen hooguit een paar minuten achter. */
 const API='/api/activiteit', VERVERS_MS=120000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
 const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',
-  ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
-const KLAS_NAME={1:'Eerste klas',3:'Derde klas'};
+  ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen',
+  ion4:'Ionen: namen en formules',ion5:'Ionen: namen en formules'};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3'],4:['ion4'],5:['ion5']};
+const KLAS_NAME={1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
+const KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
 const ICON={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
 };
 // Voorbeeldcijfers: geen echte gegevens. Alleen te zien als de server niet bereikbaar is en je er zelf voor kiest.
 const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daan',t:Date.now()-86400000*2},{id:'d3',naam:'Noor',t:Date.now()-86400000*5}],nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
-  perKlas:{1:{keuzes:412,browsers:96},3:{keuzes:268,browsers:61}},
+  perKlas:{1:{keuzes:412,browsers:96},3:{keuzes:268,browsers:61},4:{keuzes:74,browsers:28},5:{keuzes:51,browsers:22}},
   perOnderwerp:{elem:{geopend:318,goed:2140,fout:610},fasen:{geopend:154,goed:820,fout:240},atoom:{geopend:131,goed:690,fout:310},e118:{geopend:88,goed:3120,fout:980},reac1:{geopend:120,goed:380,fout:260},dicht1:{geopend:58,goed:210,fout:140},
-    ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110}}};
+    ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110},ion4:{geopend:40,goed:520,fout:170},ion5:{geopend:31,goed:430,fout:120}}};
 
 // Voorbeeld-tijdlijn: schooldagen druk, avonden wat, weekenden rustig, en drukker in de week voor een toets.
 // Per onderwerp, met een verschuiving door het jaar heen (eerst de eerste onderwerpen, later de laatste).
 function demoTijdlijn(){
-  const ow={}, gd={}, v5g={}, kl={1:{},3:{}}, v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
+  const ow={}, gd={}, v5g={}, kl=Object.fromEntries(KLASSEN.map(k=>[k,{}])), v5={}, nu=Date.now(), start=new Date(new Date(nu).getFullYear()-(new Date(nu).getMonth()>=7?0:1),8,1).getTime();
   let seed=7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  for(const k of [1,3]) for(const t of KLAS[k]){ ow[t]={}; gd[t]={}; }
+  for(const k of KLASSEN) for(const t of KLAS[k]){ ow[t]={}; gd[t]={}; }
   for(let t=Math.floor(start/UUR)*UUR;t<=nu;t+=UUR){ const d=new Date(t), wd=d.getDay(), hr=d.getHours(), toets=Math.abs(d-new Date(d.getFullYear(),10,26))<6*86400000?2.2:1, f=Math.min(1,(t-start)/(nu-start||1));
     const base= wd===0||wd===6 ? (hr>=11&&hr<=21?1.2:0) : hr>=8&&hr<=15 ? 6 : hr>=16&&hr<=21 ? 2.5 : 0;
-    for(const k of [1,3]){ const ts=KLAS[k]; ts.forEach((o,i)=>{ const w=Math.exp(-Math.pow(i/(ts.length-1)-f,2)*6);
+    for(const k of KLASSEN){ const ts=KLAS[k]; ts.forEach((o,i)=>{ const w=ts.length>1?Math.exp(-Math.pow(i/(ts.length-1)-f,2)*6):1;
       const n=Math.round(base*toets*(k===1?1.3:1)*w*(0.3+rnd()*1.4)); if(n>0){ const u=Math.floor(t/UUR); ow[o][u]=n; kl[k][u]=(kl[k][u]||0)+n; gd[o][u]=Math.round(n*(0.55+0.35*((i*37)%10)/10)); } }); } }
   const cur=Math.floor(nu/VIJF);
-  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of [1,3]) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; v5g[cur-i]=Object.fromEntries(Object.entries(x).map(([o,n])=>[o,Math.round(n*.7)])); }
+  for(let i=0;i<VIJF_VAKKEN;i++){ const x={}; for(const k of KLASSEN) KLAS[k].forEach((o,j)=>{ const n=Math.round((j===5||j===2?4:1.2)*rnd()*(i===0?.5:1)); if(n>0) x[o]=n; }); v5[cur-i]=x; v5g[cur-i]=Object.fromEntries(Object.entries(x).map(([o,n])=>[o,Math.round(n*.7)])); }
   return {kl,ow,v5,gd,v5g};
 }
 let view='lock', code='', D=null, demo=false, busy=false, err=null, lastOk=0, stale=false, timer=null, refreshing=false;
@@ -272,8 +274,8 @@ function normalize(r){
     browsers:r.browsers==null?null:n(r.browsers),
     since:r.sinds?Number(r.sinds):null, splitSince:r.uitsplitsingSinds?Number(r.uitsplitsingSinds):null,
     split:!!(r.perKlas&&r.perOnderwerp),
-    klas:{1:{keuzes:n(pk[1]&&pk[1].keuzes),browsers:n(pk[1]&&pk[1].browsers)},3:{keuzes:n(pk[3]&&pk[3].keuzes),browsers:n(pk[3]&&pk[3].browsers)}},
-    tl:r.tijdlijn&&typeof r.tijdlijn==='object' ? {1:uurMap(r.tijdlijn[1]),3:uurMap(r.tijdlijn[3])} : null,
+    klas:Object.fromEntries(KLASSEN.map(k=>[k,{keuzes:n(pk[k]&&pk[k].keuzes),browsers:n(pk[k]&&pk[k].browsers)}])),
+    tl:r.tijdlijn&&typeof r.tijdlijn==='object' ? Object.fromEntries(KLASSEN.map(k=>[k,uurMap(r.tijdlijn[k])])) : null,
     tlSince:r.tijdlijnSinds?Number(r.tijdlijnSinds):null,
     tlo:r.tijdlijnPerOnderwerp&&typeof r.tijdlijnPerOnderwerp==='object' ? Object.fromEntries(Object.keys(TITEL).map(t=>[t,uurMap(r.tijdlijnPerOnderwerp[t])])) : null,
     tloSince:r.tijdlijnPerOnderwerpSinds?Number(r.tijdlijnPerOnderwerpSinds):null,
@@ -494,16 +496,16 @@ function tlCard(k,ser){
 function tlSection(){
   if(!D.tl) return `<div class="ksection"><h2 class="section-h">Activiteit over tijd</h2><p class="demo-note"><span><strong>Nog geen tijdlijn.</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per uur.</span></p></div>`;
   const oud=(range==='uur'?!D.v5:!D.tlo);
-  const now=demo?Date.now():(lastOk||Date.now()), s1=series(1,now), s3=series(3,now);
-  TL={1:s1,3:s3,ymax:niceMax(Math.max(1,...s1.map(b=>b.n),...s3.map(b=>b.n)))};
+  const now=demo?Date.now():(lastOk||Date.now()), ser=Object.fromEntries(KLASSEN.map(k=>[k,series(k,now)]));
+  TL=Object.assign({ymax:niceMax(Math.max(1,...KLASSEN.flatMap(k=>ser[k].map(b=>b.n))))},ser);
   const sinds=D.tloSince||D.tlSince;
   return `<div class="ksection tl">
     <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
-    <p class="muted">${periode==='alles'?'Bij "Alles" toont de grafiek het schooljaar. ':''}${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Beide klassen hebben dezelfde schaal.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
+    <p class="muted">${periode==='alles'?'Bij "Alles" toont de grafiek het schooljaar. ':''}${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Alle klassen hebben dezelfde schaal.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
     ${oud?`<p class="demo-note"><span><strong>${range==='uur'?'Nog geen cijfers per vijf minuten.':'Nog geen kleuren per onderwerp.'}</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per onderwerp${range==='uur'?' en per vijf minuten':''}.</span></p>`:''}
     ${!oud&&range!=='uur'&&D.tloSince&&D.tlSince&&D.tloSince-D.tlSince>3600000?`<p class="muted">Kleuren per onderwerp sinds ${fmtDate(D.tloSince)}. Daarvoor is alleen het totaal bekend (grijs).</p>`:''}
   </div>
-  <div class="kgrid">${tlCard(1,s1)}${tlCard(3,s3)}</div>`;
+  <div class="kgrid">${KLASSEN.map(k=>tlCard(k,ser[k])).join('')}</div>`;
 }
 let TL=null;
 // Tekent de gestapelde staafjes op de echte breedte van het vak (na render en bij het draaien van een telefoon)
@@ -555,7 +557,7 @@ function vDash(){
   let tot=D.goed+D.fout, goed=D.goed, fout=D.fout, bekend=tot;
   if(!alles){
     tot=0; goed=0; bekend=0;
-    for(const k of [1,3]){ const ser=series(k,now); tot+=ser.reduce((a,b)=>a+b.n,0); }
+    for(const k of KLASSEN){ const ser=series(k,now); tot+=ser.reduce((a,b)=>a+b.n,0); }
     for(const t in TITEL){ const x=periodeCijfers(t,now); goed+=x.goed; bekend+=x.bekend; }
     fout=bekend-goed;
   }
@@ -584,7 +586,7 @@ function vDash(){
     <div class="kpi"><span class="kl">Goed bij eerste poging</span><b>${pct==null?'–':`<span data-count="${pct}">${pct}</span>%`}</b><span class="ks">${alles?'van alle eerste antwoorden':PNAAM[periode]}</span></div>
   </div>
   <div class="ksection"><h2 class="section-h">Per klas en onderwerp${ptag}</h2>${alles?splitNote:''}</div>
-  ${D.split?`<div class="kgrid">${klasCard(1,now)}${klasCard(3,now)}</div>`:''}
+  ${D.split?`<div class="kgrid">${KLASSEN.map(k=>klasCard(k,now)).join('')}</div>`:''}
   ${tlSection()}
   ${roemSection()}
   <p class="privacy">Eén leerling kan op meerdere apparaten of in meerdere browsers meetellen. De app gebruikt een willekeurige browsercode en stuurt geen naam en geen ingevuld antwoord mee.</p>`;

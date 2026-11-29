@@ -11,9 +11,13 @@ function items(topic){
     case 'niet': return NIET.map(([name,sym,formula,phase])=>({key:sym,name,sym,formula,phase,hof:false,alt:ALT_OF[sym]||null}))
                   .concat(HOF.map(([name,sym,formula,phase])=>({key:sym,name,sym,formula,phase,hof:true,alt:ALT_OF[sym]||null})));
     case 'sys': return SYS.map(([name,formula])=>({key:formula,name,formula}));
+    case 'ion4': case 'ion5': return ION_ITEMS||(ION_ITEMS=ionItems());
   }
 }
+let ION_ITEMS=null;
 const ASK = {
+  ion4:{n2f:'Wat is de formule van dit ion?',f2n:'Hoe heet dit ion?'},
+  ion5:{n2f:'Wat is de formule van dit ion?',f2n:'Hoe heet dit ion?'},
   elem:{n2s:'Wat is het symbool van',s2n:'Welk element heeft dit symbool?'},
   ontl:{n2f:'Wat is de formule van',f2n:'Welke stof heeft deze formule?'},
   niet:{n2f:'Wat is de stofformule van',f2n:'Welke stof heeft deze stofformule?',n2s:'Wat is het elementsymbool van'},
@@ -34,6 +38,7 @@ function sim(a,b,mode){
   let p=0; while(p<a.length&&p<b.length&&a[p]===b[p]) p++; return Math.min(p,5)-Math.abs(a.length-b.length)*.15;
 }
 function distractors(topic,it,dir){
+  if(TOPICS[topic].ionen) return ionFouteKeuzes(topic,it,dir);
   const ans = answerOf(it,dir);
   const mode = dir==='n2s'||(topic==='niet'&&dir==='n2f'&&!it.hof) ? 'sym' : dir==='n2f' ? 'formula' : 'name';
   const special = [];
@@ -46,12 +51,14 @@ function distractors(topic,it,dir){
   return special.concat(shuffle(ranked.slice(0,5))).slice(0,3);
 }
 function checkAns(q,given){
+  if(TOPICS[q.topic].ionen){ const r=ionCheck(q,given); q.tip=r.ok?r.tip:''; return r.ok; }
   if(q.ansFormula) return norm(given)===q.answer;
   const g=String(given).trim().toLowerCase().replace(/\s+/g,' ');
   return [q.answer,...(ALT_NAMES[q.answer]||[])].some(a=>a.toLowerCase()===g);
 }
 function explainQ(q){
   const it=q.item;
+  if(TOPICS[q.topic].ionen) return ionUitleg(q);
   switch(q.topic){
     case 'elem': return `${h(it.sym)} is het symbool van ${h(it.name)}${it.alt?` (${h(it.alt)})`:''}.`;
     case 'ontl': return `${h(cap(it.name))} heeft de formule ${fmt(it.formula)}: ${countsText(it.formula)}. Fase bij kamertemperatuur: ${PHASE[it.phase]}.`;
@@ -72,6 +79,7 @@ function symHint(it,dir){
 }
 function hintFor(q,given){
   const it=q.item;
+  if(TOPICS[q.topic].ionen) return ionHint(q,given);
   if(q.ansFormula){
     const g=norm(given);
     if(/\((s|l|g|aq)\)/i.test(g)) return 'Laat de faseaanduiding weg. Typ alleen de formule, bijvoorbeeld CO2.';
@@ -102,16 +110,16 @@ function settingsOf(t){
   return st;
 }
 function newRound(topic, keys){
-  const st=settingsOf(topic), all=items(topic), T=TOPICS[topic];
+  const st=settingsOf(topic), all=items(topic), T=TOPICS[topic], kies=T.ionen ? ()=>ionRondeItems(topic,ionPool(topic)) : ()=>roundItems(topic,all);
   let picks;
   if(keys) picks=keys.map(k=>{ const [ik,dir]=k.split('|'); return {it:all.find(i=>i.key===ik),dir}; });
   else if(st.mode==='zelf'){
     // Zelftest: altijd door elkaar, 5 vragen naar de naam en 5 vanaf de naam
     const toName=T.dirs.map(d=>d[0]).find(d=>d==='s2n'||d==='f2n'), fromName=T.dirs.map(d=>d[0]).filter(d=>d!==toName);
     const dirs=shuffle([toName,toName,toName,toName,toName,null,null,null,null,null]).map(d=>d||pick(fromName));
-    picks=roundItems(topic,all).map((it,i)=>({it,dir:dirs[i]}));
+    picks=kies().map((it,i)=>({it,dir:dirs[i]}));
   }
-  else picks=roundItems(topic,all).map(it=>({it,dir: st.dir==='mix'? pick(T.dirs.map(d=>d[0])) : st.dir}));
+  else picks=kies().map(it=>({it,dir: st.dir==='mix'? pick(T.dirs.map(d=>d[0])) : st.dir}));
   const form = st.mode==='zelf' ? 'type' : st.form;
   S.round={topic,mode:st.mode,form,qs:picks.map(p=>buildQ(topic,p.it,p.dir,form)),i:0,phase:'ask',hint:null,counted:false,repeat:!!keys};
   go({name:'quiz',topic});
@@ -171,6 +179,8 @@ function vOverview(t){
     body=`<p class="lead">${cap(PREFIX_GUIDE)}. Bij het eerste element laat je mono weg.</p>
     <p class="note-box">In N₂O₄ zitten twee stikstofatomen en vier zuurstofatomen, dus distikstoftetraoxide. In PF₅ zitten vijf fluoratomen (penta) en in SF₆ zes (hexa).</p>
     ${table(['Systematische naam','Formule','Typ zo'],SYS.map(([n,f])=>[h(n),fmt(f),h(f)]),[1])}`;
+  } else if(T.ionen){
+    body=ionOverzicht(t);
   }
   return `${backBtn('Instellingen','topic',t)}<h1 class="title-l">Overzicht oefenstof</h1><p class="muted" style="font-weight:700">${h(T.title)}</p>${body}
   ${T.kind==='list'?`<button class="btn wide" data-act="newRound" data-arg="${t}">Start nieuwe ronde</button>`:`<button class="btn wide" data-act="topic" data-arg="${t}">Naar de uitdaging</button>`}`;
@@ -202,7 +212,11 @@ function vQuiz(){
   if(R.form==='mc'){
     answer=optsBlock(q.opts,{formula:q.ansFormula,disabled:fbPhase,wrong:q.wrong,right:fbPhase?q.answer:null,act:'pick'});
   } else if(!fbPhase){
-    answer=`<form class="typein" data-form="type" autocomplete="off"><label class="vh" for="ans">Jouw antwoord</label><input id="ans" name="ans" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${q.ansFormula?(q.dir==='n2s'?'Symbool':'Formule'):'Naam'}" data-autofocus><button class="btn" type="submit">Controleer</button></form>`;
+    const ionF=T.ionen && q.ansFormula;
+    answer=`<form class="typein" data-form="type" autocomplete="off"><label class="vh" for="ans">Jouw antwoord</label><input id="ans" name="ans" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${ionF?'Formule met lading':T.ionen?'Naam van het ion':q.ansFormula?(q.dir==='n2s'?'Symbool':'Formule'):'Naam'}"${ionF?' data-ionvoorbeeld':''} data-autofocus>${ionF?`<div class="ionhulp"><div class="ionrij"><span class="ionrij-l" id="ir-i">Index</span><div class="ionknop" role="group" aria-labelledby="ir-i">${['₁','₂','₃','₄','₅','₆'].map(c=>`<button type="button" data-act="ionTeken" data-arg="${c}" aria-label="index ${SUB_CIJFER.indexOf(c)}">${c}</button>`).join('')}</div></div>
+      <div class="ionrij"><span class="ionrij-l" id="ir-l">Lading</span><div class="ionknop" role="group" aria-labelledby="ir-l">${['¹','²','³','⁴','⁵','⁶','⁺','⁻'].map(c=>`<button type="button" data-act="ionTeken" data-arg="${c}" aria-label="lading ${c==='⁺'?'plus':c==='⁻'?'min':SUP_CIJFER.indexOf(c)}">${c}</button>`).join('')}</div></div><p class="help ionvb" aria-live="polite" data-ionvb data-leeg="Typ de symbolen. Tik de kleine cijfers en de lading met de knoppen, zoals ${ionVbTekst(q.item)}.">Typ de symbolen. Tik de kleine cijfers en de lading met de knoppen, zoals ${ionVbTekst(q.item)}.</p></div>`:''}<button class="btn" type="submit">Controleer</button></form>`
+      + (ionF?''
+        : T.ionen?`<p class="help">Romeins cijfer tussen haakjes, zoals ${ionVbNaam(q.item)}. Hoofdletters en streepjes maken niet uit.</p>`:'');
   }
   if(R.phase==='hint') fb=`<div class="fb hint" role="status"><strong>Nog niet goed</strong><p>${R.hint}</p><p class="yours">Probeer het nog een keer.</p></div>`;
   if(fbPhase){
@@ -210,6 +224,7 @@ function vQuiz(){
     fb=`<div class="fb ${q.status==='hint'?'hint':ok?'good':'bad'}" role="status"><strong>${ok?TICK:''}${q.status==='first'?'Goed!':q.status==='hint'?'Goed, na een hint':'Helaas'}</strong>
       ${!ok?`<p>Het juiste antwoord is <b>${q.ansFormula?fmt(q.answer):h(q.answer)}</b>.</p>`:''}
       ${R.form==='type'?`<p class="yours">Jij typte: ${h(q.given[q.given.length-1])}</p>`:''}
+      ${ok&&q.tip?`<p class="iontip">${q.tip}</p>`:''}
       <p>${explainQ(q)}</p></div>
       <button class="btn wide" data-act="nextQ" data-autofocus>${R.i+1<R.qs.length?'Volgende vraag':'Naar je resultaat'}</button>`;
   }

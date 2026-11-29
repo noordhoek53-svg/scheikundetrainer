@@ -2,7 +2,7 @@
 // Vercel serverless function: /api/activiteit
 //
 //   POST {soort:"bezoek", browser}                                → bezoeken +1
-//   POST {soort:"klas", klas:1|3, browser}                        → klasknop +1 voor die klas
+//   POST {soort:"klas", klas:1|3|4|5, browser}                        → klasknop +1 voor die klas
 //   POST {soort:"onderwerp", onderwerp, browser}                  → onderwerp geopend +1
 //   POST {soort:"antwoord", goed:true|false, onderwerp, browser}  → goed of fout +1 (totaal en per onderwerp), browser actief
 //   POST {soort:"batch", browser, items:[...]}                    → alles hierboven in één keer (zie BATCH hieronder)
@@ -114,8 +114,11 @@ const UUR_MS = 3600 * 1000, TIJD_DAGEN = 400;
 // De onderwerpen per klas, zoals in de app
 const KLASSEN = {
   "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1"],
-  "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3"]
+  "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3"],
+  "4": ["ion4"],   // sinds 29-11-2026: ionen (klas 4 en 5). Alleen nieuwe sleutels, bestaande tellers veranderen niet.
+  "5": ["ion5"]
 };
+const KLASNRS = Object.keys(KLASSEN);
 const ONDERWERPEN = Object.values(KLASSEN).flat();
 const KLAS_VAN = Object.fromEntries(Object.entries(KLASSEN).flatMap(([k, l]) => l.map(o => [o, k])));
 
@@ -495,18 +498,20 @@ export default async function handler(req, res) {
         ["GET", K.goed], ["GET", K.fout], ["GET", K.bezoeken], ["GET", K.sinds],
         ["PFCOUNT", K.browsers],
         ["HGETALL", K.klassen],
-        ["PFCOUNT", K.klasBrowsers("1")], ["PFCOUNT", K.klasBrowsers("3")],
         ["HGETALL", K.onderwerpen],
         ["GET", K.uitsplitsing],
-        ["HGETALL", K.tijd("1")], ["HGETALL", K.tijd("3")], ["GET", K.tijdSinds],
+        ["GET", K.tijdSinds],
         ["GET", K.tijdOwSinds],
         ["HGETALL", K.tijdGoed], ["GET", K.tijdGoedSinds],
+        ...KLASNRS.map(k => ["PFCOUNT", K.klasBrowsers(k)]),
+        ...KLASNRS.map(k => ["HGETALL", K.tijd(k)]),
         ...ONDERWERPEN.map(o => ["HGETALL", K.tijdOw(o)]),
         ...vakken.map(v => ["HGETALL", K.vijf(v)]),
         ["LRANGE", K.roem, "0", String(ROEM.max - 1)]
       ]);
-      const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, b1, b3, onderwerpenRuw, uitsplitsing, t1, t3, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
-      const extra = alles.slice(17, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
+      const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, onderwerpenRuw, uitsplitsing, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
+      const nk = KLASNRS.length, kb = alles.slice(13, 13 + nk), kt = alles.slice(13 + nk, 13 + 2 * nk);   // per klas: browsers en uren
+      const extra = alles.slice(13 + 2 * nk, alles.length - 1), roemRuw = alles[alles.length - 1];   // eerst de uren per onderwerp, dan de vijfminutenvakken
       // Tijdlijn: alleen geldige uren van de laatste 400 dagen
       const vanaf = Math.floor(nu / UUR_MS) - TIJD_DAGEN * 24;
       const uren = ruw => Object.fromEntries(Object.entries(hashNaarObject(ruw))
@@ -529,12 +534,9 @@ export default async function handler(req, res) {
         tijd: nu,
         browsers: getal(browsers),   // schatting
         uitsplitsingSinds: uitsplitsing ? parseInt(uitsplitsing, 10) : null,
-        perKlas: {
-          "1": { keuzes: getal(kl["1"]), browsers: getal(b1) },
-          "3": { keuzes: getal(kl["3"]), browsers: getal(b3) }
-        },
+        perKlas: Object.fromEntries(KLASNRS.map((k, i) => [k, { keuzes: getal(kl[k]), browsers: getal(kb[i]) }])),
         tijdlijnSinds: tijdSinds ? parseInt(tijdSinds, 10) : null,
-        tijdlijn: { "1": uren(t1), "3": uren(t3) },   // uurnummer → aantal antwoorden
+        tijdlijn: Object.fromEntries(KLASNRS.map((k, i) => [k, uren(kt[i])])),   // uurnummer → aantal antwoorden
         tijdlijnPerOnderwerpSinds: tijdOwSinds ? parseInt(tijdOwSinds, 10) : null,
         tijdlijnPerOnderwerp: Object.fromEntries(ONDERWERPEN.map((o, i) => [o, uren(extra[i])])),
         vijfMinuten: Object.fromEntries(vakken.map((v, i) => {

@@ -27,7 +27,7 @@
   --green:#147A49; --green-ink:#FFFFFF; --green-soft:#D3EDDC; --head-bg:#0D3B27; --head-ink:#EAF6EE; --head-muted:#A9CDB9;
   --lime:#D2F26A; --lime-ink:#1B2805;
   --good:#147A49; --good-soft:#DCF1E3; --bad:#B3321E; --bad-ink:#FFFFFF; --bad-soft:#FBE4DF; --hint:#BF5000; --hint-soft:#FFE6CF;
-  --cell:#D3DFD7; --cell-on:#147A49; --cell-on-ink:#FFFFFF; --cell-3:#8EE0A8; --cell-3-ink:#0D3B27;
+  --cell:#D3DFD7; --cell-on:#147A49; --cell-on-ink:#FFFFFF; --cell-3:#8EE0A8; --cell-3-ink:#0D3B27; --cell-45:#0E6E62; --cell-45-ink:#FFFFFF; --cell-5:#7FD3C3; --cell-5-ink:#06302A;
   --atom-H:#F4F7F5; --atom-O:#E5484D; --atom-C:#3A403C; --atom-N:#3E63DD; --atom-Cl:#46A758; --atom-S:#F2C230; --atom-F:#C9E27A; --atom-Br:#9A3324; --atom-I:#6B3FA0; --atom-stroke:#7F948A;
   --proton:#F28C28; --neutron:#8C9A93; --electron:#2F7DF6; --up:#7B61FF; --down:#0E9F9E; --proton-soft:#FDE6CF; --neutron-soft:#E3E8E5;
   --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
@@ -44,14 +44,14 @@
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
   --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#FFA45C; --hint-soft:#3A2412;
-  --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --neutron-soft:#24332C; --proton-soft:#3A2817;
+  --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --cell-45:#2BA592; --cell-45-ink:#04201B; --cell-5:#A6E6DA; --cell-5-ink:#04201B; --neutron-soft:#24332C; --proton-soft:#3A2817;
   --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); --shadow-lift:0 1px 0 rgba(0,0,0,.3),0 16px 34px -14px rgba(0,0,0,.8); --focus:#C8EB5C; --tile-1:#1E7B4E; --pop-shadow:0 2px 6px -1px rgba(0,0,0,.5),0 18px 36px -12px rgba(0,0,0,.8); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
   --green:#3DBE7E; --green-ink:#05200F; --green-soft:#16382A; --head-bg:#0F241A; --head-ink:#E3F0E8; --head-muted:#8FB3A0;
   --lime:#C8EB5C; --lime-ink:#1B2805;
   --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-ink:#2A0B05; --bad-soft:#3A1C16; --hint:#FFA45C; --hint-soft:#3A2412;
-  --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --neutron-soft:#24332C; --proton-soft:#3A2817;
+  --cell:#1E3128; --cell-on:#2E9E66; --cell-on-ink:#FFFFFF; --cell-3:#9BE8B5; --cell-3-ink:#0B2A1A; --cell-45:#2BA592; --cell-45-ink:#04201B; --cell-5:#A6E6DA; --cell-5-ink:#04201B; --neutron-soft:#24332C; --proton-soft:#3A2817;
   --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); --shadow-lift:0 1px 0 rgba(0,0,0,.3),0 16px 34px -14px rgba(0,0,0,.8); --focus:#C8EB5C; --tile-1:#1E7B4E; --pop-shadow:0 2px 6px -1px rgba(0,0,0,.5),0 18px 36px -12px rgba(0,0,0,.8); color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -65,6 +65,7 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.08;text-wrap:balance;marg
 p{margin:0;text-wrap:pretty}
 ::selection{background:var(--lime);color:var(--lime-ink)}
 sub{font-size:.68em;line-height:0;vertical-align:-.28em}
+sup.lad{font-size:.68em;line-height:0;vertical-align:.52em;margin-left:.04em;letter-spacing:0}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 :is(.back,.linkbtn,.idk,.logo):focus-visible{border-radius:8px}
 .top :focus-visible{outline-color:var(--lime)}
@@ -232,6 +233,8 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .klas-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .klas{position:relative;text-align:left;border:0;border-radius:var(--r-lg);padding:18px;min-height:168px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:var(--green);color:var(--green-ink);box-shadow:var(--shadow);transition:transform .2s var(--ease-out),box-shadow .2s}
 .klas[data-arg="3"]{background:var(--cell-3);color:var(--cell-3-ink)}
+.klas[data-arg="4"]{background:var(--cell-45);color:var(--cell-45-ink)}
+.klas[data-arg="5"]{background:var(--cell-5);color:var(--cell-5-ink)}
 @media (hover:hover){.klas:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}}
 .klas:active{transform:scale(.98);transition-duration:.08s}
 .klas .num{font-family:var(--font-display);font-weight:800;font-size:72px;line-height:.9;letter-spacing:-.04em}
@@ -350,6 +353,21 @@ sub{font-size:.68em;line-height:0;vertical-align:-.28em}
 .rv .q{font-weight:700;font-size:17px}
 .rv .a{color:var(--muted)}
 
+/* Ionen (klas 4 en 5): knoppen voor spatie, + en −, voorbeeld van de getypte formule en uitleg over typen */
+.ionhulp{flex:1 1 100%;display:flex;flex-direction:column;gap:8px}
+.ionrij{display:flex;flex-direction:column;gap:4px}
+.ionrij-l{font-size:14px;font-weight:700;color:var(--muted)}
+.ionknop{flex:1;display:flex;gap:6px}
+.ionknop button{flex:1 1 0;min-width:0;min-height:48px;border-radius:var(--r-sm);border:2px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--font-body);font-weight:700;font-size:30px;line-height:1;cursor:pointer;padding:0}
+.ionknop button:active{transform:scale(.97)}
+.ionvb{min-height:1.6em;font-size:15px}
+.ionvb b{font-size:20px;color:var(--ink)}
+.ivw{color:var(--hint);font-weight:700}
+.iontip{font-style:italic}
+.ion-typ{line-height:1.7}
+.ion-typ code,.tablebox code{font-family:var(--font-body);font-weight:700;background:var(--surface-2);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.ivb{display:inline-block;margin-right:14px;white-space:nowrap}
+.note-box code{background:var(--surface)}
 /* Tabellen */
 .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:16px}
@@ -914,10 +932,12 @@ const TOPICS = {
       ['mat','Welk materiaal is het?',0,'?','Bereken het volume en de dichtheid. Zoek dan in BINAS op welk materiaal het is.','mat'],
       ['matkg','Welk materiaal is het? (met kg)',0,'kg','Extra: hetzelfde, maar de massa staat in kilogram.','mat']]},
   begr1:{klas:1,title:'Begrippentrainer',goal:'Je oefent de begrippen uit NOVA hoofdstuk 2 en uit WBDDU hoofdstuk 1. Klaar voor de toets?',kind:'begrip',tile:'Aa'},
+  ion4:{klas:4,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
+  ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3']};
-const KLAS_NAME = {1:'Eerste klas',3:'Derde klas'};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3'], 4:['ion4'], 5:['ion5']};
+const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
    HULPFUNCTIES
@@ -926,7 +946,12 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.flo
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 function cap(s){ return /^ij/.test(s) ? 'IJ'+s.slice(2) : s.charAt(0).toUpperCase()+s.slice(1); }   // ijzer → IJzer
 function h(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(f){ return h(f).replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>'); }
+// Formule met kleine cijfers (index). Een ion heeft de lading achter een ^ : 'SO4^2-' wordt SO₄²⁻.
+function fmt(f){
+  const i=String(f).indexOf('^'), b=i<0?String(f):String(f).slice(0,i);
+  const s=h(b).replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+  return i<0 ? s : s+`<sup class="lad">${h(String(f).slice(i+1)).replace('-','−')}</sup>`;
+}
 const SUBS='₀₁₂₃₄₅₆₇₈₉';
 function fmtTxt(f){ return f.replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+d.split('').map(x=>SUBS[x]).join('')); }
 function parseFormula(f){
@@ -1231,10 +1256,13 @@ function vSettings(t){
   <div class="panel">
     <div class="field"><span>Manier van oefenen</span>${seg('mode',[['oefen','Oefenen'],['zelf','Zelftest']],st.mode)}
       <p class="help">${st.mode==='oefen'?'Na een fout krijg je een hint en een tweede poging.':'Je ziet pas aan het eind wat goed en fout is.'}</p></div>
-    ${st.mode==='zelf'?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden. Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</div>`:`
+    ${T.ionen?`<div class="field"><span>Welke ionen?</span>${seg('ion',ION_KEUZE,ionKeuze(t))}
+      <p class="help">${ionPool(t).length} ionen. Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.</p></div>`:''}
+    ${st.mode==='zelf'&&T.ionen?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden.</div>${ionTypUitleg()}`
+    :st.mode==='zelf'?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden. Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</div>`:`
     <div class="field"><span>Vraagrichting</span>${seg('dir',[...T.dirs.map(([v,l])=>[v,l,dirLabel(T,v,l)]),['mix','Door elkaar']],st.dir)}</div>
     ${T.forms.length>1?`<div class="field"><span>Vraagvorm</span>${seg('form',[['mc','Meerkeuze'],['type','Typen']],st.form)}
-      ${st.form==='type'?`<p class="help">Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</p>`:''}</div>`:''}`}
+      ${st.form==='type'&&T.ionen?ionTypUitleg():st.form==='type'?`<p class="help">Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</p>`:''}</div>`:''}`}
   </div>
   <div class="btns">
     ${resume?`<button class="btn lime wide" data-act="resume">Ga verder met je ronde (${R.i}/${R.qs.length})</button>`:''}
@@ -1268,15 +1296,18 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.eea126373f.js","na":[]},"lessen":{"src":"js/lessen.87ee9b7dc9.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.a9912bdaff.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.6705ac717d.js","na":[]},"ionen":{"src":"js/ionen.f2ab73afe6.js","na":["quiz"]},"lessen":{"src":"js/lessen.87ee9b7dc9.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.a9912bdaff.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
-  voortgang:['quiz','lessen','begrippen'], toets:['zelftest']};
+  voortgang:['quiz','lessen','begrippen','ionen'], toets:['zelftest']};
 const LAAD_WACHT_MS=250, LAAD_MAX_MS=25000;
+// Ionen (klas 4 en 5) hebben naast de quiz ook het deel "ionen" nodig
+function nodigOnderwerp(t){ const T=TOPICS[t]; return T ? (NODIG_SOORT[T.kind]||[]).concat(T.ionen?['ionen']:[]) : []; }
 function nodigVoor(screen){
-  if(screen.name==='topic' || screen.name==='overview'){ const T=TOPICS[screen.topic]; return T ? NODIG_SOORT[T.kind]||[] : []; }
-  return NODIG_SCHERM[screen.name]||[];
+  if(screen.name==='topic' || screen.name==='overview') return nodigOnderwerp(screen.topic);
+  const T=screen.topic&&TOPICS[screen.topic];
+  return (NODIG_SCHERM[screen.name]||[]).concat(T&&T.ionen?['ionen']:[]);
 }
 // De gevraagde delen plus de delen die zij nodig hebben, die eerst
 function metVoorgangers(namen){
@@ -1349,7 +1380,7 @@ function laadNieuweVersie(namen,scherm){
 }
 // In het oefenmenu: de onderdelen van die klas alvast op de achtergrond ophalen, zodat ze meteen openen
 function voorladen(klas){
-  const namen=[...new Set((KLAS[klas]||[]).flatMap(t=>NODIG_SOORT[TOPICS[t].kind]||[]))];
+  const namen=[...new Set((KLAS[klas]||[]).flatMap(nodigOnderwerp))];
   if(isGeladen(namen)) return;
   const doe=()=>laad(namen).catch(()=>{});   // mislukt: geen melding, het onderdeel wordt bij openen opnieuw gevraagd
   if(window.requestIdleCallback) requestIdleCallback(doe,{timeout:1500}); else setTimeout(doe,600);
@@ -1403,6 +1434,8 @@ function vHome(){
     <button class="klas" data-act="menu" data-arg="1"><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${KLAS[1].length} onderwerpen</span></span></button>
     <button class="klas" data-act="menu" data-arg="3"><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${KLAS[3].length} onderwerpen</span></span></button>
     <button class="toets-btn" data-act="toetsInfo"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Zelftest TP2</span><span class="cnt">3e klas · 11 vragen</span></span></button>
+    <button class="klas" data-act="menu" data-arg="4"><span class="num">4<sup>e</sup></span><span><span class="lbl">Vierde klas</span><br><span class="cnt">Ionen</span></span></button>
+    <button class="klas" data-act="menu" data-arg="5"><span class="num">5<sup>e</sup></span><span><span class="lbl">Vijfde klas</span><br><span class="cnt">Ionen</span></span></button>
   </div></div>${molAside('r')}</div>`;
 }
 /* ---------- Periodiek systeem: aanwijzen, aanklikken en toetsenbord ---------- */
@@ -1612,7 +1645,7 @@ function progTopic(t){
   let pct=0, line='', detail='', started=n[0]+n[1]+(n[2]||0)>0;
   if(T.kind==='list'){
     const list=pgListItems(t), m=p.it[t]||{}, good=list.filter(x=>pgStatus(m[x.key])==='good').length, todo=list.filter(x=>pgStatus(m[x.key])==='todo').length;
-    pct=pgPct(good,list.length); line=`${good} van ${list.length} ${t==='elem'?'elementen':'stoffen'} beheerst${todo?` · ${todo} nog oefenen`:''}`;
+    pct=pgPct(good,list.length); line=`${good} van ${list.length} ${t==='elem'?'elementen':T.ionen?'ionen':'stoffen'} beheerst${todo?` · ${todo} nog oefenen`:''}`;
     detail=pgChips(list,m);
   }
   else if(T.kind==='lesson'){
@@ -1665,7 +1698,7 @@ function vVoortgang(){
   const s=S.screen; if(!s.klas){ s.klas=progKlasDefault(); }
   const k=s.klas, list=KLAS[k].map(t=>Object.assign({t},progTopic(t)));
   const g=list.reduce((a,x)=>a+x.n[0],0), f=list.reduce((a,x)=>a+x.n[1],0), hi=list.reduce((a,x)=>a+(x.n[2]||0),0), all=Math.round(list.reduce((a,x)=>a+x.pct,0)/list.length);
-  const seg=`<div class="seg" role="group" aria-label="Klas">${[1,3].map(x=>`<button data-act="progKlas" data-arg="${x}" aria-pressed="${x===k}">${KLAS_NAME[x]}</button>`).join('')}</div>`;
+  const seg=`<div class="seg" role="group" aria-label="Klas">${[1,3,4,5].map(x=>`<button data-act="progKlas" data-arg="${x}" aria-pressed="${x===k}">${KLAS_NAME[x]}</button>`).join('')}</div>`;
   const cards=list.map(x=>`<section class="panel pg${x.started?'':' fresh-pg'}" aria-labelledby="pg-${x.t}">
       <div class="pg-head">${tileHTML(x.t)}<div class="pg-t"><h3 id="pg-${x.t}">${h(TOPICS[x.t].title)}</h3><p>${x.started?x.line:'Nog niet mee geoefend'}</p></div><span class="pg-pct">${x.pct===100?TICK:''}${x.pct}%</span></div>
       ${pgBar(x.pct,'Voortgang '+TOPICS[x.t].title+': '+x.pct+' procent')}
@@ -1679,7 +1712,7 @@ function vVoortgang(){
   <p class="lead">Hier zie je per onderdeel wat je al kunt. Dit staat alleen in deze browser op dit apparaat.</p>
   ${seg}
   <section class="panel pg-sum" aria-label="Samenvatting ${KLAS_NAME[k]}">
-    <div class="pg-head"><div class="pg-t"><h2 class="section-h">${KLAS_NAME[k]}</h2><p>Totale voortgang over ${list.length} onderdelen</p></div><span class="pg-pct big">${all}%</span></div>
+    <div class="pg-head"><div class="pg-t"><h2 class="section-h">${KLAS_NAME[k]}</h2><p>Totale voortgang over ${list.length} ${list.length===1?"onderdeel":"onderdelen"}</p></div><span class="pg-pct big">${all}%</span></div>
     ${pgBar(all,'Totale voortgang '+KLAS_NAME[k]+': '+all+' procent')}
     <div class="stats four"><div class="stat"><b>${list.filter(x=>x.started).length}<small>/${list.length}</small></b><span>onderdelen gestart</span></div><div class="stat good"><b>${g}</b><span>Goed</span></div><div class="stat hint"><b>${hi}</b><span>Met hint</span></div><div class="stat bad"><b>${f}</b><span>Fout</span></div></div>
   </section>
@@ -2028,6 +2061,9 @@ const ACT = {
   overview:t=>go({name:'overview',topic:t}),
   set:arg=>{ const [t,k,v]=arg.split('|'); S.settings[t]=Object.assign(settingsOf(t),{[k]:v}); save(); render(); },
   newRound:t=>newRound(t),
+  // Ionen: spatie, + of − in het invulveld zetten, waar de cursor staat (handig op een telefoon)
+  ionTeken:c=>{ const i=document.getElementById('ans'); if(!i) return; const a=i.selectionStart??i.value.length, b=i.selectionEnd??a;
+    i.value=i.value.slice(0,a)+c+i.value.slice(b); i.focus(); try{ i.setSelectionRange(a+c.length,a+c.length); }catch(e){} i.dispatchEvent(new Event('input',{bubbles:true})); },
   resume:()=>go({name:'quiz',topic:S.round.topic}),
   pick:o=>{ const R=S.round; if(R.phase==='ask'||R.phase==='hint') answerRound(o); },
   nextQ:()=>nextQ(),
@@ -2146,6 +2182,11 @@ document.addEventListener('toggle',e=>{
 },true);
 // Coëfficiënten typen
 document.addEventListener('input',e=>{ if(e.target.classList.contains('coef')) setCoef(+e.target.dataset.i,e.target.value); });
+// Ionen: onder het invulveld laten zien hoe de app de getypte formule leest
+document.addEventListener('input',e=>{ if(!e.target.hasAttribute || !e.target.hasAttribute('data-ionvoorbeeld')) return;
+  const i=e.target, v=i.value, c=i.selectionStart??v.length, nieuw=ionLive(v);
+  if(nieuw!==v){ const pos=ionLive(v.slice(0,c)).length; i.value=nieuw; try{ i.setSelectionRange(pos,pos); }catch(x){} }
+  const p=document.querySelector('[data-ionvb]'); if(p) p.innerHTML=ionVoorbeeld(e.target.value)||h(p.dataset.leeg||''); });
 document.addEventListener('keydown',e=>{ if(e.target.classList && e.target.classList.contains('coef') && e.key==='Backspace'){ e.preventDefault(); setCoef(+e.target.dataset.i,''); } });
 
 // Periodiek systeem: tegel vergroten onder de muis
