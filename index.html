@@ -932,11 +932,12 @@ const TOPICS = {
       ['mat','Welk materiaal is het?',0,'?','Bereken het volume en de dichtheid. Zoek dan in BINAS op welk materiaal het is.','mat'],
       ['matkg','Welk materiaal is het? (met kg)',0,'kg','Extra: hetzelfde, maar de massa staat in kilogram.','mat']]},
   begr1:{klas:1,title:'Begrippentrainer',goal:'Je oefent de begrippen uit NOVA hoofdstuk 2 en uit WBDDU hoofdstuk 1. Klaar voor de toets?',kind:'begrip',tile:'Aa'},
-  ion4:{klas:4,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
-  ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
+  ion4:{klas:4,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
+  ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
+  zb5:{klas:5,title:'Zuren en basen',goal:'Je kent de namen en formules van 7 zuren en 5 basen, beide kanten op.',kind:'list',tile:'H2SO4',overview:true,ionen:true,hk:'zb',delen:['ionen','zuren'],eenheid:'stoffen',groepen:[['alle','Allebei'],['zuur','Zuren'],['base','Basen']],groepVraag:'Welke stoffen?',groepTip:'Tip: begin met meerkeuze. Gaat dat goed? Kies dan Typen.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['zwavelzuur','H2SO4'],forms:['mc','type']},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3'], 4:['ion4'], 5:['ion5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3'], 4:['ion4'], 5:['ion5','zb5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
@@ -953,6 +954,8 @@ function fmt(f){
   return i<0 ? s : s+`<sup class="lad">${h(String(f).slice(i+1)).replace('-','−')}</sup>`;
 }
 const SUBS='₀₁₂₃₄₅₆₇₈₉';
+// Onderwerpen met een eigen nakijkdeel (ionen, zuren en basen): HK_ion en HK_zb staan in die delen
+function HK(t){ const n=TOPICS[t]&&TOPICS[t].hk; return n==='ion'?HK_ion:n==='zb'?HK_zb:null; }
 function fmtTxt(f){ return f.replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+d.split('').map(x=>SUBS[x]).join('')); }
 function parseFormula(f){
   let i=0;
@@ -1256,13 +1259,13 @@ function vSettings(t){
   <div class="panel">
     <div class="field"><span>Manier van oefenen</span>${seg('mode',[['oefen','Oefenen'],['zelf','Zelftest']],st.mode)}
       <p class="help">${st.mode==='oefen'?'Na een fout krijg je een hint en een tweede poging.':'Je ziet pas aan het eind wat goed en fout is.'}</p></div>
-    ${T.ionen?`<div class="field"><span>Welke ionen?</span>${seg('ion',ION_KEUZE,ionKeuze(t))}
-      <p class="help">${ionPool(t).length} ionen. Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.</p></div>`:''}
-    ${st.mode==='zelf'&&T.ionen?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden.</div>${ionTypUitleg()}`
+    ${T.groepen?`<div class="field"><span>${h(T.groepVraag)}</span>${seg('ion',T.groepen,ionKeuze(t))}
+      <p class="help">${ionPool(t).length} ${h(T.eenheid)}. ${h(T.groepTip)}</p></div>`:''}
+    ${st.mode==='zelf'&&T.ionen?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden.</div>${HK(t).typUitleg()}`
     :st.mode==='zelf'?`<div class="note-box">De vragen staan door elkaar: 5 keer naar de naam en 5 keer vanaf de naam. Je typt alle antwoorden. Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</div>`:`
     <div class="field"><span>Vraagrichting</span>${seg('dir',[...T.dirs.map(([v,l])=>[v,l,dirLabel(T,v,l)]),['mix','Door elkaar']],st.dir)}</div>
     ${T.forms.length>1?`<div class="field"><span>Vraagvorm</span>${seg('form',[['mc','Meerkeuze'],['type','Typen']],st.form)}
-      ${st.form==='type'&&T.ionen?ionTypUitleg():st.form==='type'?`<p class="help">Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</p>`:''}</div>`:''}`}
+      ${st.form==='type'&&T.ionen?HK(t).typUitleg():st.form==='type'?`<p class="help">Typ hoofdletters en kleine letters precies: Co is kobalt, CO is koolstofmono-oxide. Typ cijfers gewoon (CO2) en laat de fase weg.</p>`:''}</div>`:''}`}
   </div>
   <div class="btns">
     ${resume?`<button class="btn lime wide" data-act="resume">Ga verder met je ronde (${R.i}/${R.qs.length})</button>`:''}
@@ -1296,18 +1299,18 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.6705ac717d.js","na":[]},"ionen":{"src":"js/ionen.f2ab73afe6.js","na":["quiz"]},"lessen":{"src":"js/lessen.87ee9b7dc9.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.a9912bdaff.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.e865b17aae.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.34ebfed35c.js","na":["quiz","ionen"]},"lessen":{"src":"js/lessen.87ee9b7dc9.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.a9912bdaff.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
-  voortgang:['quiz','lessen','begrippen','ionen'], toets:['zelftest']};
+  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest']};
 const LAAD_WACHT_MS=250, LAAD_MAX_MS=25000;
-// Ionen (klas 4 en 5) hebben naast de quiz ook het deel "ionen" nodig
-function nodigOnderwerp(t){ const T=TOPICS[t]; return T ? (NODIG_SOORT[T.kind]||[]).concat(T.ionen?['ionen']:[]) : []; }
+// Sommige onderwerpen hebben naast de quiz nog een deel nodig (TOPICS[t].delen), bijvoorbeeld "ionen" of "zuren"
+function nodigOnderwerp(t){ const T=TOPICS[t]; return T ? (NODIG_SOORT[T.kind]||[]).concat(T.delen||[]) : []; }
 function nodigVoor(screen){
   if(screen.name==='topic' || screen.name==='overview') return nodigOnderwerp(screen.topic);
   const T=screen.topic&&TOPICS[screen.topic];
-  return (NODIG_SCHERM[screen.name]||[]).concat(T&&T.ionen?['ionen']:[]);
+  return (NODIG_SCHERM[screen.name]||[]).concat(T&&T.delen||[]);
 }
 // De gevraagde delen plus de delen die zij nodig hebben, die eerst
 function metVoorgangers(namen){
@@ -1434,8 +1437,8 @@ function vHome(){
     <button class="klas" data-act="menu" data-arg="1"><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${KLAS[1].length} onderwerpen</span></span></button>
     <button class="klas" data-act="menu" data-arg="3"><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${KLAS[3].length} onderwerpen</span></span></button>
     <button class="toets-btn" data-act="toetsInfo"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Zelftest TP2</span><span class="cnt">3e klas · 11 vragen</span></span></button>
-    <button class="klas" data-act="menu" data-arg="4"><span class="num">4<sup>e</sup></span><span><span class="lbl">Vierde klas</span><br><span class="cnt">Ionen</span></span></button>
-    <button class="klas" data-act="menu" data-arg="5"><span class="num">5<sup>e</sup></span><span><span class="lbl">Vijfde klas</span><br><span class="cnt">Ionen</span></span></button>
+    <button class="klas" data-act="menu" data-arg="4"><span class="num">4<sup>e</sup></span><span><span class="lbl">Vierde klas</span><br><span class="cnt">${KLAS[4].length} onderwerp${KLAS[4].length>1?'en':''}</span></span></button>
+    <button class="klas" data-act="menu" data-arg="5"><span class="num">5<sup>e</sup></span><span><span class="lbl">Vijfde klas</span><br><span class="cnt">${KLAS[5].length} onderwerp${KLAS[5].length>1?'en':''}</span></span></button>
   </div></div>${molAside('r')}</div>`;
 }
 /* ---------- Periodiek systeem: aanwijzen, aanklikken en toetsenbord ---------- */
@@ -1645,7 +1648,7 @@ function progTopic(t){
   let pct=0, line='', detail='', started=n[0]+n[1]+(n[2]||0)>0;
   if(T.kind==='list'){
     const list=pgListItems(t), m=p.it[t]||{}, good=list.filter(x=>pgStatus(m[x.key])==='good').length, todo=list.filter(x=>pgStatus(m[x.key])==='todo').length;
-    pct=pgPct(good,list.length); line=`${good} van ${list.length} ${t==='elem'?'elementen':T.ionen?'ionen':'stoffen'} beheerst${todo?` · ${todo} nog oefenen`:''}`;
+    pct=pgPct(good,list.length); line=`${good} van ${list.length} ${t==='elem'?'elementen':T.eenheid||'stoffen'} beheerst${todo?` · ${todo} nog oefenen`:''}`;
     detail=pgChips(list,m);
   }
   else if(T.kind==='lesson'){
@@ -2184,9 +2187,9 @@ document.addEventListener('toggle',e=>{
 document.addEventListener('input',e=>{ if(e.target.classList.contains('coef')) setCoef(+e.target.dataset.i,e.target.value); });
 // Ionen: onder het invulveld laten zien hoe de app de getypte formule leest
 document.addEventListener('input',e=>{ if(!e.target.hasAttribute || !e.target.hasAttribute('data-ionvoorbeeld')) return;
-  const i=e.target, v=i.value, c=i.selectionStart??v.length, nieuw=ionLive(v);
-  if(nieuw!==v){ const pos=ionLive(v.slice(0,c)).length; i.value=nieuw; try{ i.setSelectionRange(pos,pos); }catch(x){} }
-  const p=document.querySelector('[data-ionvb]'); if(p) p.innerHTML=ionVoorbeeld(e.target.value)||h(p.dataset.leeg||''); });
+  const i=e.target, v=i.value, c=i.selectionStart??v.length, K=e.target.dataset.ionvoorbeeld==='zb'?HK_zb:HK_ion, nieuw=K.live(v);
+  if(nieuw!==v){ const pos=K.live(v.slice(0,c)).length; i.value=nieuw; try{ i.setSelectionRange(pos,pos); }catch(x){} }
+  const p=document.querySelector('[data-ionvb]'); if(p) p.innerHTML=K.voorbeeld(i.value)||h(p.dataset.leeg||''); });
 document.addEventListener('keydown',e=>{ if(e.target.classList && e.target.classList.contains('coef') && e.key==='Backspace'){ e.preventDefault(); setCoef(+e.target.dataset.i,''); } });
 
 // Periodiek systeem: tegel vergroten onder de muis

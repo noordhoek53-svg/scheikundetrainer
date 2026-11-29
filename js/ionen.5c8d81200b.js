@@ -29,8 +29,9 @@ function ionItems(){
   });
   return maak(IONEN_POS,'+').concat(maak(IONEN_NEG,'-'));
 }
-function ionKeuze(t){ const st=settingsOf(t); return ION_KEUZE.some(k=>k[0]===st.ion) ? st.ion : 'pos'; }
-function ionPool(t){ const k=ionKeuze(t), all=items(t); return k==='alle' ? all : all.filter(it=>it.sign===(k==='pos'?'+':'-')); }
+// Keuze welke groep (ionen: positief/negatief, zuren en basen: zuren/basen). Gaat via TOPICS[t].groepen en HK(t).groep.
+function ionKeuze(t){ const st=settingsOf(t), G=TOPICS[t].groepen; return G.some(k=>k[0]===st.ion) ? st.ion : G[0][0]; }
+function ionPool(t){ const k=ionKeuze(t), all=items(t); return k==='alle' ? all : all.filter(it=>HK(t).groep(it,k)); }
 function ionLading(n,sign){ return (n>1?n:'')+sign; }
 // Twee voorbeelden van typen die niet het antwoord op de huidige vraag verklappen
 function ionVbTekst(it){ return ['Fe³⁺','SO₄²⁻','Cu²⁺','NO₃⁻','Na⁺'].filter(x=>ionLees(x)[0].base!==it.base).slice(0,2).join(' of '); }
@@ -117,6 +118,38 @@ function ionLive(s){
 
 /* ---------- Nakijken ---------- */
 function ionNaam(s){ return String(s).toLowerCase().replace(/[\s\-‐–—_.]/g,'').replace(/[()]/g,''); }
+// Romeinse cijfers getypt met een kleine L: ijzer(lll)ion → ijzer(III)ion
+function ionRomeinsL(s){ return String(s).replace(/\(([lLiIvV]+)\)/g,(m,x)=>'('+x.replace(/[lL]/g,'I').toUpperCase()+')'); }
+// Veelvoorkomende spelfouten met een vaste regel. Klopt de naam na het verbeteren, dan krijgt de leerling deze regel als hint.
+const SPEL = [
+  [/flou/g,'fluo','Fluor en fluoride schrijf je met "uo": fl-uo-ride.'],
+  [/aad(ion)?$/,'aat$1','-aat schrijf je aan het eind met een t: sulfaat, nitraat, fosfaat.'],
+  [/aadion$/,'aation','-aat schrijf je met een t: sulfaat, nitraat, fosfaat.'],
+  [/^kalc/,'calc','Calcium schrijf je met een c (symbool Ca). Kalium (K) is een ander element.'],
+  [/hydroxyde/,'hydroxide','Hydroxide schrijf je met een i.'],
+  [/^tio/,'thio','Thio schrijf je met th: thiosulfaat.'],
+  [/^etaan/,'ethaan','Ethaan schrijf je met th: ethaanzuur.'],
+  [/^y/,'ij','IJzer schrijf je met ij, niet met y.'],
+  [/ph/g,'f','In het Nederlands schrijf je een f: sulfaat, fosfaat, fosforzuur.'],
+  [/aluminum/,'aluminium','Aluminium heeft in het Nederlands een i extra: alumin-i-um.'],
+  [/kopper/,'koper','Koper schrijf je met één p.'],
+  [/permangaat/,'permanganaat','Permanganaat: per-man-gan-aat.'],
+  [/ammoniumion$/,'ammoniumion',''],
+  [/zwaveliczuur|zwavelich/,'zwaveligzuur','Zwaveligzuur schrijf je met een g: zwavel-ig-zuur.'],
+  [/salpertzuur|salpeterzuur/,'salpeterzuur','']
+];
+function ionSpelHint(g,namen){
+  for(const [re,naar,uitleg] of SPEL){ if(!uitleg) continue; const v=g.replace(re,naar); if(v!==g && namen.some(n=>ionNaam(n)===v||ionNaamZonderIon(n)===v.replace(/ion$/,''))) return uitleg; }
+  return '';
+}
+// Formule: zelfde atomen maar andere volgorde of aantallen
+function ionAtoomHint(gegeven,goed){
+  let a=null,b=null; try{ a=parseFormula(gegeven); b=parseFormula(goed); }catch(e){ return ''; }
+  const k=o=>Object.keys(o).sort().join(), n=o=>Object.keys(o).sort().map(e=>e+o[e]).join();
+  if(n(a)===n(b) && gegeven!==goed) return 'Je hebt de goede atomen, maar in een andere volgorde. Schrijf ze in de volgorde die je in de tabel leerde.';
+  if(k(a)===k(b)) return 'De atoomsoorten kloppen, maar de aantallen niet. Kijk goed naar de kleine cijfers (index).';
+  return '';
+}
 function ionNaamZonderIon(s){ return ionNaam(s).replace(/ion(en)?$/,''); }
 function ionAlleNamen(t){ return items(t).flatMap(it=>[it.name,...(ION_ALT[it.name]||[])].map(n=>({it,n}))); }
 // {ok, tip}: tip = korte opmerking als het goed is maar net anders geschreven
@@ -133,15 +166,16 @@ function ionCheck(q,given){
     }
     return {ok:false};
   }
-  const g=ionNaam(given), gz=ionNaamZonderIon(given), namen=[it.name,...(ION_ALT[it.name]||[])];
-  if(namen.some(n=>ionNaam(n)===g)) return {ok:true,tip:''};
+  const l=ionRomeinsL(given)!==String(given) && /\([lLiIvV]*[lL][lLiIvV]*\)/.test(given);
+  const g=ionNaam(ionRomeinsL(given)), gz=ionNaamZonderIon(ionRomeinsL(given)), namen=[it.name,...(ION_ALT[it.name]||[])];
+  if(namen.some(n=>ionNaam(n)===g)) return {ok:true,tip:l?'Romeinse cijfers typ je met de hoofdletter I, niet met een kleine l.':''};
   if(gz && namen.some(n=>ionNaamZonderIon(n)===gz)) return {ok:true,tip:`Vergeet het woord ion niet: ${h(it.name)}.`};
   // Romeins cijfer bij een metaal dat maar één soort ion vormt (natrium(I)ion): goed, met uitleg
   if(it.metaal && !it.rom){ const el=it.name.replace(/ion$/,''); if(new RegExp('^'+el+'(i|ii|iii|iv|vi)(ion)?$').test(g)) return {ok:true,tip:`Bij ${h(el)} schrijf je geen Romeins cijfer, want ${h(el)} vormt maar één soort ion: ${fmt(it.formula)}.`}; }
   // Eén tikfout in een lange naam, als er geen ander ion op lijkt: goed, met de juiste spelling
   if(g.length>=8){
     const d=lev(g,ionNaam(it.name)), ander=ionAlleNamen(q.topic).some(o=>o.it.key!==it.key && lev(g,ionNaam(o.n))<=2);
-    if(d===1 && !ander) return {ok:true,tip:`Let op de spelling: ${h(it.name)}.`};
+    if(d===1 && !ander && !ionSpelHint(g,namen)) return {ok:true,tip:`Let op de spelling: ${h(it.name)}.`};
   }
   return {ok:false};
 }
@@ -157,14 +191,18 @@ function ionHint(q,given){
       if(it.rom) return `De atomen kloppen, maar de lading niet. Het Romeinse cijfer in de naam geeft de lading: ${h(it.name.match(/\(([IV]+)\)/)[1])} betekent ${ionLading(it.n,'+')}.`;
       return `De atomen kloppen, maar de lading niet. Hoe groot is de lading van dit ion?`;
     }
+    if(it.key==='NH4^+' && l.some(y=>y.base==='NH3')) return 'NH₃ is ammoniak, een molecuul zonder lading. Het ammoniumion heeft één H meer en een lading.';
     if(l.some(y=>y.base.replace(/([A-Za-z)])1(?!\d)/g,'$1')===it.base)) return 'Een index 1 schrijf je niet op. Haal de kleine 1 weg.';
+    for(const y of l){ const a=ionAtoomHint(y.base,it.base); if(a) return a; }
     const partner=ION_AAT_IET[it.key];
     if(partner && l.some(y=>y.base===ionDelen(partner).base)) return `Dat is het ${h(items(q.topic).find(o=>o.key===partner).name)}. Onthoud: -aat heeft één zuurstofatoom meer dan -iet.`;
     if(it.metaal){ const lat=ALT_OF[it.base]; return lat && lat[0].toUpperCase()===it.base[0] ? `Het symbool komt van de Latijnse naam ${h(lat)}.` : `Het symbool begint met de letter ${h(it.base[0])}.`; }
     const namen=it.els.map(e=>NAME_OF[e]);
     return `In dit ion zitten de atoomsoorten ${namen.length>1? namen.slice(0,-1).join(', ')+' en '+namen[namen.length-1] : namen[0]}. Het is een ${it.sign==='+'?'positief':'negatief'} ion.`;
   }
-  const g=ionNaam(given), gz=ionNaamZonderIon(given), ander=ionAlleNamen(q.topic).find(o=>o.it.key!==it.key && (ionNaam(o.n)===g || (gz && ionNaamZonderIon(o.n)===gz)));
+  const spel=ionSpelHint(ionNaam(ionRomeinsL(given)),[it.name,...(ION_ALT[it.name]||[])]); if(spel) return spel;
+  if(it.key==='NH4^+' && /^ammoniak/.test(ionNaam(given))) return 'Ammoniak is NH₃, een molecuul zonder lading. Met een H⁺ erbij wordt het NH₄⁺, het ammoniumion.';
+  const g=ionNaam(ionRomeinsL(given)), gz=ionNaamZonderIon(ionRomeinsL(given)), ander=ionAlleNamen(q.topic).find(o=>o.it.key!==it.key && (ionNaam(o.n)===g || (gz && ionNaamZonderIon(o.n)===gz)));
   if(ander){
     const partner=ION_AAT_IET[it.key];
     if(partner===ander.it.key) return `${cap(h(ander.it.name))} is ${fmt(ander.it.formula)}. Onthoud: -aat heeft één zuurstofatoom meer dan -iet.`;
@@ -243,3 +281,8 @@ function ionTypUitleg(){
   Zonder knoppen mag ook: <code>SO4 2-</code> wordt vanzelf SO₄²⁻.<br>
   <b>Een naam typ je</b> met het Romeinse cijfer tussen haakjes: <code>ijzer(III)ion</code>. Hoofdletters en streepjes maken bij namen niet uit.</div>`;
 }
+
+// Koppeling met de quiz (zie HK in kern/hulpfuncties.js)
+const HK_ion = {items:ionItems, check:ionCheck, hint:ionHint, uitleg:ionUitleg, fout:ionFouteKeuzes, overzicht:ionOverzicht,
+  groep:(it,k)=>it.sign===(k==='pos'?'+':'-'), typUitleg:ionTypUitleg, vbTekst:ionVbTekst, live:s=>ionLive(s), voorbeeld:ionVoorbeeld,
+  naamHulp:it=>`Romeins cijfer tussen haakjes, zoals ${ionVbNaam(it)}. Hoofdletters en streepjes maken niet uit.`};
