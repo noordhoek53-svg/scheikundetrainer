@@ -1121,6 +1121,7 @@ function meld(data){
     : data.soort==='klas'?{s:'k',k:data.klas}
     : data.soort==='onderwerp'?{s:'o',o:data.onderwerp}
     : data.soort==='antwoord'?{s:'a',o:data.onderwerp,g:data.goed?1:0,t}
+    : data.soort==='toets1'?{s:'t',g:data.goed,f:data.fout}
     : null;
   if(!x) return;
   Q.push(x); if(Q.length>Q_MAX) Q.splice(0,Q.length-Q_MAX);
@@ -1363,7 +1364,7 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.eaca78ddb7.js","na":[]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.b93c5a369f.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.eaca78ddb7.js","na":[]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],

@@ -138,6 +138,7 @@ p{margin:0}
 @media (min-width:860px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .kfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ot1fig{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kfig div{background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kfig b{font-family:var(--font-body);font-size:24px;font-weight:700;line-height:1.1}
 .kfig span{font-size:13px;color:var(--muted);line-height:1.3}
@@ -254,7 +255,7 @@ const ICON={
   lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
 };
 // Voorbeeldcijfers: geen echte gegevens. Alleen te zien als de server niet bereikbaar is en je er zelf voor kiest.
-const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daan',t:Date.now()-86400000*2},{id:'d3',naam:'Noor',t:Date.now()-86400000*5}],nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
+const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daan',t:Date.now()-86400000*2},{id:'d3',naam:'Noor',t:Date.now()-86400000*5}],oefentoets1:{voltooid:46,goed:431,fout:167},nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
   perKlas:{1:{keuzes:412,browsers:96},3:{keuzes:268,browsers:61},4:{keuzes:74,browsers:28},5:{keuzes:51,browsers:22}},
   perOnderwerp:{elem:{geopend:318,goed:2140,fout:610},fasen:{geopend:154,goed:820,fout:240},atoom:{geopend:131,goed:690,fout:310},e118:{geopend:88,goed:3120,fout:980},reac1:{geopend:120,goed:380,fout:260},dicht1:{geopend:58,goed:210,fout:140},
     ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110},ion4:{geopend:40,goed:520,fout:170},ion5:{geopend:31,goed:430,fout:120},zb5:{geopend:22,goed:260,fout:70},zout4:{geopend:18,goed:210,fout:90},zout5:{geopend:14,goed:170,fout:60}}};
@@ -304,7 +305,9 @@ function normalize(r){
     tgSince:r.goedSinds?Number(r.goedSinds):null,
     v5g:r.vijfMinutenGoed&&typeof r.vijfMinutenGoed==='object' ? vijfMap(r.vijfMinutenGoed) : null,
     topics:Object.fromEntries(Object.keys(TITEL).map(t=>{ const x=po[t]||{}; return [t,{geopend:n(x.geopend),goed:n(x.goed),fout:n(x.fout)}]; })),
-    roem:Array.isArray(r.roem) ? r.roem.filter(x=>x&&typeof x.naam==='string'&&typeof x.id==='string').map(x=>({id:x.id,naam:x.naam,t:n(x.t)})) : null
+    roem:Array.isArray(r.roem) ? r.roem.filter(x=>x&&typeof x.naam==='string'&&typeof x.id==='string').map(x=>({id:x.id,naam:x.naam,t:n(x.t)})) : null,
+    // Oefentoets 1e klas (sinds 30-11-2026): alleen totalen, voor wie klas 1 ziet
+    ot1:r.oefentoets1&&typeof r.oefentoets1==='object' ? {voltooid:n(r.oefentoets1.voltooid),goed:n(r.oefentoets1.goed),fout:n(r.oefentoets1.fout)} : null
   };
 }
 
@@ -655,9 +658,22 @@ function vDash(){
   </div>
   <div class="ksection"><h2 class="section-h">Per klas en onderwerp${ptag}</h2>${alles?splitNote:''}</div>
   ${D.split?`<div class="kgrid">${KLASSEN.map(k=>klasCard(k,now)).join('')}</div>`:''}
+  ${ot1Section()}
   ${tlSection()}
   ${roemSection()}
   <p class="privacy">Eén leerling kan op meerdere apparaten of in meerdere browsers meetellen. De app gebruikt een willekeurige browsercode en stuurt geen naam en geen ingevuld antwoord mee.</p>`;
+}
+
+// Oefentoets 1e klas: hoe vaak voltooid, en alle vragen samen goed en fout. Altijd sinds het begin (geen periode).
+function ot1Section(){
+  const x=D.ot1; if(!x) return '';
+  const vr=x.goed+x.fout, p=vr?Math.round(x.goed/vr*100):null;
+  return `<div class="ksection"><h2 class="section-h">Oefentoets 1e klas<span class="ptag">Sinds het begin</span></h2><p class="muted">Telt alleen voltooide oefentoetsen (13 vragen). Deze vragen tellen niet mee in de cijfers hierboven.</p></div>
+  <section class="kcard" aria-label="Oefentoets 1e klas"><div class="kfig ot1fig">
+    <div><b data-count="${x.voltooid}">${nf(x.voltooid)}</b><span>keer voltooid</span></div>
+    <div><b data-count="${x.goed}">${nf(x.goed)}</b><span>vragen goed</span></div>
+    <div><b data-count="${x.fout}">${nf(x.fout)}</b><span>vragen fout${p==null?'':` (${p}% goed)`}</span></div>
+  </div></section>`;
 }
 
 // Wie er is ingelogd, met uitloggen (en voor de beheerder een link naar het beheer)
