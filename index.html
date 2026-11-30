@@ -618,6 +618,7 @@ td.f{font-weight:700;font-size:17px}
 .toets-btn .cnt{display:block;font-size:14px;color:var(--muted)}
 .toets-btn .tb-ic{flex-shrink:0;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--cell-3);color:var(--cell-3-ink);font-weight:800}
 .toets-btn .tb-ic svg{width:22px;height:22px}
+.toets-btn.k1{grid-column:1;border-color:var(--cell-on)}.toets-btn.k1 .tb-ic{background:var(--cell-on);color:var(--cell-on-ink)}
 @media (hover:hover){.toets-btn:hover{transform:translateY(-2px)}}
 .toets-btn:active{transform:scale(.98)}
 @media (max-width:479px){.toets-btn{padding:10px 14px;gap:10px}.toets-btn .tb-ic{display:none}.toets-btn .lbl{font-size:17px}}
@@ -1162,7 +1163,7 @@ function track(kind,a,ok){
   else if(kind==='open') meld({soort:'onderwerp',onderwerp:a});
   else meld({soort:'antwoord',goed:!!ok,onderwerp:a});
 }
-const DEPTH={home:0,menu:1,toets:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,zout:3,zouttab:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
+const DEPTH={home:0,menu:1,toets:1,toets1:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,zout:3,zouttab:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
 let navSeq=0; // telt schermwissels, zodat vuurwerk niet nog start als de leerling al wegklikt
 let chVerlaten=false, chNaar=null;
 function go(screen,kind){
@@ -1266,6 +1267,7 @@ function render(opts={}){
       case 'zouttab': html=vZoutTabel(s.topic); break;
       case 'voortgang': html=vVoortgang(); break;
       case 'toets': html=vToets(); break;
+      case 'toets1': html=vOt1(); break;
       default: html=vHome();
     }
   }catch(err){ console.error(err); S.screen={name:'home'}; html=vHome(); }
@@ -1361,11 +1363,11 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.eaca78ddb7.js","na":[]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.eaca78ddb7.js","na":[]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.b93c5a369f.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
-  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest'], zout:['zouten'], zouttab:['zouten']};
+  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest'], toets1:['oefentoets1'], zout:['zouten'], zouttab:['zouten']};
 const LAAD_WACHT_MS=250, LAAD_MAX_MS=25000;
 // Sommige onderwerpen hebben naast de quiz nog een deel nodig (TOPICS[t].delen), bijvoorbeeld "ionen" of "zuren"
 function nodigOnderwerp(t){ const T=TOPICS[t]; return T ? (NODIG_SOORT[T.kind]||[]).concat(T.delen||[]) : []; }
@@ -1498,6 +1500,7 @@ function vHome(){
   <div class="klas-grid">
     <button class="klas" data-act="menu" data-arg="1"><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${KLAS[1].length} onderwerpen</span></span></button>
     <button class="klas" data-act="menu" data-arg="3"><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${KLAS[3].length} onderwerpen</span></span></button>
+    <button class="toets-btn k1" data-act="ot1Info"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Oefentoets</span><span class="cnt">1e klas · 13 vragen</span></span></button>
     <button class="toets-btn" data-act="toetsInfo"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Zelftest TP2</span><span class="cnt">3e klas · 11 vragen</span></span></button>
     <button class="klas" data-act="menu" data-arg="4"><span class="num">4<sup>e</sup></span><span><span class="lbl">Vierde klas</span><br><span class="cnt">${KLAS[4].length} onderwerp${KLAS[4].length>1?'en':''}</span></span></button>
     <button class="klas" data-act="menu" data-arg="5"><span class="num">5<sup>e</sup></span><span><span class="lbl">Vijfde klas</span><br><span class="cnt">${KLAS[5].length} onderwerp${KLAS[5].length>1?'en':''}</span></span></button>
@@ -2172,6 +2175,10 @@ const ACT = {
   toetsStart:()=>toetsStart(),
   toetsResume:()=>{ closeModal(); go({name:'toets'}); },
   toetsPrev:()=>toetsNav(-1),
+  ot1Info:()=>{ if(delenKlaar(['oefentoets1'],ACT.ot1Info)) ot1Info(); },
+  ot1Start:()=>ot1Start(),
+  ot1Resume:()=>{ closeModal(); go({name:'toets1'}); },
+  ot1Prev:()=>ot1Nav(-1),
   rmUse:()=>rmUse(),
   begSet:arg=>{ const [k,v]=arg.split('|'), t=begT(); S.settings[t]=Object.assign(begSettings(t),{[k]:v}); save(); render({still:true}); },
   begStart:()=>startBeg(),
@@ -2213,6 +2220,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target;
   if(f.dataset.form==='toets'){ toetsNav(1); return; }
+  if(f.dataset.form==='toets1'){ ot1Nav(1); return; }
   if(f.dataset.form==='roem'){ roemOpslaan(f.querySelector('input').value); return; }
   if(f.dataset.form==='guide'){ const ins=[...f.querySelectorAll('input')], empty=ins.find(x=>!x.value.trim()); if(empty){ empty.focus(); return; } checkGuide(+f.dataset.i, ins.map(x=>x.value)); return; }
   const inp=f.querySelector('input'), v=inp.value;
