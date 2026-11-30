@@ -242,8 +242,9 @@ const API='/api/activiteit', VERVERS_MS=120000, LAAG_MIN=10; // "laagste score" 
 const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen',
   ion4:'Ionen: namen en formules',ion5:'Ionen: namen en formules',zb5:'Zuren en basen',
-  zout4:'Zouten: oplosbaarheid en vergelijkingen',zout5:'Zouten: oplosbaarheid en vergelijkingen'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3'],4:['ion4','zout4'],5:['ion5','zb5','zout5']};
+  zout4:'Zouten: oplosbaarheid en vergelijkingen',zout5:'Zouten: oplosbaarheid en vergelijkingen',
+  zbr5:'Zuur-basereacties opstellen'};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3'],4:['ion4','zout4'],5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 const ALLE_KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
 let KLASSEN=ALLE_KLASSEN.slice();   // de klassen die deze docent mag zien (komt van de server)
@@ -258,7 +259,7 @@ const ICON={
 const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daan',t:Date.now()-86400000*2},{id:'d3',naam:'Noor',t:Date.now()-86400000*5}],oefentoets1:{voltooid:46,goed:431,fout:167},nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
   perKlas:{1:{keuzes:412,browsers:96},3:{keuzes:268,browsers:61},4:{keuzes:74,browsers:28},5:{keuzes:51,browsers:22}},
   perOnderwerp:{elem:{geopend:318,goed:2140,fout:610},fasen:{geopend:154,goed:820,fout:240},atoom:{geopend:131,goed:690,fout:310},e118:{geopend:88,goed:3120,fout:980},reac1:{geopend:120,goed:380,fout:260},dicht1:{geopend:58,goed:210,fout:140},
-    ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110},ion4:{geopend:40,goed:520,fout:170},ion5:{geopend:31,goed:430,fout:120},zb5:{geopend:22,goed:260,fout:70},zout4:{geopend:18,goed:210,fout:90},zout5:{geopend:14,goed:170,fout:60}}};
+    ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110},ion4:{geopend:40,goed:520,fout:170},ion5:{geopend:31,goed:430,fout:120},zb5:{geopend:22,goed:260,fout:70},zout4:{geopend:18,goed:210,fout:90},zout5:{geopend:14,goed:170,fout:60},zbr5:{geopend:9,goed:120,fout:45}}};
 
 // Voorbeeld-tijdlijn: schooldagen druk, avonden wat, weekenden rustig, en drukker in de week voor een toets.
 // Per onderwerp, met een verschuiving door het jaar heen (eerst de eerste onderwerpen, later de laatste).

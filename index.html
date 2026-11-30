@@ -429,6 +429,15 @@ td.f{font-weight:700;font-size:17px}
 .dots i.now{border-color:var(--ink);background:var(--surface)}
 .dots i.saved{background:var(--green-soft);border-color:var(--green)}
 .qdots{margin:2px 0 12px;gap:5px}
+/* Opgaven met stappen: één bolletje per stap, per opgave een groepje; een groepje breekt nooit af */
+.gdots{gap:6px 11px}
+.dgroep{display:inline-flex;flex-direction:column;gap:3px}
+.drij{display:flex;gap:3px;white-space:nowrap}
+.pil{display:block;height:8px;border-radius:4px;background:var(--surface-2);border:2px solid var(--line);box-sizing:border-box}
+.pil.on{background:var(--good);border-color:var(--good)}
+.pil.hi{background:var(--hint);border-color:var(--hint)}
+.pil.red{background:var(--bad);border-color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.pil.just{animation:dotPop .45s cubic-bezier(.2,.8,.2,1)}}
 .pill.bad{background:var(--bad-soft);color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){@keyframes dotPop{0%{transform:scale(.3)}60%{transform:scale(1.3)}}.dots i.just{animation:dotPop .45s cubic-bezier(.2,.8,.2,1)}}
 .linkbtn{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;align-self:flex-start;min-height:40px}
@@ -901,6 +910,9 @@ td.f{font-weight:700;font-size:17px}
 .zt-g{color:var(--good)} .zt-s{color:var(--bad)} .zt-m{color:var(--hint)} .zt-r,.zt-i{color:var(--muted)}
 .zt-leg{list-style:none;padding:0;margin:0;font-size:15px;display:flex;flex-direction:column;gap:4px}
 .zt-leg span{display:inline-block;min-width:1.3em;font-family:var(--font-display);font-weight:800}
+/* Zuur-basereacties (klas 5): het zuur en de base aanwijzen */
+.zbr-l{margin:12px 0 6px;font-weight:700}
+.zbr-l span{font-weight:400;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -990,9 +1002,10 @@ const TOPICS = {
   zb5:{klas:5,title:'Zuren en basen',goal:'Je kent de namen en formules van 7 zuren en 5 basen, beide kanten op.',kind:'list',tile:'H2SO4',overview:true,ionen:true,hk:'zb',delen:['ionen','zuren'],eenheid:'stoffen',groepen:[['alle','Allebei'],['zuur','Zuren'],['base','Basen']],groepVraag:'Welke stoffen?',groepTip:'Tip: begin met meerkeuze. Gaat dat goed? Kies dan Typen.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['zwavelzuur','H2SO4'],forms:['mc','type']},
   zout4:{klas:4,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['opzoek','Oplosbaarheid opzoeken','Eerst kies je de ionen, dan zoek je op in tabel 45A.'],['snel','Snel opzoeken','Alleen de tabel. En: welk zout is slecht oplosbaar?'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zout5:{klas:5,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['tabel','Oplosbaarheid opzoeken','Zoek op in tabel 45A. Soms kies je eerst de ionen, soms zoek je welk zout slecht oplosbaar is.'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
+  zbr5:{klas:5,title:'Zuur-basereacties opstellen',goal:'Je maakt reactievergelijkingen van zuur-basereacties: eerst de deeltjes, dan het zuur en de base (Binas 49), dan de vergelijking.',kind:'zbr',tile:'H3O^+',levels:[['deeltjes','Deeltjes in een oplossing','Welke deeltjes zitten er in een zure of basische oplossing?'],['zuurbase','Zuur en base aanwijzen','Twee oplossingen: noem de deeltjes en kies het zuur en de base.'],['reactie','Reactievergelijkingen','Alle stappen: deeltjes, zuur en base, en dan de vergelijking.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
@@ -1061,9 +1074,23 @@ function eqSolve(str){
 }
 // Bolletjes bij de voortgang: één per vraag. 'g' goed, 'h' goed met hint, 'f' fout, 'n' nu bezig, 's' opgeslagen (zelftest), '' nog niet.
 // Zo ziet een docent die langsloopt meteen hoe het gaat (groen, oranje, rood).
+// Opgave met stappen: geef dan een lijstje per opgave, bv. ['g','f','n']. Dat wordt een groepje met één bolletje per stap,
+// met ruimte tussen de opgaven. Bij just pulseert dan de laatst gemaakte stap van die opgave.
 function bolletjes(lijst,just){
-  const cls={g:'on',h:'hi',f:'red',n:'now',s:'saved'}, tel=k=>lijst.filter(x=>x===k).length;
-  return `<div class="dots qdots" role="img" aria-label="${tel('g')} goed, ${tel('h')} met hint, ${tel('f')} fout, ${lijst.filter(x=>!x||x==='n').length} nog te doen">${lijst.map((x,i)=>`<i class="${cls[x]||''}${i===just?' just':''}"></i>`).join('')}</div>`;
+  const cls={g:'on',h:'hi',f:'red',n:'now',s:'saved'}, groep=lijst.some(Array.isArray), alles=lijst.flat(), tel=k=>alles.filter(x=>x===k).length;
+  const bol=(x,j)=>`<i class="${cls[x]||''}${j?' just':''}"></i>`;
+  // Boven elk groepje een pilletje met de kleur van de hele opgave (keuze Devin), grijs tot de opgave af is:
+  // groen = geen stap fout en hoogstens één tip; oranje = één stap fout (rest goed) of meer tips; rood = meer stappen fout, of elke stap fout.
+  const pil=x=>{ const af=x.every(y=>y&&y!=='n'), f=x.filter(y=>y==='f').length, hn=x.filter(y=>y==='h').length;
+    const k=!af?'' : (f>=2||f===x.length)?'red' : f===1||hn>=2?'hi' : 'on'; return `<b class="pil ${k}${af&&just!==-1&&x===lijst[just]?' just':''}"></b>`; };
+  const html=lijst.map((x,i)=>{
+    if(!groep) return bol(x,i===just);
+    const st=Array.isArray(x)?x:[x];
+    const laatst=i===just ? st.reduce((m,y,k)=>y&&y!=='n'?k:m,-1) : -1;
+    return `<span class="dgroep">${pil(st)}<span class="drij">${st.map((y,k)=>bol(y,k===laatst)).join('')}</span></span>`;
+  }).join('');
+  const wat=groep?' stappen':'';
+  return `<div class="dots qdots${groep?' gdots':''}" role="img" aria-label="${tel('g')}${wat} goed, ${tel('h')} met hint, ${tel('f')} fout, ${alles.filter(x=>!x||x==='n').length} nog te doen">${html}</div>`;
 }
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 const ICON = {
@@ -1164,7 +1191,7 @@ function track(kind,a,ok){
   else if(kind==='open') meld({soort:'onderwerp',onderwerp:a});
   else meld({soort:'antwoord',goed:!!ok,onderwerp:a});
 }
-const DEPTH={home:0,menu:1,toets:1,toets1:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,zout:3,zouttab:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
+const DEPTH={home:0,menu:1,toets:1,toets1:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,zout:3,zouttab:3,zbr:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
 let navSeq=0; // telt schermwissels, zodat vuurwerk niet nog start als de leerling al wegklikt
 let chVerlaten=false, chNaar=null;
 function go(screen,kind){
@@ -1266,6 +1293,7 @@ function render(opts={}){
       case 'beglist': html=vBegList(); break;
       case 'zout': html=S.zout&&S.zout.topic===s.topic&&TOPICS[s.topic].levels.some(l=>l[0]===S.zout.level)? vZout() : vTopic(s.topic); break;
       case 'zouttab': html=vZoutTabel(s.topic); break;
+      case 'zbr': html=S.zbr&&S.zbr.topic===s.topic? vZbr() : vTopic(s.topic); break;
       case 'voortgang': html=vVoortgang(); break;
       case 'toets': html=vToets(); break;
       case 'toets1': html=vOt1(); break;
@@ -1312,7 +1340,7 @@ function vTopicHead(t){ const T=TOPICS[t]; return `${backBtn('Oefenmenu','menu',
   <p class="lead">${h(T.goal)}</p></div><div class="split-b">`; }
 function vTopic(t){
   // Pas hier opzoeken (niet alle functies tegelijk): elk onderdeel staat in een eigen deel dat pas laadt als het nodig is
-  const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu}[T.kind]();
+  const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu}[T.kind]();
   return v(t)+'</div></div>';
 }
 function vSettings(t){
@@ -1364,11 +1392,11 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.eaca78ddb7.js","na":[]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
-const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten']};
+const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.a2c172a06d.js","na":[]},"zuurbase":{"src":"js/zuurbase.931c5b8f60.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
-  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest'], toets1:['oefentoets1'], zout:['zouten'], zouttab:['zouten']};
+  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest'], toets1:['oefentoets1'], zout:['zouten'], zouttab:['zouten'], zbr:['zuurbase']};
 const LAAD_WACHT_MS=250, LAAD_MAX_MS=25000;
 // Sommige onderwerpen hebben naast de quiz nog een deel nodig (TOPICS[t].delen), bijvoorbeeld "ionen" of "zuren"
 function nodigOnderwerp(t){ const T=TOPICS[t]; return T ? (NODIG_SOORT[T.kind]||[]).concat(T.delen||[]) : []; }
@@ -1738,8 +1766,8 @@ function progTopic(t){
       + `<p class="help">Een niveau is klaar als je vier opgaven in één keer zelfstandig goed hebt.</p>`;
     pct=pgPct(sum,4*T.levels.length); line=`${done} van ${T.levels.length} niveaus klaar`;
   }
-  else if(T.kind==='zout'){
-    const vg=S.zoutVg||{}, rij=T.levels.map(([id,name])=>{ const v=vg[t+':'+id]; return {name,v,ok:!!v&&v.best>=80}; }), klaar=rij.filter(r=>r.ok).length;
+  else if(T.kind==='zout'||T.kind==='zbr'){
+    const vg=(T.kind==='zbr'?S.zbrVg:S.zoutVg)||{}, rij=T.levels.map(([id,name])=>{ const v=vg[t+':'+id]; return {name,v,ok:!!v&&v.best>=80}; }), klaar=rij.filter(r=>r.ok).length;
     pct=pgPct(klaar,T.levels.length); line=`${klaar} van ${T.levels.length} niveaus klaar (een ronde met 80% of meer)`;
     detail=rij.map(r=>pgRow(h(r.name),r.v?`${r.v.rondes} ronde${r.v.rondes>1?'s':''} · beste ${r.v.best}%`:'Nog niet geoefend',r.v?r.v.best:0,r.ok)).join('');
   }
