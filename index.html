@@ -426,6 +426,9 @@ td.f{font-weight:700;font-size:17px}
 .dots i.on{background:var(--good);border-color:var(--good)}
 .dots i.red{background:var(--bad);border-color:var(--bad)}
 .dots i.hi{background:var(--hint);border-color:var(--hint)}
+.dots i.now{border-color:var(--ink);background:var(--surface)}
+.dots i.saved{background:var(--green-soft);border-color:var(--green)}
+.qdots{margin:2px 0 12px;gap:5px}
 .pill.bad{background:var(--bad-soft);color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){@keyframes dotPop{0%{transform:scale(.3)}60%{transform:scale(1.3)}}.dots i.just{animation:dotPop .45s cubic-bezier(.2,.8,.2,1)}}
 .linkbtn{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;align-self:flex-start;min-height:40px}
@@ -985,7 +988,7 @@ const TOPICS = {
   ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
   zb5:{klas:5,title:'Zuren en basen',goal:'Je kent de namen en formules van 7 zuren en 5 basen, beide kanten op.',kind:'list',tile:'H2SO4',overview:true,ionen:true,hk:'zb',delen:['ionen','zuren'],eenheid:'stoffen',groepen:[['alle','Allebei'],['zuur','Zuren'],['base','Basen']],groepVraag:'Welke stoffen?',groepTip:'Tip: begin met meerkeuze. Gaat dat goed? Kies dan Typen.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['zwavelzuur','H2SO4'],forms:['mc','type']},
   zout4:{klas:4,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['opzoek','Oplosbaarheid opzoeken','Eerst kies je de ionen, dan zoek je op in tabel 45A.'],['snel','Snel opzoeken','Alleen de tabel. En: welk zout is slecht oplosbaar?'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
-  zout5:{klas:5,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['opzoek','Oplosbaarheid opzoeken','Eerst kies je de ionen, dan zoek je op in tabel 45A.'],['snel','Snel opzoeken','Alleen de tabel. En: welk zout is slecht oplosbaar?'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
+  zout5:{klas:5,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['tabel','Oplosbaarheid opzoeken','Zoek op in tabel 45A. Soms kies je eerst de ionen, soms zoek je welk zout slecht oplosbaar is.'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
 const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','sys','reac3','dicht','mv','begr3'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5']};
@@ -1054,6 +1057,12 @@ function eqSolve(str){
   const g=x.reduce((a,b)=>gcd(a,Math.abs(b)),0)||1, sign=x[f]<0?-1:1;
   const out=x.map(v=>v/g*sign);
   return out.every(v=>v>0 && Number.isInteger(v)) ? out : null;
+}
+// Bolletjes bij de voortgang: één per vraag. 'g' goed, 'h' goed met hint, 'f' fout, 'n' nu bezig, 's' opgeslagen (zelftest), '' nog niet.
+// Zo ziet een docent die langsloopt meteen hoe het gaat (groen, oranje, rood).
+function bolletjes(lijst,just){
+  const cls={g:'on',h:'hi',f:'red',n:'now',s:'saved'}, tel=k=>lijst.filter(x=>x===k).length;
+  return `<div class="dots qdots" role="img" aria-label="${tel('g')} goed, ${tel('h')} met hint, ${tel('f')} fout, ${lijst.filter(x=>!x||x==='n').length} nog te doen">${lijst.map((x,i)=>`<i class="${cls[x]||''}${i===just?' just':''}"></i>`).join('')}</div>`;
 }
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 const ICON = {
@@ -1253,7 +1262,7 @@ function render(opts={}){
       case 'beg': html=S.beg&&S.beg.cur&&(S.beg.topic||'begr3')===s.topic? vBeg() : vTopic(s.topic); break;
       case 'begdone': html=vBegDone(); break;
       case 'beglist': html=vBegList(); break;
-      case 'zout': html=S.zout&&S.zout.topic===s.topic? vZout() : vTopic(s.topic); break;
+      case 'zout': html=S.zout&&S.zout.topic===s.topic&&TOPICS[s.topic].levels.some(l=>l[0]===S.zout.level)? vZout() : vTopic(s.topic); break;
       case 'zouttab': html=vZoutTabel(s.topic); break;
       case 'voortgang': html=vVoortgang(); break;
       case 'toets': html=vToets(); break;
@@ -1352,7 +1361,7 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.5e039a4d8a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.90f26b3be4.js","na":[]},"lessen":{"src":"js/lessen.87ee9b7dc9.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.a9912bdaff.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.eaca78ddb7.js","na":[]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],

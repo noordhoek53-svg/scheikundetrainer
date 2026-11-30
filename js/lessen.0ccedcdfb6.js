@@ -190,7 +190,7 @@ function vLesson(){
   }
   const total=L.qs.length, pct=L.done/total*100, fromPct=lastBar; lastBar=pct;
   return `<div class="qhead">${backBtn('Oefenkeuzes','topic',L.topic)}<span class="prog" aria-label="${L.done} van ${total} goed">${L.done}/${total}</span></div>
-  <div class="bar" aria-hidden="true"><i style="width:${pct}%;--from:${fromPct}%"></i></div>
+  ${bolletjes(L.qs.map((x,i)=>!x.seen?(i===L.cur?'n':''):x.firstOk?'g':'f'),fbp?L.cur:-1)}
   <div class="qcard" id="qcard">
     <p class="ask">${h(q.round)}</p>
     ${q.t==='type'?`<p class="ask" style="font-weight:400">${h(q.ask)}</p><div class="big">${h(q.prompt)}</div>`:

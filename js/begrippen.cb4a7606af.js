@@ -288,10 +288,19 @@ function vBeg(){
   }
   return vBegShell(B, body+fb);
 }
+// Eén bolletje per begrip in deze ronde: hoe ging de eerste keer (goed, met hint, fout)
+function begBolletjes(B){
+  const st=Object.values(B.res).map(v=>v==='first'?'g':v==='hint'?'h':'f');
+  const ids=Object.keys(B.res), nieuw=B.cur&&!B.res[B.cur.id];
+  while(st.length<B.n) st.push(st.length===ids.length&&nieuw&&B.phase!=='feedback'?'n':'');
+  const just=B.phase==='feedback'&&B.cur?ids.indexOf(B.cur.id):-1;
+  return bolletjes(st,just);
+}
 function vBegShell(B,inner){
   const left=B.queue.length+(B.phase==='feedback'?0:1), pct=Math.round(100*B.done/Math.max(1,B.n));
   return `<div class="qhead">${backBtn('Begrippentrainer','topic',B.topic||'begr3')}<span class="prog">${h(BEG_SETS[B.set].name)} · ${h(begSelName(B.set,B.sel))}</span></div>
   <div class="begbar" role="progressbar" aria-label="Begrippen die goed zitten" aria-valuemin="0" aria-valuemax="${B.n}" aria-valuenow="${B.done}"><i style="width:${pct}%"></i></div>
+  ${begBolletjes(B)}
   <p class="help begleft">${B.done} van ${B.n} klaar · nog ${left} ${left===1?'vraag':'vragen'}</p>
   <div class="qcard" id="qcard">${inner}</div>`;
 }

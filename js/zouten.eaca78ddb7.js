@@ -65,7 +65,7 @@ function fmtTxtIon(f){ return f; }
 function zPaar(c,a){ return `${fmt(c)} en ${fmt(a)}`; }
 
 /* ---------- Opgaven maken ---------- */
-const Z_RONDE = {opzoek:8, snel:10, oplos:6, indamp:6, neerslag:5};
+const Z_RONDE = {opzoek:8, snel:10, tabel:10, oplos:6, indamp:6, neerslag:5};
 // Een zout kiezen met een bepaalde letter in de tabel, zodat de antwoorden gevarieerd zijn
 function zKiesMet(letters){
   const opties=[]; Z_POS_OPG.forEach(c=>T45_NEG.forEach(a=>{ if(letters.includes(t45(c,a))) opties.push([c,a]); }));
@@ -154,6 +154,8 @@ function zKiesAfleidIonen(c1,a1,c2,a2){
 function zMaakOpgave(level){
   if(level==='opzoek') return zMaakOpzoek(true);
   if(level==='snel') return Math.random()<.3 ? zMaakWelke() : zMaakOpzoek(false);
+  // Klas 5: opzoeken met en zonder stappen in één onderdeel
+  if(level==='tabel'){ const x=Math.random(); return x<.4 ? zMaakOpzoek(true) : x<.8 ? zMaakOpzoek(false) : zMaakWelke(); }
   if(level==='neerslag') return zMaakNeerslag();
   return zMaakVerg(level);
 }
@@ -168,6 +170,8 @@ function zoutStart(t,level,herhaal){
   S.zout={topic:t, level, qs, cur:0, klaar:0};
   go({name:'zout',topic:t});
 }
+// Status van een opgave voor de bolletjes: alles in één keer goed, goed na een hint, of (een stap) fout
+function zStatus(q){ return q.steps.some(s=>s.ok===false)?'f':q.fout?'h':'g'; }
 function zCur(){ const Z=S.zout; return Z && Z.qs[Z.cur]; }
 function zStap(){ const q=zCur(); return q && q.steps[q.i]; }
 // Eerste antwoord telt; goed na een fout telt als "met hint" (zoals bij de andere oefeningen)
@@ -329,7 +333,7 @@ function zUitleg(q,s){
 function zIonNaamH(f){ return `${h(zIonNaam(f))} (${fmt(f)})`; }
 
 /* ---------- Weergave ---------- */
-const Z_NIVEAU_TEGEL = {opzoek:'45A', snel:'g/s', oplos:'(aq)', indamp:'(s)', neerslag:'AgCl'};
+const Z_NIVEAU_TEGEL = {tabel:'45A', opzoek:'45A', snel:'g/s', oplos:'(aq)', indamp:'(s)', neerslag:'AgCl'};
 function vZoutMenu(t){
   const T=TOPICS[t];
   return `${vTopicHead(t)}
@@ -419,7 +423,7 @@ function vZout(){
   } else if(s.msg) fbHTML=`<div class="fb ${s.vorm?'hint':'bad'} zmsg" role="status"><p>${s.msg}</p></div>`;
   const tot=Z.qs.length, pct=Z.cur/tot*100;
   return `<div class="qhead">${backBtn('Oefenkeuzes','topic',Z.topic)}<span class="prog" aria-label="Opgave ${Z.cur+1} van ${tot}">${Z.cur+1}/${tot}</span></div>
-  <div class="bar" aria-hidden="true"><i style="width:${pct}%;--from:${pct}%"></i></div>
+  ${bolletjes(Z.qs.map((x,i)=>i<Z.cur||(i===Z.cur&&fb&&x.i===x.steps.length-1)?zStatus(x):i===Z.cur?'n':''),fb&&q.i===q.steps.length-1?Z.cur:-1)}
   <div class="qcard zcard" id="qcard">
     ${stapTxt}
     <p class="ask">${v.ask}</p>

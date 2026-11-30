@@ -207,7 +207,8 @@ function vQuiz(){
     <div class="qcard"><h2 class="title-l">Zelftest klaar</h2><p>Al je ${R.qs.length} antwoorden zijn opgeslagen. Bekijk nu wat goed en fout was.</p>
     <button class="btn wide" data-act="reveal" data-autofocus>Bekijk je resultaat</button></div>`;
   const q=R.qs[R.i], fbPhase=R.phase==='feedback';
-  const bar=`<div class="segbar" aria-hidden="true">${R.qs.map((x,i)=>`<i class="${i===R.i&&!fbPhase?'now':(x.status||'')}${i===R.i&&fbPhase?' just':''}"></i>`).join('')}</div>`;
+  const QST={first:'g',goed:'g',hint:'h',miss:'f',fout:'f',saved:'s'};
+  const bar=bolletjes(R.qs.map((x,i)=>i===R.i&&!fbPhase?'n':(QST[x.status]||'')),fbPhase?R.i:-1);
   let answer='', fb='';
   if(R.form==='mc'){
     answer=optsBlock(q.opts,{formula:q.ansFormula,disabled:fbPhase,wrong:q.wrong,right:fbPhase?q.answer:null,act:'pick'});
