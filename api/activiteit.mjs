@@ -138,8 +138,8 @@ const UUR_MS = 3600 * 1000, TIJD_DAGEN = 400;
 const KLASSEN = {
   "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1"],
   "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3"],
-  "4": ["ion4"],   // sinds 29-11-2026: ionen (klas 4 en 5). Alleen nieuwe sleutels, bestaande tellers veranderen niet.
-  "5": ["ion5", "zb5"]
+  "4": ["ion4", "zout4"],   // sinds 29-11-2026: ionen (klas 4 en 5); sinds 30-11-2026: zouten. Alleen nieuwe sleutels, bestaande tellers veranderen niet.
+  "5": ["ion5", "zb5", "zout5"]
 };
 const KLASNRS = Object.keys(KLASSEN);
 const ONDERWERPEN = Object.values(KLASSEN).flat();
