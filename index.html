@@ -970,14 +970,15 @@ const PREFIX_GUIDE = Object.entries(PRE).map(([n,prefix])=>`${prefix}\u00a0=\u00
 
 // Reactievergelijkingen
 const EQS = {
-  // Fasen bij kamertemperatuur, zoals in de stoffenlijsten; opgeloste stoffen als (aq)
-  A:['H2(g) + O2(g) -> H2O(l)','N2(g) + H2(g) -> NH3(g)','H2(g) + Cl2(g) -> HCl(g)','Mg(s) + O2(g) -> MgO(s)','Na(s) + Cl2(g) -> NaCl(s)','C(s) + O2(g) -> CO(g)','H2O(l) -> H2(g) + O2(g)','H2O2(l) -> H2O(l) + O2(g)','Cu(s) + O2(g) -> CuO(s)','K(s) + Cl2(g) -> KCl(s)','Li(s) + O2(g) -> Li2O(s)','Ca(s) + O2(g) -> CaO(s)','NH3(g) -> N2(g) + H2(g)','CO(g) + O2(g) -> CO2(g)','Al(s) + O2(g) -> Al2O3(s)','Fe(s) + O2(g) -> Fe2O3(s)','N2(g) + O2(g) -> NO2(g)','Zn(s) + O2(g) -> ZnO(s)'],
-  B:['CH4(g) + O2(g) -> CO2(g) + H2O(l)','C2H6O(l) + O2(g) -> CO2(g) + H2O(l)','Fe2O3(s) + CO(g) -> Fe(s) + CO2(g)','Mg(s) + HCl(aq) -> MgCl2(aq) + H2(g)','Zn(s) + HCl(aq) -> ZnCl2(aq) + H2(g)','Na(s) + H2O(l) -> NaOH(aq) + H2(g)','K(s) + H2O(l) -> KOH(aq) + H2(g)','C3H8(g) + O2(g) -> CO2(g) + H2O(l)','H2S(g) + O2(g) -> SO2(g) + H2O(l)','CuO(s) + C(s) -> Cu(s) + CO2(g)','Al(s) + HCl(aq) -> AlCl3(aq) + H2(g)','C6H12O6(aq) -> C2H6O(aq) + CO2(g)','Fe2O3(s) + C(s) -> Fe(s) + CO2(g)','P(s) + O2(g) -> P2O5(s)','C2H4(g) + O2(g) -> CO2(g) + H2O(l)','Fe(s) + Cl2(g) -> FeCl3(s)'],
+  // Fasen bij kamertemperatuur, zoals in de stoffenlijsten; opgeloste stoffen als (aq).
+  // Nieuwe vergelijkingen altijd ACHTERAAN een lijst zetten: opgeslagen voortgang verwijst naar de plek in de lijst.
+  A:['H2(g) + O2(g) -> H2O(l)','N2(g) + H2(g) -> NH3(g)','H2(g) + Cl2(g) -> HCl(g)','Mg(s) + O2(g) -> MgO(s)','Na(s) + Cl2(g) -> NaCl(s)','C(s) + O2(g) -> CO(g)','H2O(l) -> H2(g) + O2(g)','H2O2(l) -> H2O(l) + O2(g)','Cu(s) + O2(g) -> CuO(s)','K(s) + Cl2(g) -> KCl(s)','Li(s) + O2(g) -> Li2O(s)','Ca(s) + O2(g) -> CaO(s)','NH3(g) -> N2(g) + H2(g)','CO(g) + O2(g) -> CO2(g)','Al(s) + O2(g) -> Al2O3(s)','Fe(s) + O2(g) -> Fe2O3(s)','N2(g) + O2(g) -> NO2(g)','Zn(s) + O2(g) -> ZnO(s)','Na(s) + O2(g) -> Na2O(s)','K(s) + O2(g) -> K2O(s)','Al(s) + Cl2(g) -> AlCl3(s)','H2(g) + Br2(l) -> HBr(g)','H2(g) + I2(s) -> HI(g)','Na(s) + Br2(l) -> NaBr(s)','K(s) + Br2(l) -> KBr(s)','Li(s) + Cl2(g) -> LiCl(s)','NO(g) + O2(g) -> NO2(g)','N2(g) + O2(g) -> NO(g)','HgO(s) -> Hg(l) + O2(g)','Ag2O(s) -> Ag(s) + O2(g)','Cu(s) + O2(g) -> Cu2O(s)','Fe(s) + O2(g) -> Fe3O4(s)','CO2(g) + C(s) -> CO(g)','NaCl(s) -> Na(s) + Cl2(g)','HCl(g) -> H2(g) + Cl2(g)','Al2O3(s) -> Al(s) + O2(g)','Mg(s) + N2(g) -> Mg3N2(s)','Li(s) + N2(g) -> Li3N(s)','Ba(s) + O2(g) -> BaO(s)','CH4(g) -> C(s) + H2(g)','C(s) + H2(g) -> CH4(g)','O2(g) -> O3(g)','Cr(s) + O2(g) -> Cr2O3(s)','N2(g) + O2(g) -> N2O(g)'],
+  B:['CH4(g) + O2(g) -> CO2(g) + H2O(l)','C2H6O(l) + O2(g) -> CO2(g) + H2O(l)','Fe2O3(s) + CO(g) -> Fe(s) + CO2(g)','Mg(s) + HCl(aq) -> MgCl2(aq) + H2(g)','Zn(s) + HCl(aq) -> ZnCl2(aq) + H2(g)','Na(s) + H2O(l) -> NaOH(aq) + H2(g)','K(s) + H2O(l) -> KOH(aq) + H2(g)','C3H8(g) + O2(g) -> CO2(g) + H2O(l)','H2S(g) + O2(g) -> SO2(g) + H2O(l)','CuO(s) + C(s) -> Cu(s) + CO2(g)','Al(s) + HCl(aq) -> AlCl3(aq) + H2(g)','C6H12O6(aq) -> C2H6O(aq) + CO2(g)','Fe2O3(s) + C(s) -> Fe(s) + CO2(g)','P(s) + O2(g) -> P2O5(s)','C2H4(g) + O2(g) -> CO2(g) + H2O(l)','Fe(s) + Cl2(g) -> FeCl3(s)','C2H2(g) + O2(g) -> CO2(g) + H2O(l)','CH4O(l) + O2(g) -> CO2(g) + H2O(l)','Li(s) + H2O(l) -> LiOH(aq) + H2(g)','Fe(s) + HCl(aq) -> FeCl2(aq) + H2(g)','Al(s) + Fe2O3(s) -> Al2O3(s) + Fe(s)','ZnO(s) + C(s) -> Zn(s) + CO2(g)','Fe2O3(s) + H2(g) -> Fe(s) + H2O(l)','PbO(s) + C(s) -> Pb(s) + CO2(g)','C6H12O6(s) + O2(g) -> CO2(g) + H2O(l)','CO2(g) + H2O(l) -> C6H12O6(aq) + O2(g)','CS2(l) + O2(g) -> CO2(g) + SO2(g)','Mg(s) + CO2(g) -> MgO(s) + C(s)','NaHCO3(s) -> Na2CO3(s) + H2O(l) + CO2(g)','Fe(s) + H2O(l) + O2(g) -> Fe(OH)3(s)','Mg(s) + H2O(l) -> Mg(OH)2(s) + H2(g)','Fe3O4(s) + CO(g) -> Fe(s) + CO2(g)','Al(s) + CuO(s) -> Al2O3(s) + Cu(s)','ZnS(s) + O2(g) -> ZnO(s) + SO2(g)','CH4(g) + H2O(l) -> CO(g) + H2(g)'],
   C:['C4H10(g) + O2(g) -> CO2(g) + H2O(l)','C2H6(g) + O2(g) -> CO2(g) + H2O(l)','C6H14(l) + O2(g) -> CO2(g) + H2O(l)','NH3(g) + O2(g) -> NO(g) + H2O(l)','Ca(OH)2(aq) + HCl(aq) -> CaCl2(aq) + H2O(l)','Al(OH)3(s) + H2SO4(aq) -> Al2(SO4)3(aq) + H2O(l)','Pb(NO3)2(s) -> PbO(s) + NO2(g) + O2(g)','Ba(OH)2(aq) + H3PO4(aq) -> Ba3(PO4)2(s) + H2O(l)','(NH4)2Cr2O7(s) -> Cr2O3(s) + N2(g) + H2O(l)','Cu(s) + HNO3(aq) -> Cu(NO3)2(aq) + NO(g) + H2O(l)','KClO3(s) -> KCl(s) + O2(g)','Mg3N2(s) + H2O(l) -> Mg(OH)2(s) + NH3(g)','Fe2(SO4)3(aq) + KOH(aq) -> K2SO4(aq) + Fe(OH)3(s)','Al(s) + H2SO4(aq) -> Al2(SO4)3(aq) + H2(g)','Ca3(PO4)2(s) + SiO2(s) + C(s) -> CaSiO3(s) + P4(s) + CO(g)','C3H8O(l) + O2(g) -> CO2(g) + H2O(l)']
 };
 
 const TOPICS = {
-  elem:{klas:1,title:'Elementnamen en symbolen',goal:'Je kent de namen en symbolen van 39 elementen.',kind:'list',tile:'Fe',z:26,overview:true,dirs:[['n2s','Naam → symbool'],['s2n','Symbool → naam']],ex:['ijzer','Fe'],forms:['mc']},
+  elem:{klas:1,title:'Elementnamen en symbolen',goal:'Je kent de namen en symbolen van 39 elementen.',kind:'list',tile:'Fe',z:26,overview:true,dirs:[['n2s','Naam → symbool'],['s2n','Symbool → naam']],ex:['ijzer','Fe'],forms:['mc'],alles:'Alle elementen achter elkaar'},
   fasen:{klas:1,title:'Fasen en faseovergangen',goal:'Je benoemt de zes faseovergangen en kent het smelt- en kookpunt van water.',kind:'lesson',tile:'H2O'},
   atoom:{klas:1,title:'De bouw van een atoom',goal:'Je zoomt in van molecuul naar atoom, kern en quarks.',kind:'lesson',tile:'He',z:2},
   e118:{klas:1,title:'De 118-elementenuitdaging',goal:'Ken je alle 118 elementen? Je mag maar een paar fouten maken.',kind:'challenge',tile:'118',overview:true},
@@ -1363,6 +1364,7 @@ function vSettings(t){
   <div class="btns">
     ${resume?`<button class="btn lime wide" data-act="resume">Ga verder met je ronde (${R.i}/${R.qs.length})</button>`:''}
     <button class="btn wide" data-act="newRound" data-arg="${t}">Start nieuwe ronde · 10 vragen</button>
+    ${T.alles?`<button class="btn ghost wide" data-act="allRound" data-arg="${t}">${h(T.alles)} · ${items(t).length} vragen</button>`:''}
   </div>`;
 }
 // Vraagrichting als voorbeeld uit de oefenstof: "zuurstof → O₂" zegt meer dan "Naam → stofformule"
@@ -1392,7 +1394,7 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.e8b52e774c.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.a2c172a06d.js","na":[]},"zuurbase":{"src":"js/zuurbase.931c5b8f60.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.08a2307a2d.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.6f6f03df58.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.a2c172a06d.js","na":[]},"zuurbase":{"src":"js/zuurbase.931c5b8f60.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.cefd657b5a.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.289e071263.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.cb4a7606af.js","na":[]},"zelftest":{"src":"js/zelftest.318c6830df.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -2163,6 +2165,7 @@ const ACT = {
   overview:t=>go({name:'overview',topic:t}),
   set:arg=>{ const [t,k,v]=arg.split('|'); S.settings[t]=Object.assign(settingsOf(t),{[k]:v}); save(); render(); },
   newRound:t=>newRound(t),
+  allRound:t=>newRound(t,null,true),
   // Ionen: spatie, + of − in het invulveld zetten, waar de cursor staat (handig op een telefoon)
   ionTeken:c=>{ const i=document.getElementById('ans'); if(!i) return; const a=i.selectionStart??i.value.length, b=i.selectionEnd??a;
     i.value=i.value.slice(0,a)+c+i.value.slice(b); i.focus(); try{ i.setSelectionRange(a+c.length,a+c.length); }catch(e){} i.dispatchEvent(new Event('input',{bubbles:true})); },

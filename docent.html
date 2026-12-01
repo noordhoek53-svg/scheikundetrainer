@@ -566,25 +566,47 @@ function tlSection(){
   if(!D.tl) return `<div class="ksection"><h2 class="section-h">Activiteit over tijd</h2><p class="demo-note"><span><strong>Nog geen tijdlijn.</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per uur.</span></p></div>`;
   const oud=(range==='uur'?!D.v5:!D.tlo);
   const now=demo?Date.now():(lastOk||Date.now()), ser=Object.fromEntries(KLASSEN.map(k=>[k,series(k,now)]));
-  TL=Object.assign({ymax:niceMax(Math.max(1,...KLASSEN.flatMap(k=>ser[k].map(b=>b.n))))},ser);
+  // Elke klas een eigen schaal, passend bij het drukste vakje van die klas
+  TL=Object.assign({ymax:Object.fromEntries(KLASSEN.map(k=>[k,niceMax(Math.max(1,...ser[k].map(b=>b.n)))]))},ser);
   const sinds=D.tloSince||D.tlSince;
   return `<div class="ksection tl">
     <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
-    <p class="muted">${periode==='alles'?'Bij "Alles" toont de grafiek het schooljaar. ':''}${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Alle klassen hebben dezelfde schaal.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
+    <p class="muted">${periode==='alles'?'Bij "Alles" toont de grafiek het schooljaar. ':''}${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Elke klas heeft een eigen schaal: let op de getallen langs de as.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
     ${oud?`<p class="demo-note"><span><strong>${range==='uur'?'Nog geen cijfers per vijf minuten.':'Nog geen kleuren per onderwerp.'}</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per onderwerp${range==='uur'?' en per vijf minuten':''}.</span></p>`:''}
     ${!oud&&range!=='uur'&&D.tloSince&&D.tlSince&&D.tloSince-D.tlSince>3600000?`<p class="muted">Kleuren per onderwerp sinds ${fmtDate(D.tloSince)}. Daarvoor is alleen het totaal bekend (grijs).</p>`:''}
   </div>
   <div class="kgrid">${KLASSEN.map(k=>tlCard(k,ser[k])).join('')}</div>`;
 }
 let TL=null;
+// Schaal waarmee elke grafiek nu getekend staat. Bij een andere periode (of nieuwe cijfers) schuift de schaal
+// vloeiend van de oude naar de nieuwe waarde. Met "minder beweging" aan op het apparaat springt hij meteen.
+const SCHAAL={}; let schaalAnim=0;
+const rustig=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Tekent de gestapelde staafjes op de echte breedte van het vak (na render en bij het draaien van een telefoon)
-function drawCharts(){
+function drawCharts(direct){
   if(!TL) return;
-  document.querySelectorAll('[data-chart]').forEach(el=>{
+  cancelAnimationFrame(schaalAnim);
+  const els=[...document.querySelectorAll('[data-chart]')];
+  const van={}, naar={};
+  for(const el of els){ const k=el.dataset.chart; naar[k]=TL.ymax[k]; van[k]=SCHAAL[k]||naar[k]; }
+  const anim=!direct&&!rustig()&&els.some(el=>van[el.dataset.chart]!==naar[el.dataset.chart]);
+  if(!anim){ for(const el of els){ const k=el.dataset.chart; SCHAAL[k]=naar[k]; tekenGrafiek(el,naar[k],true); } return; }
+  const DUUR=700, t0=performance.now(), ease=x=>1-Math.pow(1-x,3);
+  const stap=nu=>{
+    const f=Math.min(1,(nu-t0)/DUUR), e=ease(f);
+    for(const el of els){ if(!el.isConnected) continue; const k=el.dataset.chart, m=van[k]+(naar[k]-van[k])*e; SCHAAL[k]=m; tekenGrafiek(el,m,f>=1); }
+    if(f<1) schaalAnim=requestAnimationFrame(stap);
+  };
+  // Eerst met de oude schaal tekenen, dan schuiven
+  for(const el of els) tekenGrafiek(el,van[el.dataset.chart],false);
+  schaalAnim=requestAnimationFrame(stap);
+}
+// ymax: de schaal om mee te tekenen. klaar: pas aan het eind de tooltips aanzetten.
+function tekenGrafiek(el,ymax,klaar){
     const k=el.dataset.chart, ser=TL[k], W=Math.max(240,el.clientWidth), H=200, L=40, R=4, T=8, B=24, pw=W-L-R, ph=H-T-B, n=ser.length, step=pw/n;
-    const gap=Math.min(2+step*.2,8), bw=Math.max(2,step-gap), y=v=>T+ph-v/TL.ymax*ph, r=Math.min(4,bw/2);
+    const gap=Math.min(2+step*.2,8), bw=Math.max(2,step-gap), y=v=>T+ph-v/ymax*ph, r=Math.min(4,bw/2);
     let g='';
-    for(let i=0;i<=4;i++){ const v=TL.ymax*i/4, yy=y(v); g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L-6}" y="${yy+4}" text-anchor="end">${nf(Math.round(v))}</text>`; }
+    for(let i=0;i<=4;i++){ const v=ymax*i/4, yy=y(v); g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L-6}" y="${yy+4}" text-anchor="end">${nf(Math.round(v))}</text>`; }
     let bars='';
     ser.forEach((b,i)=>{
       const x=L+i*step+gap/2;
@@ -593,7 +615,9 @@ function drawCharts(){
       const parts=KLAS[k].filter(t=>b.per[t]).map(t=>[b.per[t],kleur(k,t)]); if(b.rest) parts.push([b.rest,'var(--c0)']);
       let cum=0;
       parts.forEach(([v,c],j)=>{
-        const bot=y(cum)-(j?1:0), top=y(cum+v)+(j<parts.length-1?1:0); cum+=v;
+        // Tijdens het schuiven kan een staaf even boven de grafiek uitkomen: afkappen op de bovenrand
+        const bot=Math.max(T,y(cum))-(j?1:0), top=Math.max(T,y(cum+v))+(j<parts.length-1?1:0); cum+=v;
+        if(bot<=T) return;
         const hgt=Math.max(1,bot-top), tp=bot-hgt;
         bars+= j===parts.length-1 && hgt>r ? `<path fill="${c}" d="M${x},${bot}V${tp+r}Q${x},${tp} ${x+r},${tp}H${x+bw-r}Q${x+bw},${tp} ${x+bw},${tp+r}V${bot}Z"/>` : `<rect fill="${c}" x="${x}" y="${tp}" width="${bw}" height="${hgt}"/>`;
       });
@@ -601,6 +625,7 @@ function drawCharts(){
       const t=tickLbl(b,i,n); if(t) bars+=`<text class="axis" x="${range==='dag'||range==='uur'?L+i*step:L+i*step+step/2}" y="${H-6}" text-anchor="${range==='jaar'||range==='uur'?'start':'middle'}">${h(t)}</text>`;
     });
     el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}<line class="grid" x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" style="stroke:var(--muted)"/>${bars}</svg><div class="tip" hidden></div>`;
+    if(!klaar) return;
     const tip=el.querySelector('.tip');
     const showTip=i=>{ const b=ser[i];
       tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`+delen(k,b).map(d=>`<span class="tr"><i style="background:${d.c}"></i>${h(d.naam)}: ${nf(d.n)}</span>`).join('');
@@ -608,9 +633,8 @@ function drawCharts(){
       const cx=L+i*step+step/2, half=tip.offsetWidth/2+2; tip.style.left=Math.min(W-half,Math.max(half,cx))+'px'; tip.style.top=y(b.n)+'px'; };
     el.querySelectorAll('.hit').forEach(r=>{ r.addEventListener('pointerenter',()=>showTip(+r.dataset.i)); r.addEventListener('pointerdown',()=>showTip(+r.dataset.i)); });
     el.addEventListener('pointerleave',()=>{ tip.hidden=true; });
-  });
 }
-let rsz=null; window.addEventListener('resize',()=>{ clearTimeout(rsz); rsz=setTimeout(drawCharts,150); });
+let rsz=null; window.addEventListener('resize',()=>{ clearTimeout(rsz); rsz=setTimeout(()=>drawCharts(true),150); });
 
 // Uitleg onder de periodeknoppen: sinds wanneer goed en fout per periode bekend zijn
 function goedNote(){
