@@ -34,6 +34,8 @@
 //   {s:"a", o:onderwerp, g:1|0, t:tijdstip in ms}   eerste antwoord, goed (1) of fout (0)
 //   {s:"t", g:goed, f:fout}      oefentoets 1e klas voltooid (sinds 30-11-2026): g + f = 13. Telt alleen in
 //                                stoftrainer:oefentoets1 (voltooid/goed/fout), NIET in de gewone tellers of de Wall of Fame.
+//   {s:"z", g:goed, f:fout}      zelftest TP2 3e klas voltooid (sinds 2-12-2026): g + f = 11. Telt alleen in
+//                                stoftrainer:zelftest3 (voltooid/goed/fout), zoals de oefentoets 1e klas.
 // De server telt alles eerst bij elkaar op en schrijft dan per teller één keer
 // (bijvoorbeeld 10 goede antwoorden = één keer +10 in plaats van tien keer +1).
 // Hooguit BATCH_MAX meldingen per keer. De limieten hieronder gelden per melding,
@@ -116,7 +118,8 @@ const K = {
   docenten: "stoftrainer:docenten",                     // hash: gebruikersnaam → JSON {k: klassen, h: wachtwoord-hash, v: versie, t: aangemaakt}
   sessie: h => "stoftrainer:sessie:" + h,               // JSON {g: gebruiker, r: "docent"|"admin", v: versie}, vervalt vanzelf
   codeUit: "stoftrainer:instelling:docentcode-uit",     // bestaat = de oude gedeelde docentcode werkt niet meer
-  toets1: "stoftrainer:oefentoets1"                     // hash: voltooid, goed, fout van de oefentoets 1e klas (sinds 30-11-2026)
+  toets1: "stoftrainer:oefentoets1",                    // hash: voltooid, goed, fout van de oefentoets 1e klas (sinds 30-11-2026)
+  toets3: "stoftrainer:zelftest3"                       // hash: voltooid, goed, fout van de zelftest TP2 3e klas (sinds 2-12-2026)
 };
 const TOEGANG = { docentUren: 12, adminUren: 2, maxDocenten: 100, wachtwoordMin: 10, adminWachtwoordMin: 12 };
 const ROEM = { nodig: 118, telSeconden: 3 * 3600, perIpPerUur: 20, max: 100 };
@@ -136,7 +139,8 @@ const PREFIX_LIMIET = "stoftrainer:limiet:", PREFIX_SLOT = "stoftrainer:slot:";
 
 const VIJF_MS = 5 * 60 * 1000, VIJF_VAKKEN = 12;
 const UUR_MS = 3600 * 1000, TIJD_DAGEN = 400;
-const TOETS1 = { vragen: 13, maxPerBatch: 2 };   // oefentoets 1e klas: aantal vragen, en hooguit 2 voltooide toetsen per batch (één per minuut is al veel)
+const TOETS1 = { vragen: 13, maxPerBatch: 2 };
+const TOETS3 = { vragen: 11, maxPerBatch: 2 };   // zelftest TP2 3e klas, zelfde regels   // oefentoets 1e klas: aantal vragen, en hooguit 2 voltooide toetsen per batch (één per minuut is al veel)
 
 // De onderwerpen per klas, zoals in de app
 const KLASSEN = {
@@ -487,6 +491,8 @@ async function batch(req, res, body, id, nu) {
     }
     else if (x.s === "t" && Number.isInteger(x.g) && Number.isInteger(x.f) && x.g >= 0 && x.f >= 0 && x.g + x.f === TOETS1.vragen
       && items.filter(y => y.s === "t").length < TOETS1.maxPerBatch) items.push({ s: "t", g: x.g, f: x.f });
+    else if (x.s === "z" && Number.isInteger(x.g) && Number.isInteger(x.f) && x.g >= 0 && x.f >= 0 && x.g + x.f === TOETS3.vragen
+      && items.filter(y => y.s === "z").length < TOETS3.maxPerBatch) items.push({ s: "z", g: x.g, f: x.f });
   }
   if (!items.length) return stuur(res, 200, { ok: true, verwerkt: 0 });
   const antwoorden = items.filter(x => x.s === "a");
@@ -509,6 +515,7 @@ async function batch(req, res, body, id, nu) {
     else if (x.s === "k") { tel(K.klassen, x.k); klassen.add(x.k); }
     else if (x.s === "o") tel(K.onderwerpen, x.o + ":geopend");
     else if (x.s === "t") { tel(K.toets1, "voltooid"); if (x.g) tel(K.toets1, "goed", x.g); if (x.f) tel(K.toets1, "fout", x.f); }
+    else if (x.s === "z") { tel(K.toets3, "voltooid"); if (x.g) tel(K.toets3, "goed", x.g); if (x.f) tel(K.toets3, "fout", x.f); }
   }
   for (const x of telt) {
     tel(x.g ? K.goed : K.fout);
@@ -695,6 +702,8 @@ export default async function handler(req, res) {
       zet("vijf", vakken.map(v => ["HGETALL", K.vijf(v)]));
       if (metRoem) zet("roem", [["LRANGE", K.roem, "0", String(ROEM.max - 1)]]);
       if (metRoem) zet("toets1", [["HGETALL", K.toets1]]);   // oefentoets 1e klas: alleen voor wie klas 1 ziet
+      const met3 = KLS.includes("3");
+      if (met3) zet("toets3", [["HGETALL", K.toets3]]);      // zelftest TP2: alleen voor wie klas 3 ziet
       const alles = await redis(opdr);
       const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, onderwerpenRuw, uitsplitsing, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
       const deel = (naam, n) => alles.slice(plek[naam], plek[naam] + n);
@@ -748,7 +757,8 @@ export default async function handler(req, res) {
         })),                                          // vijfminutenvak → onderwerp → aantal goede antwoorden
         perOnderwerp,
         roem: metRoem ? roemLijst(alles[plek.roem], true) : null,  // Wall of Fame (hoort bij klas 1), met id om te kunnen verwijderen
-        oefentoets1: metRoem ? (x => ({ voltooid: getal(x.voltooid), goed: getal(x.goed), fout: getal(x.fout) }))(hashNaarObject(alles[plek.toets1])) : null
+        oefentoets1: metRoem ? (x => ({ voltooid: getal(x.voltooid), goed: getal(x.goed), fout: getal(x.fout) }))(hashNaarObject(alles[plek.toets1])) : null,
+        zelftest3: met3 ? (x => ({ voltooid: getal(x.voltooid), goed: getal(x.goed), fout: getal(x.fout) }))(hashNaarObject(alles[plek.toets3])) : null
       });
     }
 
