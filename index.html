@@ -242,6 +242,27 @@ sup.lad{font-size:.68em;line-height:0;vertical-align:.52em;margin-left:.04em;let
 .klas .lbl{font-family:var(--font-display);font-weight:700;font-size:21px}
 .klas .cnt{font-size:14px;opacity:.85}
 
+/* Lesperiodes P1 t/m P4 boven de klasknoppen */
+.per-blok{margin:0 0 14px}
+.per-rij{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.per{min-height:64px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:6px 4px;transition:transform .15s var(--ease-out),background .15s,border-color .15s}
+.per .per-p{font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1;letter-spacing:-.02em}
+.per .per-s{font-size:13px;line-height:1.2;color:var(--muted);display:flex;align-items:center;min-height:18px}
+.per.nu:not(.on){border-color:var(--green)}
+.per.on{background:var(--green);border-color:var(--green);color:var(--green-ink);box-shadow:var(--shadow)}
+.per.on .per-s{color:inherit;opacity:.9}
+.per.slot{background:var(--surface-2);border-style:dashed;color:var(--muted);cursor:not-allowed}
+@media (hover:hover){.per:not(.slot):not(.on):hover{transform:translateY(-2px);border-color:var(--green)}}
+.per:not(.slot):active{transform:scale(.97)}
+.per-msg{margin:6px 2px 0;font-size:15px;color:var(--muted);min-height:0}
+.per-msg:empty{display:none}
+.per-leeg{display:flex;align-items:center;gap:16px;background:var(--surface);border:2px dashed var(--line);border-radius:var(--r-lg);padding:20px}
+.per-leeg-p{flex:none;width:72px;height:72px;border-radius:var(--r-md);background:var(--surface-2);color:var(--muted);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:30px}
+.per-leeg h2{font-size:21px;margin:0 0 2px}
+.per-leeg p{margin:0;color:var(--muted)}
+.klas.leeg{opacity:.45;cursor:default;box-shadow:none;filter:saturate(.4)}
+@media (hover:hover){.klas.leeg:hover{transform:none;box-shadow:none}}
+.klas.leeg:active{transform:none}
 /* Kaarten / lijsten */
 .cards{display:flex;flex-direction:column;gap:10px}
 .card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:14px;cursor:pointer;min-height:76px;transition:border-color .15s,transform .2s var(--ease-out),box-shadow .2s}
@@ -1017,9 +1038,19 @@ const TOPICS = {
   zout4:{klas:4,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['opzoek','Oplosbaarheid opzoeken','Eerst kies je de ionen, dan zoek je op in tabel 45A.'],['snel','Snel opzoeken','Alleen de tabel. En: welk zout is slecht oplosbaar?'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zout5:{klas:5,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['tabel','Oplosbaarheid opzoeken','Zoek op in tabel 45A. Soms kies je eerst de ionen, soms zoek je welk zout slecht oplosbaar is.'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zbr5:{klas:5,title:'Zuur-basereacties opstellen',goal:'Je maakt reactievergelijkingen van zuur-basereacties: eerst de deeltjes, dan het zuur en de base (Binas 49), dan de vergelijking.',kind:'zbr',tile:'H3O^+',levels:[['deeltjes','Deeltjes in een oplossing','Welke deeltjes zitten er in een zure of basische oplossing?'],['zuurbase','Zuur en base aanwijzen','Twee oplossingen: noem de deeltjes en kies het zuur en de base.'],['reactie','Reactievergelijkingen','Alle stappen: deeltjes, zuur en base, en dan de vergelijking.']]},
+  iso:{klas:3,title:'Isotopen: protonen, neutronen en elektronen',goal:'Je leest uit het massagetal en het atoomnummer af hoeveel protonen, neutronen en elektronen een atoom heeft.',kind:'r3',tile:'¹⁴C',
+    levels:[['isonot','Met atoomnummer','Massagetal en atoomnummer staan erbij.'],['isonaam','Atoomnummer opzoeken','Alleen het massagetal staat erbij. Zoek het atoomnummer op in het periodiek systeem.']]},
+  pct:{klas:3,title:'Massa- en volumepercentage',goal:'Je rekent uit hoeveel procent van een mengsel uit één stof bestaat, in massa of in volume.',kind:'calc',model:'pct',tile:'%',
+    levels:[['massa','Massapercentage',1,'m%','Je krijgt de massa van beide stoffen. Bereken het massapercentage.'],['volume','Volumepercentage',2,'V%','Je krijgt het volume van beide stoffen. Bereken het volumepercentage.'],
+      ['kiezen','Massa of volume?',3,'?','Door elkaar. Soms staan massa én volume erbij: kies zelf wat je nodig hebt.'],['terug','Terugrekenen',4,'g','Het percentage is gegeven. Bereken hoeveel gram of mL van een stof erin zit.']]},
+  verbr:{klas:3,title:'Volledige en onvolledige verbranding',goal:'Je weet wat er ontstaat bij volledige en onvolledige verbranding, en je maakt de reactievergelijkingen.',kind:'r3',tile:'CO2',
+    levels:[['kennis','Volledig of onvolledig?','Vragen over verbranden: producten, de vlam, roet en koolstofmono-oxide.'],['producten','Welke stoffen ontstaan?','Kies de reactieproducten en maak de vergelijking kloppend.'],['opstellen','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
+  ontlr:{klas:3,title:'Ontledingsreacties',goal:'Je herkent thermolyse, elektrolyse en fotolyse, en je maakt ontledingsreacties kloppend. Vóór de pijl staat altijd maar één stof.',kind:'r3',tile:'2H2O',
+    levels:[['soorten','Thermolyse, elektrolyse of fotolyse','Herken de soort ontleding: warmte, stroom of licht.'],['herkennen','Is het een ontleding?','Kijk naar de vergelijking: staat er maar één stof vóór de pijl?'],
+      ['kloppend','Kloppend maken','Kies de goede opzet, de soort ontleding, en maak de vergelijking kloppend.'],['zelf','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','dicht','mv','begr3'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','dicht','mv','begr3','iso','pct','verbr','ontlr'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
@@ -1210,7 +1241,7 @@ function track(kind,a,ok){
   else if(kind==='open') meld({soort:'onderwerp',onderwerp:a});
   else meld({soort:'antwoord',goed:!!ok,onderwerp:a});
 }
-const DEPTH={home:0,menu:1,toets:1,toets1:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,zout:3,zouttab:3,zbr:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
+const DEPTH={home:0,menu:1,toets:1,toets1:1,topic:2,overview:3,quiz:3,lesson:3,ch:3,eq:3,calc:3,beg:3,beglist:3,zout:3,zouttab:3,zbr:3,r3:3,results:4,eqdone:4,calcdone:4,begdone:4,voortgang:5};
 let navSeq=0; // telt schermwissels, zodat vuurwerk niet nog start als de leerling al wegklikt
 let chVerlaten=false, chNaar=null;
 function go(screen,kind){
@@ -1314,6 +1345,7 @@ function render(opts={}){
       case 'zout': html=S.zout&&S.zout.topic===s.topic&&TOPICS[s.topic].levels.some(l=>l[0]===S.zout.level)? vZout() : vTopic(s.topic); break;
       case 'zouttab': html=vZoutTabel(s.topic); break;
       case 'zbr': html=S.zbr&&S.zbr.topic===s.topic? vZbr() : vTopic(s.topic); break;
+      case 'r3': html=S.r3&&S.r3.topic===s.topic&&TOPICS[s.topic].levels.some(l=>l[0]===S.r3.level)? vR3() : vTopic(s.topic); break;
       case 'voortgang': html=vVoortgang(); break;
       case 'toets': html=vToets(); break;
       case 'toets1': html=vOt1(); break;
@@ -1360,7 +1392,7 @@ function vTopicHead(t){ const T=TOPICS[t]; return `${backBtn('Oefenmenu','menu',
   <p class="lead">${h(T.goal)}</p></div><div class="split-b">`; }
 function vTopic(t){
   // Pas hier opzoeken (niet alle functies tegelijk): elk onderdeel staat in een eigen deel dat pas laadt als het nodig is
-  const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu}[T.kind]();
+  const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu,r3:()=>vR3Menu}[T.kind]();
   return v(t)+'</div></div>';
 }
 function vSettings(t){
@@ -1400,6 +1432,61 @@ function vLessonMenu(t){
 }
 
 /* =========================================================
+   LESPERIODES (P1 t/m P4) — testontwerp 3-12-2026
+   De docent zet op de docentenpagina de lesperiode aan (voor de hele app). De app vraagt die op bij het
+   starten (/api/activiteit?lesperiode=1). Een leerling kan zelf terug naar een eerdere periode om te herhalen.
+   Die keuze blijft alleen in deze browser; er gaat niets over de leerling naar de server.
+   ========================================================= */
+const PERIODE_STANDAARD=2;            // zolang de docent nog niets heeft gekozen (of de server niet bereikbaar is)
+const PERIODE_TOEKOMST_OP_SLOT=true;  // false: leerlingen kunnen ook alvast in latere periodes kijken
+// Welke onderwerpen en toetsen bij welke periode horen. null = nog leeg ("binnenkort").
+const PERIODE3_KLAS3=['pct','verbr','ontlr'];   // nieuw in periode 3
+const PERIODE_INHOUD={
+  1:{klassen:{3:['ontl','niet','mix3','sys']}, toetsen:[]},   // P1: alleen klas 3, ontleedbare stoffen t/m systematische naamgeving
+  2:{klassen:{...KLAS, 3:KLAS[3].filter(t=>!PERIODE3_KLAS3.includes(t))}, toetsen:['ot1','tp2']},   // P2: alles van vóór periode 3 (klas 3 neemt de P1-stof mee)
+  3:{klassen:{3:PERIODE3_KLAS3.concat(['reac3'])}, toetsen:[]},   // P3 (testontwerp 3-12): klas 3 percentages, verbranding, ontleding + kloppend maken
+  4:null
+};
+const PERIODE_DKEY='stoftrainer-lesperiode';      // laatst bekende keuze van de docent (voor als de server even niet antwoordt)
+let periodeDocent=(()=>{ try{ const v=+localStorage.getItem(PERIODE_DKEY); return v>=1&&v<=4?v:PERIODE_STANDAARD; }catch(e){ return PERIODE_STANDAARD; } })();
+let periodeMelding='';
+function periodeOpSlot(p){ return PERIODE_TOEKOMST_OP_SLOT && p>periodeDocent; }
+// De periode die de leerling nu ziet. Zet de docent een nieuwe periode aan, dan begint iedereen weer bij die periode.
+function periodeNu(){ const k=S.settings.periode; return k && k.d===periodeDocent && k.p>=1 && k.p<=4 && !periodeOpSlot(k.p) ? k.p : periodeDocent; }
+function periodeKies(p){
+  p=+p; if(!(p>=1&&p<=4)) return;
+  if(periodeOpSlot(p)){ periodeMelding=`Periode ${p} gaat open als je docent hem aanzet.`; }
+  else { periodeMelding=''; S.settings.periode={p,d:periodeDocent}; save(); }
+  if(S.screen.name==='home') render();
+}
+function periodeKlas(k,p=periodeNu()){ const i=PERIODE_INHOUD[p]; return (i && i.klassen[k]) || []; }
+function periodeToets(t,p=periodeNu()){ const i=PERIODE_INHOUD[p]; return !!(i && i.toetsen.includes(t)); }
+function periodeZetDocent(v){
+  if(!(v>=1&&v<=4) || v===periodeDocent) return;
+  periodeDocent=v; periodeMelding=''; try{ localStorage.setItem(PERIODE_DKEY,String(v)); }catch(e){}
+  if(S.screen.name==='home') render();
+}
+function periodeHaal(){
+  if(!telOnline() || !window.fetch) return;
+  fetch(API+'?lesperiode=1').then(r=>r.ok?r.json():null).then(j=>{ if(j) periodeZetDocent(+j.lesperiode); }).catch(()=>{});
+}
+const SLOT_ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function vPeriodes(){
+  const nu=periodeNu();
+  const knop=p=>{
+    const slot=periodeOpSlot(p), sub=slot?SLOT_ICON:p===periodeDocent?'nu':p<periodeDocent?'herhalen':(PERIODE_INHOUD[p]?'kijken':'binnenkort');
+    return `<button class="per${p===nu?' on':''}${slot?' slot':''}${p===periodeDocent?' nu':''}" data-act="periode" data-arg="${p}" aria-pressed="${p===nu}"${slot?' aria-disabled="true"':''} aria-label="Periode ${p}${slot?', op slot':p===periodeDocent?', nu':''}"><span class="per-p">P${p}</span><span class="per-s">${sub}</span></button>`;
+  };
+  return `<div class="per-blok"><div class="per-rij" role="group" aria-label="Kies een periode">${[1,2,3,4].map(knop).join('')}</div>
+    <p class="per-msg" aria-live="polite">${h(periodeMelding || (nu<periodeDocent?`Je herhaalt periode ${nu}. Periode ${periodeDocent} is nu.`:''))}</p></div>`;
+}
+// Geen onderwerpen in deze periode: een rustige melding in plaats van de klasknoppen
+function vPeriodeLeeg(p){
+  const txt = p<periodeDocent ? 'Deze periode is nog niet ingedeeld. Je docent zet de onderwerpen er nog in.'
+    : 'Hier komt de stof van deze periode. Nog even geduld.';
+  return `<div class="per-leeg"><span class="per-leeg-p">P${p}</span><div><h2>Binnenkort</h2><p>${txt}</p></div></div>`;
+}
+/* =========================================================
    LADEN: een onderdeel pas ophalen als een leerling het opent
    =========================================================
    De kern (startscherm, opslag, navigatie, voortgang, periodiek systeem) zit in index.html zelf.
@@ -1413,11 +1500,11 @@ function vLessonMenu(t){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.e7658973e6.js","na":["quiz"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
-const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase']};
+const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.a26a8d0c94.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.49a37b7cce.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
-  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest'], toets1:['oefentoets1'], zout:['zouten'], zouttab:['zouten'], zbr:['zuurbase']};
+  voortgang:['quiz','lessen','begrippen','ionen','zuren'], toets:['zelftest'], toets1:['oefentoets1'], zout:['zouten'], zouttab:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const LAAD_WACHT_MS=250, LAAD_MAX_MS=25000;
 // Sommige onderwerpen hebben naast de quiz nog een deel nodig (TOPICS[t].delen), bijvoorbeeld "ionen" of "zuren"
 function nodigOnderwerp(t){ const T=TOPICS[t]; return T ? (NODIG_SOORT[T.kind]||[]).concat(T.delen||[]) : []; }
@@ -1547,14 +1634,22 @@ function vHome(){
     <h1 class="title-xl">Wat ga je oefenen?</h1>
     <p class="lead">Kies je klas. Je voortgang blijft bewaard in deze browser.</p>
   </section>
-  <div class="klas-grid">
-    <button class="klas" data-act="menu" data-arg="1"><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${KLAS[1].length} onderwerpen</span></span></button>
-    <button class="klas" data-act="menu" data-arg="3"><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${KLAS[3].length} onderwerpen</span></span></button>
-    <button class="toets-btn k1" data-act="ot1Info"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Oefentoets</span><span class="cnt">1e klas · 13 vragen</span></span></button>
-    <button class="toets-btn" data-act="toetsInfo"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Zelftest TP2</span><span class="cnt">3e klas · 11 vragen</span></span></button>
-    <button class="klas" data-act="menu" data-arg="4"><span class="num">4<sup>e</sup></span><span><span class="lbl">Vierde klas</span><br><span class="cnt">${KLAS[4].length} onderwerp${KLAS[4].length>1?'en':''}</span></span></button>
-    <button class="klas" data-act="menu" data-arg="5"><span class="num">5<sup>e</sup></span><span><span class="lbl">Vijfde klas</span><br><span class="cnt">${KLAS[5].length} onderwerp${KLAS[5].length>1?'en':''}</span></span></button>
-  </div></div>${molAside('r')}</div>`;
+  ${vPeriodes()}
+  ${vKlasGrid()}</div>${molAside('r')}</div>`;
+}
+function vKlasGrid(){
+  const p=periodeNu(), n=k=>periodeKlas(k,p).length, ow=k=>n(k)?`${n(k)} onderwerp${n(k)===1?'':'en'}`:'Geen opdrachten';
+  // Een klas zonder opdrachten in deze periode blijft staan, maar vaag en niet aan te klikken
+  const kn=k=>n(k)?`data-act="menu" data-arg="${k}"`:`data-arg="${k}" aria-disabled="true" tabindex="-1"`;
+  if(!PERIODE_INHOUD[p]) return vPeriodeLeeg(p);
+  return `<div class="klas-grid">
+    <button class="klas${n(1)?'':' leeg'}" ${kn(1)}><span class="num">1<sup>e</sup></span><span><span class="lbl">Eerste klas</span><br><span class="cnt">${ow(1)}</span></span></button>
+    <button class="klas${n(3)?'':' leeg'}" ${kn(3)}><span class="num">3<sup>e</sup></span><span><span class="lbl">Derde klas</span><br><span class="cnt">${ow(3)}</span></span></button>
+    ${periodeToets('ot1',p)?`<button class="toets-btn k1" data-act="ot1Info"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Oefentoets</span><span class="cnt">1e klas · 13 vragen</span></span></button>`:''}
+    ${periodeToets('tp2',p)?`<button class="toets-btn" data-act="toetsInfo"><span class="tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v3H9zM8.5 12.5l2 2 4-4M8.5 17.5h7"/></svg></span><span><span class="lbl">Zelftest TP2</span><span class="cnt">3e klas · 11 vragen</span></span></button>`:''}
+    <button class="klas${n(4)?'':' leeg'}" ${kn(4)}><span class="num">4<sup>e</sup></span><span><span class="lbl">Vierde klas</span><br><span class="cnt">${ow(4)}</span></span></button>
+    <button class="klas${n(5)?'':' leeg'}" ${kn(5)}><span class="num">5<sup>e</sup></span><span><span class="lbl">Vijfde klas</span><br><span class="cnt">${ow(5)}</span></span></button>
+  </div>`;
 }
 /* ---------- Periodiek systeem: aanwijzen, aanklikken en toetsenbord ---------- */
 const PT_W=357, PT_H=189;
@@ -1717,7 +1812,7 @@ function ptKey(e){
 function vMenu(k){
   return `${backBtn('Klassen','home')}
   <h1 class="title-l">${KLAS_NAME[k]}</h1>
-  <div class="cards">${KLAS[k].map(t=>`<button class="card" data-act="topic" data-arg="${t}">${tileHTML(t)}<span class="body"><h3>${h(TOPICS[t].title)}</h3><p>${h(TOPICS[t].goal)}</p></span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
+  <div class="cards">${periodeKlas(k).map(t=>`<button class="card" data-act="topic" data-arg="${t}">${tileHTML(t)}<span class="body"><h3>${h(TOPICS[t].title)}</h3><p>${h(TOPICS[t].goal)}</p></span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
 }
 
 /* ---------- Voortgang bekijken ----------
@@ -1787,8 +1882,8 @@ function progTopic(t){
       + `<p class="help">Een niveau is klaar als je vier opgaven in één keer zelfstandig goed hebt.</p>`;
     pct=pgPct(sum,4*T.levels.length); line=`${done} van ${T.levels.length} niveaus klaar`;
   }
-  else if(T.kind==='zout'||T.kind==='zbr'){
-    const vg=(T.kind==='zbr'?S.zbrVg:S.zoutVg)||{}, rij=T.levels.map(([id,name])=>{ const v=vg[t+':'+id]; return {name,v,ok:!!v&&v.best>=80}; }), klaar=rij.filter(r=>r.ok).length;
+  else if(T.kind==='zout'||T.kind==='zbr'||T.kind==='r3'){
+    const vg=(T.kind==='zbr'?S.zbrVg:T.kind==='r3'?S.r3Vg:S.zoutVg)||{}, rij=T.levels.map(([id,name])=>{ const v=vg[t+':'+id]; return {name,v,ok:!!v&&v.best>=80}; }), klaar=rij.filter(r=>r.ok).length;
     pct=pgPct(klaar,T.levels.length); line=`${klaar} van ${T.levels.length} niveaus klaar (een ronde met 80% of meer)`;
     detail=rij.map(r=>pgRow(h(r.name),r.v?`${r.v.rondes} ronde${r.v.rondes>1?'s':''} · beste ${r.v.best}%`:'Nog niet geoefend',r.v?r.v.best:0,r.ok)).join('');
   }
@@ -2180,6 +2275,7 @@ const ACT = {
     }
     const b=document.querySelector(`.sw[data-arg="${k}"]`); if(b) b.setAttribute('aria-checked',String(o[k])); },
   menu:k=>go({name:'menu',klas:+k}),
+  periode:p=>periodeKies(p),
   topic:t=>go({name:'topic',topic:t}),
   overview:t=>go({name:'overview',topic:t}),
   set:arg=>{ const [t,k,v]=arg.split('|'); S.settings[t]=Object.assign(settingsOf(t),{[k]:v}); save(); render(); },
@@ -2275,6 +2371,7 @@ document.addEventListener('submit',e=>{
   if(f.dataset.form==='toets'){ toetsNav(1); return; }
   if(f.dataset.form==='toets1'){ ot1Nav(1); return; }
   if(f.dataset.form==='roem'){ roemOpslaan(f.querySelector('input').value); return; }
+  if(f.dataset.form==='r3num'){ r3NumCheck([...f.querySelectorAll('input')].map(x=>x.value)); return; }
   if(f.dataset.form==='guide'){ const ins=[...f.querySelectorAll('input')], empty=ins.find(x=>!x.value.trim()); if(empty){ empty.focus(); return; } checkGuide(+f.dataset.i, ins.map(x=>x.value)); return; }
   const inp=f.querySelector('input'), v=inp.value;
   if(!v.trim()){ inp.focus(); return; }
@@ -2290,7 +2387,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && ptIsOpen(ptc)){ ptClose({focus:ptc.contains(document.activeElement)}); return; }
   if(ptKey(e)) return;
   const tag=(e.target.tagName||'').toLowerCase();
-  if(tag==='input') { if(e.key==='Enter' && e.target.classList.contains('coef')){ e.preventDefault(); checkEq(); } return; }
+  if(tag==='input') { if(e.key==='Enter' && e.target.classList.contains('coef')){ e.preventDefault(); if(S.screen.name==='r3') r3CoefCheck(); else checkEq(); } return; }
   if(/^[1-4]$/.test(e.key)){
     const btns=[...document.querySelectorAll('.opts .opt')]; const b=btns[+e.key-1];
     if(b && !b.disabled){ e.preventDefault(); b.click(); }
@@ -2343,11 +2440,12 @@ document.addEventListener('focusin',e=>{
 });
 document.addEventListener('focusout',e=>{ if(e.target.classList && e.target.classList.contains('ptable') && !ptHover) ptZoomOff(ptWrap()); });
 
-// Getal kiezen, slepen en neerzetten
+// Getal kiezen, slepen en neerzetten. Bij verbranding/ontleding (scherm r3) horen de vakjes bij de huidige stap.
+function eqDoel(){ return S.screen.name==='r3' ? (typeof r3Coef==='function' ? r3Coef() : null) : S.eqCur; }
 let drag=null;
 document.addEventListener('pointerdown',e=>{
   const coef=e.target.closest('.coef');
-  if(coef && S.eqCur && S.eqCur.sel){ e.preventDefault(); setCoef(+coef.dataset.i,S.eqCur.sel); S.eqCur.sel=null; save(); document.querySelectorAll('.ntile').forEach(t=>t.setAttribute('aria-pressed','false')); return; }
+  const E=eqDoel(); if(coef && E && E.sel){ e.preventDefault(); setCoef(+coef.dataset.i,E.sel); E.sel=null; save(); document.querySelectorAll('.ntile').forEach(t=>t.setAttribute('aria-pressed','false')); return; }
   const tile=e.target.closest('.ntile'); if(!tile) return;
   drag={n:+tile.dataset.tile,x:e.clientX,y:e.clientY,moved:false,ghost:null,id:e.pointerId};
   tile.setPointerCapture?.(e.pointerId);
@@ -2364,7 +2462,7 @@ function endDrag(e){
   if(d.ghost) d.ghost.remove();
   document.querySelectorAll('.coef.droptarget').forEach(c=>c.classList.remove('droptarget'));
   if(d.moved){ const t=document.elementFromPoint(e.clientX,e.clientY); const c=t&&t.closest('.coef'); if(c) setCoef(+c.dataset.i,d.n); }
-  else if(S.eqCur){ S.eqCur.sel = S.eqCur.sel===d.n ? null : d.n; save(); document.querySelectorAll('.ntile').forEach(t=>t.setAttribute('aria-pressed',String(+t.dataset.tile===S.eqCur.sel))); }
+  else { const E=eqDoel(); if(E){ E.sel = E.sel===d.n ? null : d.n; save(); document.querySelectorAll('.ntile').forEach(t=>t.setAttribute('aria-pressed',String(+t.dataset.tile===E.sel))); } }
 }
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',e=>{ if(drag){ if(drag.ghost) drag.ghost.remove(); drag=null; } });
@@ -2382,6 +2480,7 @@ function startFout(){ S.screen={name:'home'}; render({fresh:true}); laadFout(()=
 if(delenKlaar(nodigVoor(startDoel),start,startFout)) start();
 else renderTop();   // de kopbalk alvast tonen; het scherm volgt als het onderdeel binnen is
 meld({soort:'bezoek'});
+periodeHaal();
 </script>
 
 </body>

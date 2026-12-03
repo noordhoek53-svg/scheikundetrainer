@@ -119,7 +119,8 @@ const K = {
   sessie: h => "stoftrainer:sessie:" + h,               // JSON {g: gebruiker, r: "docent"|"admin", v: versie}, vervalt vanzelf
   codeUit: "stoftrainer:instelling:docentcode-uit",     // bestaat = de oude gedeelde docentcode werkt niet meer
   toets1: "stoftrainer:oefentoets1",                    // hash: voltooid, goed, fout van de oefentoets 1e klas (sinds 30-11-2026)
-  toets3: "stoftrainer:zelftest3"                       // hash: voltooid, goed, fout van de zelftest TP2 3e klas (sinds 2-12-2026)
+  toets3: "stoftrainer:zelftest3",                      // hash: voltooid, goed, fout van de zelftest TP2 3e klas (sinds 2-12-2026)
+  lesperiode: "stoftrainer:instelling:lesperiode"       // tekst "1" t/m "4": de lesperiode die de docent aanzet (testontwerp 3-12-2026)
 };
 const TOEGANG = { docentUren: 12, adminUren: 2, maxDocenten: 100, wachtwoordMin: 10, adminWachtwoordMin: 12 };
 const ROEM = { nodig: 118, telSeconden: 3 * 3600, perIpPerUur: 20, max: 100 };
@@ -145,13 +146,17 @@ const TOETS3 = { vragen: 11, maxPerBatch: 2 };   // zelftest TP2 3e klas, zelfde
 // De onderwerpen per klas, zoals in de app
 const KLASSEN = {
   "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1"],
-  "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3"],
+  "3": ["ontl", "niet", "sys", "reac3", "dicht", "mv", "begr3", "iso", "pct", "verbr", "ontlr"],   // iso: periode 2 (3-12-2026); pct, verbr, ontlr: periode 3 (testontwerp 3-12-2026), alleen nieuwe sleutels
   "4": ["ion4", "zout4"],   // sinds 29-11-2026: ionen (klas 4 en 5); sinds 30-11-2026: zouten. Alleen nieuwe sleutels, bestaande tellers veranderen niet.
   "5": ["ion5", "zb5", "zout5", "zbr5"]   // sinds 30-11-2026: zuur-basereacties (zbr5)
 };
 const KLASNRS = Object.keys(KLASSEN);
 const ONDERWERPEN = Object.values(KLASSEN).flat();
 const KLAS_VAN = Object.fromEntries(Object.entries(KLASSEN).flatMap(([k, l]) => l.map(o => [o, k])));
+
+// Lesperiode (P1 t/m P4). Zolang de docent nog niets heeft gekozen, geldt de standaard.
+const LESPERIODE = { max: 4, standaard: 2 };
+function lesperiodeVan(w) { const p = parseInt(w, 10); return p >= 1 && p <= LESPERIODE.max ? p : LESPERIODE.standaard; }
 
 function redisConfig() {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
@@ -640,6 +645,15 @@ export default async function handler(req, res) {
         ]);
         return stuur(res, 200, { ok: true, opgeslagen: true, naam, t: nu });
       }
+      // Lesperiode voor de hele app (P1 t/m P4): elke ingelogde docent kan hem omzetten
+      if (body.soort === "lesperiode") {
+        const wie = await docentToegang(req, res);
+        if (!wie) return;
+        const p = Number(body.periode);
+        if (!Number.isInteger(p) || p < 1 || p > LESPERIODE.max) return stuur(res, 400, { ok: false, fout: "Kies periode 1 tot en met 4." });
+        await redis([["SET", K.lesperiode, String(p)]]);
+        return stuur(res, 200, { ok: true, lesperiode: p });
+      }
       if (body.soort === "roemvoeg") {
         const wie = await docentToegang(req, res);
         if (!wie) return;
@@ -675,6 +689,15 @@ export default async function handler(req, res) {
         res.setHeader("Cache-Control", "public, max-age=0, s-maxage=20, stale-while-revalidate=60");
         return res.end(JSON.stringify({ roem: roemLijst(ruw, false) }));
       }
+      // Lesperiode: openbaar, de app vraagt hem bij het starten op. Mag 60 seconden in de cache van Vercel blijven,
+      // dan kost het hooguit één database-opdracht per minuut, hoeveel leerlingen er ook zijn.
+      if (/[?&]lesperiode=/.test(req.url || "") || (req.query && req.query.lesperiode)) {
+        const [p] = await redis([["GET", K.lesperiode]]);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+        return res.end(JSON.stringify({ lesperiode: lesperiodeVan(p) }));
+      }
       const wie = await docentToegang(req, res);
       if (!wie) return;
       // Alleen de klassen (en hun onderwerpen) waar deze docent toegang toe heeft. Wat niet mag, wordt ook niet opgehaald.
@@ -704,6 +727,7 @@ export default async function handler(req, res) {
       if (metRoem) zet("toets1", [["HGETALL", K.toets1]]);   // oefentoets 1e klas: alleen voor wie klas 1 ziet
       const met3 = KLS.includes("3");
       if (met3) zet("toets3", [["HGETALL", K.toets3]]);      // zelftest TP2: alleen voor wie klas 3 ziet
+      zet("lesperiode", [["GET", K.lesperiode]]);
       const alles = await redis(opdr);
       const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, onderwerpenRuw, uitsplitsing, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
       const deel = (naam, n) => alles.slice(plek[naam], plek[naam] + n);
@@ -758,6 +782,7 @@ export default async function handler(req, res) {
         perOnderwerp,
         roem: metRoem ? roemLijst(alles[plek.roem], true) : null,  // Wall of Fame (hoort bij klas 1), met id om te kunnen verwijderen
         oefentoets1: metRoem ? (x => ({ voltooid: getal(x.voltooid), goed: getal(x.goed), fout: getal(x.fout) }))(hashNaarObject(alles[plek.toets1])) : null,
+        lesperiode: lesperiodeVan(alles[plek.lesperiode]),   // P1 t/m P4, zoals de docent hem heeft aangezet
         zelftest3: met3 ? (x => ({ voltooid: getal(x.voltooid), goed: getal(x.goed), fout: getal(x.fout) }))(hashNaarObject(alles[plek.toets3])) : null
       });
     }

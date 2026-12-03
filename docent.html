@@ -99,6 +99,8 @@ p{margin:0}
 .loginform input{min-height:56px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;font-weight:700;padding:0 16px}
 .loginform input:focus{border-color:var(--green);outline:none}
 .loginform .btn{align-self:stretch}
+.lpbar{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px}
+.lpbar .muted{margin:0;font-size:15px}
 .wiebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px;color:var(--muted)}
 .wiebar b{color:var(--ink)}
 .wiebar .linkbtn,.wiebar a.linkbtn{min-height:40px;display:inline-flex;align-items:center;padding:0}
@@ -243,8 +245,9 @@ const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',ato
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen',
   ion4:'Ionen: namen en formules',ion5:'Ionen: namen en formules',zb5:'Zuren en basen',
   zout4:'Zouten: oplosbaarheid en vergelijkingen',zout5:'Zouten: oplosbaarheid en vergelijkingen',
-  zbr5:'Zuur-basereacties opstellen'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3'],4:['ion4','zout4'],5:['ion5','zb5','zout5','zbr5']};
+  zbr5:'Zuur-basereacties opstellen',
+  iso:'Isotopen: protonen, neutronen en elektronen',pct:'Massa- en volumepercentage',verbr:'Volledige en onvolledige verbranding',ontlr:'Ontledingsreacties'};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','dicht','mv','begr3','iso','pct','verbr','ontlr'],4:['ion4','zout4'],5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 const ALLE_KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
 let KLASSEN=ALLE_KLASSEN.slice();   // de klassen die deze docent mag zien (komt van de server)
@@ -256,7 +259,7 @@ const ICON={
   lock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
 };
 // Voorbeeldcijfers: geen echte gegevens. Alleen te zien als de server niet bereikbaar is en je er zelf voor kiest.
-const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daan',t:Date.now()-86400000*2},{id:'d3',naam:'Noor',t:Date.now()-86400000*5}],oefentoets1:{voltooid:46,goed:431,fout:167},zelftest3:{voltooid:31,goed:248,fout:93},nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
+const DEMO={roem:[{id:'d1',naam:'Sanne',t:Date.now()-3600000},{id:'d2',naam:'Daan',t:Date.now()-86400000*2},{id:'d3',naam:'Noor',t:Date.now()-86400000*5}],oefentoets1:{voltooid:46,goed:431,fout:167},zelftest3:{voltooid:31,goed:248,fout:93},lesperiode:2,nuActief:7,goed:10480,fout:3980,bezoeken:1096,browsers:141,sinds:Date.parse('2026-09-01T08:00:00'),uitsplitsingSinds:Date.parse('2026-09-01T08:00:00'),
   perKlas:{1:{keuzes:412,browsers:96},3:{keuzes:268,browsers:61},4:{keuzes:74,browsers:28},5:{keuzes:51,browsers:22}},
   perOnderwerp:{elem:{geopend:318,goed:2140,fout:610},fasen:{geopend:154,goed:820,fout:240},atoom:{geopend:131,goed:690,fout:310},e118:{geopend:88,goed:3120,fout:980},reac1:{geopend:120,goed:380,fout:260},dicht1:{geopend:58,goed:210,fout:140},
     ontl:{geopend:140,goed:1180,fout:420},niet:{geopend:122,goed:990,fout:310},sys:{geopend:109,goed:640,fout:460},reac3:{geopend:97,goed:290,fout:240},dicht:{geopend:64,goed:230,fout:150},begr1:{geopend:38,goed:300,fout:95},begr3:{geopend:52,goed:410,fout:120},mv:{geopend:44,goed:150,fout:110},ion4:{geopend:40,goed:520,fout:170},ion5:{geopend:31,goed:430,fout:120},zb5:{geopend:22,goed:260,fout:70},zout4:{geopend:18,goed:210,fout:90},zout5:{geopend:14,goed:170,fout:60},zbr5:{geopend:9,goed:120,fout:45}}};
@@ -310,7 +313,9 @@ function normalize(r){
     // Oefentoets 1e klas (sinds 30-11-2026): alleen totalen, voor wie klas 1 ziet
     ot1:r.oefentoets1&&typeof r.oefentoets1==='object' ? {voltooid:n(r.oefentoets1.voltooid),goed:n(r.oefentoets1.goed),fout:n(r.oefentoets1.fout)} : null,
     // Zelftest TP2 3e klas (sinds 2-12-2026): dezelfde totalen, voor wie klas 3 ziet
-    zt3:r.zelftest3&&typeof r.zelftest3==='object' ? {voltooid:n(r.zelftest3.voltooid),goed:n(r.zelftest3.goed),fout:n(r.zelftest3.fout)} : null
+    zt3:r.zelftest3&&typeof r.zelftest3==='object' ? {voltooid:n(r.zelftest3.voltooid),goed:n(r.zelftest3.goed),fout:n(r.zelftest3.fout)} : null,
+    // Lesperiode P1 t/m P4 die leerlingen in de app zien (testontwerp 3-12-2026). null: oude server zonder lesperiode.
+    lp:r.lesperiode>=1&&r.lesperiode<=4 ? r.lesperiode : null
   };
 }
 
@@ -674,6 +679,7 @@ function vDash(){
     <div class="dtitle"><h1 class="title-l">Docentenpagina</h1><p class="muted">${D.since?`Gegevens sinds ${fmtDate(D.since)}. `:''}Bijgewerkt om ${fmtTime(demo?Date.now():lastOk)}. Ververst elke 2 minuten.</p></div>
   </div>
   ${wieBar()}
+  ${lpSection()}
   ${note}
   ${pbar}
   <div class="kpis">
@@ -689,6 +695,28 @@ function vDash(){
   ${tlSection()}
   ${roemSection()}
   <p class="privacy">Eén leerling kan op meerdere apparaten of in meerdere browsers meetellen. De app gebruikt een willekeurige browsercode en stuurt geen naam en geen ingevuld antwoord mee.</p>`;
+}
+
+/* Lesperiode voor leerlingen (P1 t/m P4): bepaalt wat leerlingen op het startscherm van de app zien.
+   Geldt voor de hele app. Leerlingen kunnen zelf terug naar eerdere periodes; latere periodes zitten op slot. */
+let lpBezig=null, lpFout=null;
+function lpSection(){
+  if(!D.lp) return '';
+  return `<div class="lpbar"><span class="pbar-l" id="lp-l">Lesperiode in de app</span>
+    <div class="seg" role="group" aria-labelledby="lp-l">${[1,2,3,4].map(p=>`<button type="button" data-act="lesperiode" data-arg="${p}" aria-pressed="${D.lp===p}"${lpBezig?' disabled':''}>${lpBezig===p?'Bezig…':'P'+p}</button>`).join('')}</div>
+    <p class="muted">${lpFout?`<strong>${h(lpFout)}</strong> `:''}Leerlingen zien periode ${D.lp} als ze de app openen (binnen een minuut na het omzetten). Eerdere periodes kunnen ze herhalen, latere zitten op slot.</p></div>`;
+}
+async function lpZet(p){
+  if(lpBezig || p===D.lp) return;
+  if(demo){ D.lp=p; render(false); return; }
+  lpBezig=p; lpFout=null; render(false);
+  let ok=false, status=0;
+  try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',...authKop()},body:JSON.stringify({soort:'lesperiode',periode:p}),credentials:'same-origin'}); status=r.status; const b=await r.json().catch(()=>({})); ok=r.ok && b.lesperiode===p; }
+  catch(e){}
+  lpBezig=null;
+  if(ok) D.lp=p;
+  else lpFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===429 ? 'Even wachten: te veel foute pogingen.' : 'Omzetten lukte niet. Probeer het zo nog eens.';
+  render(false);
 }
 
 // Oefentoets 1e klas en zelftest TP2 3e klas: hoe vaak voltooid, en alle vragen samen goed en fout. Altijd sinds het begin (geen periode).
@@ -810,6 +838,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.goedPerUur=x.gd; DEMO.vijfMinutenGoed=x.v5g; DEMO.goedSinds=DEMO.sinds; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
   if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); }
+  if(el.dataset.act==='lesperiode') lpZet(+el.dataset.arg);
   if(el.dataset.act==='lock'){ demo=false; D=null; KLASSEN=ALLE_KLASSEN.slice(); show('lock'); }
   if(el.dataset.act==='modus'){ modus=el.dataset.arg; err=null; render(false); }
   if(el.dataset.act==='uitlog') uitloggen();
