@@ -481,6 +481,9 @@ td.f{font-weight:700;font-size:17px}
 .r3pt-grid{display:grid;grid-template-columns:repeat(18,34px);grid-template-rows:repeat(7,36px) 10px repeat(2,36px);gap:2px;width:max-content}
 .r3pt-c{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);border-radius:6px;font-family:var(--font-display);font-weight:800;font-size:14px;line-height:1;color:var(--ink)}
 .r3pt-c i{font-style:normal;font-family:var(--font-body);font-weight:700;font-size:10px;color:var(--muted);margin-bottom:2px}
+/* Periodiek systeem met atoommassa's (molecuulmassa) */
+.mmpt-grid{grid-template-columns:repeat(18,44px);grid-template-rows:repeat(7,40px) 10px repeat(2,40px)}
+.mmpt-c i{margin:2px 0 0;font-size:10px}
 /* Volume en massa omrekenen */
 .story{font-size:18px;line-height:1.55;max-width:60ch}
 .calc-ask{font-weight:700;font-size:18px;line-height:1.4}
@@ -1004,7 +1007,7 @@ const PT_NAMED = {12:'Magnesia, Thessalië',21:'Scandinavië (Scandia)',29:'Cypr
 const PT_OCCUR = {1:'water, de zon en alles wat leeft',2:'de zon, aardgas en de lucht (heel weinig)',3:'mineraalwater (heel weinig)',4:'de edelstenen smaragd en aquamarijn',6:'diamant, grafiet en alles wat leeft',7:'de lucht (78%) en eiwitten',8:'de lucht (21%), water en zand',9:'tanden, botten en zeewater',10:'de lucht (heel weinig)',11:'zeewater en keukenzout',12:'zeewater en bladgroen',13:'klei, robijn en saffier',14:'zand, kwarts en kiezelstenen',15:'botten en tanden',16:'de buurt van vulkanen en in gips',17:'zeewater en keukenzout',18:'de lucht (bijna 1%)',19:'bananen en gesteente',20:'kalksteen, schelpen en botten',26:'ijzererts, de kern van de aarde en je bloed',29:'kopererts, soms als puur metaal',35:'zeewater',36:'de lucht (heel weinig)',47:'zilvererts, soms als puur metaal',53:'zeewater en zeewier',54:'de lucht (heel weinig)',79:'de natuur als puur metaal (goudklompjes)'};
 const Z_OF = Object.fromEntries(PT_SYM.map((s,i)=>[s,i+1]));
 const NAME_OF = Object.fromEntries(PT_SYM.map((s,i)=>[s,PT_NAME[i]]));
-const ALT_NAMES = {jood:['jodium'], joodpentafluoride:['jodiumpentafluoride']};
+const ALT_NAMES = {jood:['jodium'], 'alcohol (ethanol)':['alcohol','ethanol','ethanol (alcohol)'], joodpentafluoride:['jodiumpentafluoride']};
 
 // Klas 1: 39 elementen [naam, symbool, naam tussen haakjes]
 const E1 = [['aluminium','Al'],['argon','Ar'],['barium','Ba'],['boor','B'],['broom','Br'],['cadmium','Cd'],['calcium','Ca'],['chloor','Cl'],['chroom','Cr'],['fluor','F'],['fosfor','P','phosphorus'],['goud','Au','aurum'],['helium','He'],['jood','I','jodium'],['kalium','K'],['kobalt','Co'],['koolstof','C','carbonium'],['koper','Cu','cuprum'],['kwik','Hg','hydrargyrum'],['lithium','Li'],['lood','Pb','plumbum'],['magnesium','Mg'],['mangaan','Mn'],['natrium','Na'],['neon','Ne'],['nikkel','Ni'],['platina','Pt'],['silicium','Si'],['stikstof','N','nitrogenium'],['tin','Sn','stannum'],['titaan','Ti'],['uraan','U'],['waterstof','H','hydrogenium'],['wolfraam','W'],['ijzer','Fe','ferrum'],['zilver','Ag','argentum'],['zink','Zn'],['zuurstof','O','oxygenium'],['zwavel','S','sulfur']];
@@ -1012,7 +1015,7 @@ const ALT_OF = Object.fromEntries(E1.filter(e=>e[2]).map(e=>[e[1],e[2]]));
 
 const PHASE = {s:'(s) vast', l:'(l) vloeibaar', g:'(g) gasvormig'};
 // Klas 3: ontleedbare stoffen [naam, formule, fase]
-const ONTL = [['water','H2O','l'],['waterstofperoxide','H2O2','l'],['methaan','CH4','g'],['ethaan','C2H6','g'],['propaan','C3H8','g'],['butaan','C4H10','g'],['koolstofmono-oxide','CO','g'],['koolstofdioxide','CO2','g'],['zwaveldioxide','SO2','g'],['stikstofmono-oxide','NO','g'],['stikstofdioxide','NO2','g'],['ammoniak','NH3','g'],['waterstofchloride','HCl','g'],['glucose','C6H12O6','s'],['ethanol','C2H6O','l'],['azijnzuur','CH3COOH','l']];
+const ONTL = [['water','H2O','l'],['waterstofperoxide','H2O2','l'],['methaan','CH4','g'],['ethaan','C2H6','g'],['propaan','C3H8','g'],['butaan','C4H10','g'],['koolstofmono-oxide','CO','g'],['koolstofdioxide','CO2','g'],['zwaveldioxide','SO2','g'],['stikstofmono-oxide','NO','g'],['stikstofdioxide','NO2','g'],['ammoniak','NH3','g'],['waterstofchloride','HCl','g'],['glucose','C6H12O6','s'],['alcohol (ethanol)','C2H6O','l'],['azijnzuur','CH3COOH','l']];
 // Niet-ontleedbare stoffen [naam, symbool, stofformule, fase]
 const NIET = [['aluminium','Al','Al','s'],['barium','Ba','Ba','s'],['cadmium','Cd','Cd','s'],['calcium','Ca','Ca','s'],['chroom','Cr','Cr','s'],['goud','Au','Au','s'],['ijzer','Fe','Fe','s'],['kalium','K','K','s'],['kobalt','Co','Co','s'],['koper','Cu','Cu','s'],['kwik','Hg','Hg','l'],['lithium','Li','Li','s'],['lood','Pb','Pb','s'],['magnesium','Mg','Mg','s'],['mangaan','Mn','Mn','s'],['natrium','Na','Na','s'],['nikkel','Ni','Ni','s'],['platina','Pt','Pt','s'],['tin','Sn','Sn','s'],['uraan','U','U','s'],['zilver','Ag','Ag','s'],['zink','Zn','Zn','s'],['argon','Ar','Ar','g'],['fosfor','P','P','s'],['helium','He','He','g'],['koolstof','C','C','s'],['neon','Ne','Ne','g'],['silicium','Si','Si','s'],['zwavel','S','S','s']];
 const HOF = [['waterstof','H','H2','g'],['zuurstof','O','O2','g'],['fluor','F','F2','g'],['broom','Br','Br2','l'],['jood','I','I2','s'],['stikstof','N','N2','g'],['chloor','Cl','Cl2','g']];
@@ -1042,11 +1045,11 @@ const TOPICS = {
   niet:{klas:3,title:'Niet-ontleedbare stoffen',goal:'Je kent de stofformules van 36 niet-ontleedbare stoffen, ook de HOFBrINCl-stoffen.',kind:'list',tile:'O2',overview:true,dirs:[['n2f','Naam → stofformule'],['f2n','Stofformule → naam']],ex:['zuurstof','O2'],forms:['mc','type']},
   mix3:{klas:3,title:'Ontleedbaar en niet-ontleedbaar door elkaar',goal:'Je oefent de ontleedbare en de niet-ontleedbare stoffen door elkaar: 52 stoffen.',kind:'list',tile:'H2O',overview:true,bron:['ontl','niet'],dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['water','H2O'],forms:['mc','type']},
   sys:{klas:3,title:'Systematische naamgeving',goal:'Je zet namen met voorvoegsels van mono tot en met hexa om in formules en terug.',kind:'list',tile:'N2O4',overview:true,dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['koolstofdioxide','CO2'],forms:['mc','type']},
-  reac3:{klas:3,title:'Reactievergelijkingen kloppend maken',goal:'Van twee elementen tot haakjes en grote coëfficiënten.',kind:'eq',tile:'3O2',levels:[['startpunt','Startpunt','A'],['doorbouwen','Doorbouwen','B'],['meesterproef','Meesterproef','C']]},
+  reac3:{klas:3,title:'Reactievergelijkingen',goal:'Je maakt reactievergelijkingen kloppend en je stelt ze zelf op. Kies wat je wilt oefenen.',kind:'eq',tile:'3O2',delen:['reacties3'],opstellen:'opst',kloppendTitel:'Reactievergelijkingen kloppend maken',kloppendDoel:'Van twee elementen tot haakjes en grote coëfficiënten. De formules staan er al.',levels:[['startpunt','Startpunt','A'],['doorbouwen','Doorbouwen','B'],['meesterproef','Meesterproef','C']]},
   dicht:{klas:3,title:'Volume en massa omrekenen',goal:'Je rekent met de dichtheid een volume om naar een massa, en een massa naar een volume.',kind:'calc',tile:'ρ',
     levels:[['startpunt','Startpunt',1,'cm³','De dichtheid staat in de tekst. Je rekent met gram en cm³.'],['binas','BINAS gebruiken',2,'ρ','Je zoekt de dichtheid zelf op in BINAS.'],['eenheden','Eenheden omrekenen',3,'L','Je rekent ook met liters, milliliters, dm³ en kilogrammen.'],['meesterproef','Meesterproef',4,'m³','Grote hoeveelheden in m³, en gassen.']]},
-  mv:{klas:3,title:'Rekenen met massaverhoudingen',goal:'Je rekent met massaverhoudingen: kruislings vermenigvuldigen, overmaat en ondermaat, en met volume en BINAS.',kind:'calc',model:'mv',tile:'7:4',
-    levels:[['instap','Instap',1,'7:4','Je kent de massaverhouding en de massa van één stof. Je rekent kruislings.'],['overmaat','Overmaat en ondermaat',2,'over','Je hebt van twee stoffen een massa. Je rekent de overmaat of de ondermaat uit.'],['volume','Met volume en BINAS',3,'ρ','Je krijgt het volume van een stof. Met de dichtheid uit BINAS reken je verder.']]},
+  mv:{klas:3,title:'Rekenen met massaverhoudingen',goal:'Je rekent met massaverhoudingen: kruislings vermenigvuldigen, overmaat en ondermaat, met volume en BINAS, en je leidt een massaverhouding af.',kind:'calc',model:'mv',tile:'7:4',
+    levels:[['instap','Instap',1,'7:4','Je kent de massaverhouding en de massa van één stof. Je rekent kruislings.'],['overmaat','Overmaat en ondermaat',2,'over','Je hebt van twee stoffen een massa. Je rekent de overmaat of de ondermaat uit.'],['volume','Met volume en BINAS',3,'ρ','Je krijgt het volume van een stof. Met de dichtheid uit BINAS reken je verder.'],['afleiden','Massaverhouding afleiden',4,'1:x','Leid de massaverhouding af uit meetgegevens of uit de reactievergelijking.']]},
   dicht1:{klas:1,title:'Dichtheid berekenen',goal:'Je rekent het volume uit van een balk, kubus en cilinder, en daarmee de dichtheid. Met BINAS zoek je op welk materiaal het is.',kind:'calc',model:'d1',tile:'ρ',groups:true,
     levels:[['vol','Het volume',0,'V','Bereken alleen het volume van een balk, kubus en cilinder.','vol'],
       ['rho','De dichtheid',0,'ρ','Bereken de dichtheid als je de massa en het volume weet.','rho'],
@@ -1060,8 +1063,13 @@ const TOPICS = {
   zout4:{klas:4,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['opzoek','Oplosbaarheid opzoeken','Eerst kies je de ionen, dan zoek je op in tabel 45A.'],['snel','Snel opzoeken','Alleen de tabel. En: welk zout is slecht oplosbaar?'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zout5:{klas:5,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['tabel','Oplosbaarheid opzoeken','Zoek op in tabel 45A. Soms kies je eerst de ionen, soms zoek je welk zout slecht oplosbaar is.'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zbr5:{klas:5,title:'Zuur-basereacties opstellen',goal:'Je maakt reactievergelijkingen van zuur-basereacties: eerst de deeltjes, dan het zuur en de base (Binas 49), dan de vergelijking.',kind:'zbr',tile:'H3O^+',levels:[['deeltjes','Deeltjes in een oplossing','Welke deeltjes zitten er in een zure of basische oplossing?'],['zuurbase','Zuur en base aanwijzen','Twee oplossingen: noem de deeltjes en kies het zuur en de base.'],['reactie','Reactievergelijkingen','Alle stappen: deeltjes, zuur en base, en dan de vergelijking.']]},
+  opst:{klas:3,ouder:'reac3',title:'Reactievergelijkingen opstellen',goal:'Je maakt van een reactie in woorden een kloppende reactievergelijking: formules, toestanden en coëfficiënten.',kind:'r3',tile:'2HCl',
+    levels:[['zinkies','Formules kiezen en kloppend maken','Lees de reactie. Kies de formules en maak de vergelijking kloppend. De toestanden staan erbij.'],['zinbouw','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
   iso:{klas:3,title:'Isotopen: protonen, neutronen en elektronen',goal:'Je leest uit het massagetal, het atoomnummer en de lading af hoeveel protonen, neutronen en elektronen een atoom of ion heeft.',kind:'r3',tile:'¹⁴C',
     levels:[['isonot','Met atoomnummer','Massagetal en atoomnummer staan erbij.'],['isonaam','Atoomnummer opzoeken','Alleen het massagetal staat erbij. Zoek het atoomnummer op in het periodiek systeem.'],['isolad','Ionen met lading','Een ion heeft elektronen afgestaan of opgenomen. Hoeveel elektronen heeft het?']]},
+  mm:{klas:3,title:'Molecuulmassa en massapercentage',goal:'Je rekent met de atoommassa’s uit het periodiek systeem de molecuulmassa uit, en het massapercentage van een atoomsoort in een stof.',kind:'calc',model:'mm',tile:'u',
+    levels:[['molmassa','Molecuulmassa',1,'u','Je krijgt de formule. Bereken de molecuulmassa in u.'],['perc','Massapercentage',2,'%','Bereken hoeveel procent van de massa van een molecuul uit één atoomsoort bestaat.'],
+      ['naam','Vanuit de naam',3,'Aa','Je krijgt alleen de naam van de stof. Weet je de formule? Bereken dan de molecuulmassa of het massapercentage.']]},
   pct:{klas:3,title:'Massa- en volumepercentage',goal:'Je rekent uit hoeveel procent van een mengsel uit één stof bestaat, in massa of in volume.',kind:'calc',model:'pct',tile:'%',
     levels:[['massa','Massapercentage',1,'m%','Je krijgt de massa van beide stoffen. Bereken het massapercentage.'],['volume','Volumepercentage',2,'V%','Je krijgt het volume van beide stoffen. Bereken het volumepercentage.'],
       ['kiezen','Massa of volume?',3,'?','Door elkaar. Soms staan massa én volume erbij: kies zelf wat je nodig hebt.'],['terug','Terugrekenen',4,'g','Het percentage is gegeven. Bereken hoeveel gram of mL van een stof erin zit.']]},
@@ -1072,7 +1080,7 @@ const TOPICS = {
       ['kloppend','Kloppend maken','Kies de goede opzet, de soort ontleding, en maak de vergelijking kloppend.'],['zelf','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','iso','dicht','mv','begr3','pct','verbr','ontlr'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','iso','mm','dicht','mv','begr3','pct','verbr','ontlr'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
@@ -1511,14 +1519,15 @@ function countUp(root){
 
 /* ---------- Onderwerp: instellingen / oefenkeuzes ---------- */
 // Opent een tweekoloms indeling (op een telefoon gewoon onder elkaar). vTopic sluit hem weer af.
-function vTopicHead(t){ const T=TOPICS[t]; return `${backBtn('Oefenmenu','menu',String(T.klas))}
+function vTopicHead(t){ const T=TOPICS[t]; return `${T.ouder?backBtn(TOPICS[T.ouder].title,'topic',T.ouder):backBtn('Oefenmenu','menu',String(T.klas))}
   <div class="split tl"><div class="split-a tl-head">
   <div class="tl-title">${tileHTML(t)}<div style="min-width:0"><h1 class="title-l">${h(T.title)}</h1></div></div>
   <p class="lead">${h(T.goal)}</p></div><div class="split-b">`; }
 function vTopic(t){
   // Pas hier opzoeken (niet alle functies tegelijk): elk onderdeel staat in een eigen deel dat pas laadt als het nodig is
   const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu,r3:()=>vR3Menu}[T.kind]();
-  return v(t)+(T.kind==='r3'||T.kind==='calc'?'':vZoZitHet(t))+'</div></div>';
+  const keuze=T.opstellen && S.screen.deel!=='kloppend';   // keuzescherm Reactievergelijkingen: geen Zo zit het
+  return v(t)+(T.kind==='r3'||T.kind==='calc'||keuze?'':vZoZitHet(t))+'</div></div>';
 }
 function vSettings(t){
   const T=TOPICS[t], st=settingsOf(t);
@@ -1669,7 +1678,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.a26a8d0c94.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.2d0c5bdb7b.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.9479d5cbdb.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.140800ea93.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -2445,7 +2454,7 @@ const ACT = {
     const b=document.querySelector(`.sw[data-arg="${k}"]`); if(b) b.setAttribute('aria-checked',String(o[k])); },
   menu:k=>go({name:'menu',klas:+k}),
   periode:p=>periodeKies(p),
-  topic:t=>go({name:'topic',topic:t}),
+  topic:a=>{ const [t,deel]=String(a).split('|'); go(deel?{name:'topic',topic:t,deel}:{name:'topic',topic:t}); },
   overview:t=>go({name:'overview',topic:t}),
   set:arg=>{ const [t,k,v]=arg.split('|'); S.settings[t]=Object.assign(settingsOf(t),{[k]:v}); save(); render(); },
   newRound:t=>newRound(t),
