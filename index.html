@@ -242,20 +242,31 @@ sup.lad{font-size:.68em;line-height:0;vertical-align:.52em;margin-left:.04em;let
 .klas .lbl{font-family:var(--font-display);font-weight:700;font-size:21px}
 .klas .cnt{font-size:14px;opacity:.85}
 
-/* Lesperiodes P1 t/m P4 boven de klasknoppen */
+/* Lesperiodes P1 t/m P4 boven de klasknoppen: een schuifbalk */
 .per-blok{margin:0 0 14px}
-.per-rij{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.per{min-height:64px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:6px 4px;transition:transform .15s var(--ease-out),background .15s,border-color .15s}
-.per .per-p{font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1;letter-spacing:-.02em}
-.per .per-s{font-size:13px;line-height:1.2;color:var(--muted);display:flex;align-items:center;min-height:18px}
-.per.nu:not(.on){border-color:var(--green)}
-.per.on{background:var(--green);border-color:var(--green);color:var(--green-ink);box-shadow:var(--shadow)}
-.per.on .per-s{color:inherit;opacity:.9}
-.per.slot{background:var(--surface-2);border-style:dashed;color:var(--muted);cursor:not-allowed}
-@media (hover:hover){.per:not(.slot):not(.on):hover{transform:translateY(-2px);border-color:var(--green)}}
-.per:not(.slot):active{transform:scale(.97)}
-.per-msg{margin:6px 2px 0;font-size:15px;color:var(--muted);min-height:0}
-.per-msg:empty{display:none}
+.per-rij{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:999px;background:var(--surface-2);box-shadow:inset 0 1px 3px rgba(13,59,39,.14);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.per-duim{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:linear-gradient(135deg,var(--green),color-mix(in srgb,var(--green) 70%,var(--lime)));box-shadow:0 6px 16px -6px color-mix(in srgb,var(--green) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.25);transform:translateX(calc(var(--i,0) * 100%));transition:transform .42s cubic-bezier(.34,1.45,.5,1),background .3s,box-shadow .3s;pointer-events:none}
+.per-rij.terug .per-duim{background:linear-gradient(135deg,var(--hint),color-mix(in srgb,var(--hint) 65%,#FFD25C));box-shadow:0 6px 16px -6px color-mix(in srgb,var(--hint) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.per-rij.sleept .per-duim{transition:background .3s;transform:translateX(calc(var(--i,0) * 100%)) scale(1.04)}
+.per{position:relative;z-index:1;height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0 4px;transition:color .25s,transform .15s var(--ease-out)}
+.per .per-p{font-family:var(--font-display);font-weight:800;font-size:19px;line-height:1;letter-spacing:-.01em}
+.per.on{color:var(--green-ink)}
+.per-rij.terug .per.on{color:var(--bad-ink)}
+.per-nu{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.per.on .per-nu{background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.per-slot{display:flex;opacity:.75}
+.per-slot svg{width:15px;height:15px}
+.per.slot{color:color-mix(in srgb,var(--muted) 70%,transparent);cursor:not-allowed}
+@media (hover:hover){.per:not(.slot):not(.on):hover{color:var(--ink)}}
+.per:not(.slot):not(.on):active{transform:scale(.94)}
+@media (prefers-reduced-motion:no-preference){.per.wiebel{animation:perWiebel .4s}@keyframes perWiebel{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}}
+@media (prefers-reduced-motion:reduce){.per-duim{transition:none}}
+.per-msg{margin:8px 2px 0;font-size:15px;color:var(--muted)}
+.per-msg.let{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:7px 8px 7px 10px;border-radius:var(--r-sm);background:var(--hint-soft);color:var(--ink);font-size:14px;line-height:1.3}
+@media (prefers-reduced-motion:no-preference){.per-msg.let{animation:perIn .3s var(--ease-out)}@keyframes perIn{from{opacity:0;transform:translateY(-4px)}}}
+.per-let-i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--hint);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.per-msg.let>span:nth-child(2){flex:1}
+.per-terug{flex:none;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:6px 11px;cursor:pointer;box-shadow:var(--shadow)}
 .per-leeg{display:flex;align-items:center;gap:16px;background:var(--surface);border:2px dashed var(--line);border-radius:var(--r-lg);padding:20px}
 .per-leeg-p{flex:none;width:72px;height:72px;border-radius:var(--r-md);background:var(--surface-2);color:var(--muted);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:30px}
 .per-leeg h2{font-size:21px;margin:0 0 2px}
@@ -463,6 +474,13 @@ td.f{font-weight:700;font-size:17px}
 .pill.bad{background:var(--bad-soft);color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){@keyframes dotPop{0%{transform:scale(.3)}60%{transform:scale(1.3)}}.dots i.just{animation:dotPop .45s cubic-bezier(.2,.8,.2,1)}}
 .linkbtn{background:none;border:0;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;align-self:flex-start;min-height:40px}
+/* Periodiek systeem bij de isotopen (leerlingen hebben geen BINAS) */
+.r3pt{margin:0 0 12px;text-align:center}
+.r3pt-paneel{margin-top:10px;text-align:left}
+.r3pt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:6px}
+.r3pt-grid{display:grid;grid-template-columns:repeat(18,34px);grid-template-rows:repeat(7,36px) 10px repeat(2,36px);gap:2px;width:max-content}
+.r3pt-c{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);border-radius:6px;font-family:var(--font-display);font-weight:800;font-size:14px;line-height:1;color:var(--ink)}
+.r3pt-c i{font-style:normal;font-family:var(--font-body);font-weight:700;font-size:10px;color:var(--muted);margin-bottom:2px}
 /* Volume en massa omrekenen */
 .story{font-size:18px;line-height:1.55;max-width:60ch}
 .calc-ask{font-weight:700;font-size:18px;line-height:1.4}
@@ -1038,8 +1056,8 @@ const TOPICS = {
   zout4:{klas:4,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['opzoek','Oplosbaarheid opzoeken','Eerst kies je de ionen, dan zoek je op in tabel 45A.'],['snel','Snel opzoeken','Alleen de tabel. En: welk zout is slecht oplosbaar?'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zout5:{klas:5,title:'Zouten: oplosbaarheid en vergelijkingen',goal:'Je zoekt op hoe een zout oplost (Binas 45A) en maakt oplos-, indamp- en neerslagvergelijkingen.',kind:'zout',tile:'AgCl',levels:[['tabel','Oplosbaarheid opzoeken','Zoek op in tabel 45A. Soms kies je eerst de ionen, soms zoek je welk zout slecht oplosbaar is.'],['oplos','Oplosvergelijkingen','Een zout lost op: zout(s) → ionen(aq).'],['indamp','Indampvergelijkingen','Je dampt een oplossing in: ionen(aq) → zout(s).'],['neerslag','Neerslagvergelijkingen','Twee oplossingen bij elkaar: wat slaat neer?']]},
   zbr5:{klas:5,title:'Zuur-basereacties opstellen',goal:'Je maakt reactievergelijkingen van zuur-basereacties: eerst de deeltjes, dan het zuur en de base (Binas 49), dan de vergelijking.',kind:'zbr',tile:'H3O^+',levels:[['deeltjes','Deeltjes in een oplossing','Welke deeltjes zitten er in een zure of basische oplossing?'],['zuurbase','Zuur en base aanwijzen','Twee oplossingen: noem de deeltjes en kies het zuur en de base.'],['reactie','Reactievergelijkingen','Alle stappen: deeltjes, zuur en base, en dan de vergelijking.']]},
-  iso:{klas:3,title:'Isotopen: protonen, neutronen en elektronen',goal:'Je leest uit het massagetal en het atoomnummer af hoeveel protonen, neutronen en elektronen een atoom heeft.',kind:'r3',tile:'¹⁴C',
-    levels:[['isonot','Met atoomnummer','Massagetal en atoomnummer staan erbij.'],['isonaam','Atoomnummer opzoeken','Alleen het massagetal staat erbij. Zoek het atoomnummer op in het periodiek systeem.']]},
+  iso:{klas:3,title:'Isotopen: protonen, neutronen en elektronen',goal:'Je leest uit het massagetal, het atoomnummer en de lading af hoeveel protonen, neutronen en elektronen een atoom of ion heeft.',kind:'r3',tile:'¹⁴C',
+    levels:[['isonot','Met atoomnummer','Massagetal en atoomnummer staan erbij.'],['isonaam','Atoomnummer opzoeken','Alleen het massagetal staat erbij. Zoek het atoomnummer op in het periodiek systeem.'],['isolad','Ionen met lading','Een ion heeft elektronen afgestaan of opgenomen. Hoeveel elektronen heeft het?']]},
   pct:{klas:3,title:'Massa- en volumepercentage',goal:'Je rekent uit hoeveel procent van een mengsel uit één stof bestaat, in massa of in volume.',kind:'calc',model:'pct',tile:'%',
     levels:[['massa','Massapercentage',1,'m%','Je krijgt de massa van beide stoffen. Bereken het massapercentage.'],['volume','Volumepercentage',2,'V%','Je krijgt het volume van beide stoffen. Bereken het volumepercentage.'],
       ['kiezen','Massa of volume?',3,'?','Door elkaar. Soms staan massa én volume erbij: kies zelf wat je nodig hebt.'],['terug','Terugrekenen',4,'g','Het percentage is gegeven. Bereken hoeveel gram of mL van een stof erin zit.']]},
@@ -1050,7 +1068,7 @@ const TOPICS = {
       ['kloppend','Kloppend maken','Kies de goede opzet, de soort ontleding, en maak de vergelijking kloppend.'],['zelf','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','dicht','mv','begr3','iso','pct','verbr','ontlr'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','iso','dicht','mv','begr3','pct','verbr','ontlr'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
@@ -1455,9 +1473,51 @@ function periodeOpSlot(p){ return PERIODE_TOEKOMST_OP_SLOT && p>periodeDocent; }
 function periodeNu(){ const k=S.settings.periode; return k && k.d===periodeDocent && k.p>=1 && k.p<=4 && !periodeOpSlot(k.p) ? k.p : periodeDocent; }
 function periodeKies(p){
   p=+p; if(!(p>=1&&p<=4)) return;
-  if(periodeOpSlot(p)){ periodeMelding=`Periode ${p} gaat open als je docent hem aanzet.`; }
-  else { periodeMelding=''; S.settings.periode={p,d:periodeDocent}; save(); }
-  if(S.screen.name==='home') render();
+  if(Date.now()-periodeSleepT<350) return;   // de klik die na het slepen volgt negeren
+  const oud=periodeNu();
+  if(periodeOpSlot(p)){
+    periodeMelding=`Periode ${p} gaat open als je docent hem aanzet.`;
+    if(S.screen.name==='home'){ render(); const k=document.querySelector(`.per[data-arg="${p}"]`); if(k && !reducedMotion()){ k.classList.add('wiebel'); } }
+    return;
+  }
+  periodeMelding=''; S.settings.periode={p,d:periodeDocent}; save();
+  if(S.screen.name!=='home') return;
+  render();
+  // De schuif glijdt van de oude naar de nieuwe periode
+  const d=document.querySelector('.per-duim');
+  if(d && oud!==p && !reducedMotion()){ d.style.transition='none'; d.style.setProperty('--i',oud-1); void d.offsetWidth; d.style.transition=''; d.style.setProperty('--i',p-1); }
+}
+// Slepen of vegen over de balk: de schuif volgt je vinger en klikt vast op de dichtstbijzijnde open periode
+let periodeSleep=null, periodeSleepT=0;
+function periodeSleepStart(e){
+  const rij=e.target.closest && e.target.closest('.per-rij'); if(!rij || e.button>0) return;
+  const d=rij.querySelector('.per-duim'); if(!d) return;
+  periodeSleep={rij,d,x0:e.clientX,i0:+getComputedStyle(d).getPropertyValue('--i')||0,bezig:false,id:e.pointerId};
+}
+function periodeSleepBeweeg(e){
+  const s=periodeSleep; if(!s || e.pointerId!==s.id) return;
+  const dx=e.clientX-s.x0;
+  if(!s.bezig){ if(Math.abs(dx)<8) return; s.bezig=true; s.rij.classList.add('sleept'); try{ s.rij.setPointerCapture(s.id); }catch(_){} }
+  const vak=s.rij.clientWidth/4, max=PERIODE_TOEKOMST_OP_SLOT?periodeDocent-1:3;
+  s.i=Math.max(0,Math.min(max+.25,s.i0+dx/vak));
+  s.d.style.setProperty('--i',s.i);
+}
+function periodeSleepEind(e){
+  const s=periodeSleep; periodeSleep=null; if(!s || !s.bezig) return;
+  s.rij.classList.remove('sleept'); periodeSleepT=0;
+  const max=PERIODE_TOEKOMST_OP_SLOT?periodeDocent-1:3, i=Math.max(0,Math.min(max,Math.round(s.i)));
+  const oud=periodeNu();
+  if(i+1===oud){ s.d.style.setProperty('--i',i); periodeSleepT=Date.now(); return; }
+  periodeMelding=''; S.settings.periode={p:i+1,d:periodeDocent}; save(); render();
+  const d=document.querySelector('.per-duim');
+  if(d && !reducedMotion()){ d.style.transition='none'; d.style.setProperty('--i',s.i); void d.offsetWidth; d.style.transition=''; d.style.setProperty('--i',i); }
+  periodeSleepT=Date.now();
+}
+if(typeof document!=='undefined'){
+  document.addEventListener('pointerdown',periodeSleepStart);
+  document.addEventListener('pointermove',periodeSleepBeweeg);
+  document.addEventListener('pointerup',periodeSleepEind);
+  document.addEventListener('pointercancel',()=>{ if(periodeSleep){ periodeSleep.rij.classList.remove('sleept'); periodeSleep.d.style.setProperty('--i',periodeNu()-1); } periodeSleep=null; });
 }
 function periodeKlas(k,p=periodeNu()){ const i=PERIODE_INHOUD[p]; return (i && i.klassen[k]) || []; }
 function periodeToets(t,p=periodeNu()){ const i=PERIODE_INHOUD[p]; return !!(i && i.toetsen.includes(t)); }
@@ -1472,13 +1532,15 @@ function periodeHaal(){
 }
 const SLOT_ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function vPeriodes(){
-  const nu=periodeNu();
+  const nu=periodeNu(), terug=nu<periodeDocent;
   const knop=p=>{
-    const slot=periodeOpSlot(p), sub=slot?SLOT_ICON:p===periodeDocent?'nu':p<periodeDocent?'herhalen':(PERIODE_INHOUD[p]?'kijken':'binnenkort');
-    return `<button class="per${p===nu?' on':''}${slot?' slot':''}${p===periodeDocent?' nu':''}" data-act="periode" data-arg="${p}" aria-pressed="${p===nu}"${slot?' aria-disabled="true"':''} aria-label="Periode ${p}${slot?', op slot':p===periodeDocent?', nu':''}"><span class="per-p">P${p}</span><span class="per-s">${sub}</span></button>`;
+    const slot=periodeOpSlot(p);
+    return `<button class="per${p===nu?' on':''}${slot?' slot':''}${p===periodeDocent?' nu':''}" data-act="periode" data-arg="${p}" aria-pressed="${p===nu}"${slot?' aria-disabled="true"':''} aria-label="Periode ${p}${slot?', op slot':p===periodeDocent?', huidige periode':''}"><span class="per-p">P${p}</span>${slot?`<span class="per-slot">${SLOT_ICON}</span>`:p===periodeDocent?'<span class="per-nu" aria-hidden="true"></span>':''}</button>`;
   };
-  return `<div class="per-blok"><div class="per-rij" role="group" aria-label="Kies een periode">${[1,2,3,4].map(knop).join('')}</div>
-    <p class="per-msg" aria-live="polite">${h(periodeMelding || (nu<periodeDocent?`Je herhaalt periode ${nu}. Periode ${periodeDocent} is nu.`:''))}</p></div>`;
+  const msg = periodeMelding ? `<p class="per-msg" aria-live="polite">${h(periodeMelding)}</p>`
+    : terug ? `<p class="per-msg let" aria-live="polite"><span class="per-let-i" aria-hidden="true">!</span><span>Let op: je oefent nu de stof van periode ${nu}, een vorige periode.</span><button class="per-terug" data-act="periode" data-arg="${periodeDocent}">Naar P${periodeDocent}</button></p>`
+    : '';
+  return `<div class="per-blok"><div class="per-rij${terug?' terug':''}" role="group" aria-label="Kies een periode"><span class="per-duim" style="--i:${nu-1}" aria-hidden="true"></span>${[1,2,3,4].map(knop).join('')}</div>${msg}</div>`;
 }
 // Geen onderwerpen in deze periode: een rustige melding in plaats van de klasknoppen
 function vPeriodeLeeg(p){
@@ -1500,7 +1562,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.a26a8d0c94.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.49a37b7cce.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.a26a8d0c94.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.2d0c5bdb7b.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
