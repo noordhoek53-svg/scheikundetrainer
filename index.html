@@ -592,6 +592,10 @@ td.f{font-weight:700;font-size:17px}
 .lvl-group{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .lvl-group .section-h{margin:0}
 .mat .gopts{margin-top:4px}
+/* "Zo zit het" bij elk onderwerp */
+.zzh{margin-top:16px}
+.zzh-vb{text-align:center;font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.25;margin:2px 0 4px;color:var(--ink)}
+.zzh-pijl{color:var(--muted);font-weight:700;margin:0 4px}
 /* Voortgang bekijken */
 .reset[aria-current="page"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45)}
 .pg,.pg-sum{gap:12px}
@@ -1072,6 +1076,109 @@ const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['on
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 /* =========================================================
+   "ZO ZIT HET": korte uitleg onder de oefenkeuzes van elk onderwerp (3-12-2026, op verzoek van Devin).
+   De rekenonderwerpen hebben al "Zo reken je" en de r3-onderwerpen (isotopen, verbranding, ontleding) hebben hun eigen blok.
+   Vakinhoud nagekeken op de stoffenlijsten en tabellen in de app (Binas 45A, 49).
+   ========================================================= */
+function zzhVb(html){ return `<div class="zzh-vb">${html}</div>`; }
+function zzhP(html){ return `<p class="help">${html}</p>`; }
+const ZZH_REACTIE = ()=>[
+  zzhP('Bij een reactie verdwijnen er geen atomen en komen er geen bij. Links en rechts van de pijl staan dus evenveel atomen van elke soort.'),
+  zzhP('Je zet alleen <b>coëfficiënten</b> (getallen) vóór de formules. De formules zelf verander je nooit: van H₂O maak je geen H₂O₂, want dat is een andere stof. Een 1 schrijf je niet op.')
+];
+const ZO_ZIT_HET = {
+  elem:()=>[
+    zzhVb(`Fe <span class="zzh-pijl">=</span> ijzer`),
+    zzhP('Elk element heeft een symbool van één of twee letters. De eerste letter is altijd een hoofdletter, de tweede een kleine letter. Co is kobalt, maar CO is koolstofmono-oxide: een stof met twee atoomsoorten.'),
+    zzhP('Veel symbolen komen uit het Latijn. Fe (ferrum) is ijzer, Cu (cuprum) is koper, Ag (argentum) is zilver, Au (aurum) is goud, Pb (plumbum) is lood, Sn (stannum) is tin en Hg (hydrargyrum) is kwik.')
+  ],
+  fasen:()=>[
+    zzhP('Er zijn drie fasen: <b>vast</b>, <b>vloeibaar</b> en <b>gas</b>.'),
+    zzhP('<b>Smelten</b>: vast → vloeibaar<br><b>Stollen</b>: vloeibaar → vast<br><b>Verdampen</b>: vloeibaar → gas<br><b>Condenseren</b>: gas → vloeibaar<br><b>Sublimeren</b>: vast → gas<br><b>Rijpen</b> (desublimeren): gas → vast'),
+    zzhP('Water smelt en stolt bij 0 °C (smeltpunt) en kookt bij 100 °C (kookpunt, bij normale luchtdruk). Het smeltpunt en het stolpunt zijn dezelfde temperatuur.')
+  ],
+  atoom:()=>[
+    zzhP('Een molecuul bestaat uit atomen. Een atoom heeft een kern met <b>protonen</b> (positief) en <b>neutronen</b> (geen lading). Om de kern bewegen de <b>elektronen</b> (negatief).'),
+    zzhP('Een atoom is neutraal: het heeft evenveel elektronen als protonen.'),
+    zzhP('Protonen en neutronen bestaan uit quarks. Een proton is uud: 2 upquarks (+⅔) en 1 downquark (−⅓), samen +1. Een neutron is udd: samen 0. Quarks en elektronen zijn elementaire deeltjes.')
+  ],
+  e118:()=>[
+    zzhP('Het periodiek systeem staat op volgorde van <b>atoomnummer</b>: het aantal protonen in de kern. Het begint bij 1 (waterstof, H) en loopt tot 118 (oganesson, Og).'),
+    zzhP('Een rij heet een <b>periode</b>, een kolom heet een <b>groep</b>. Elementen in dezelfde groep lijken in hun eigenschappen op elkaar.'),
+    zzhP('Een symbool begint altijd met een hoofdletter. Een tweede letter is altijd een kleine letter.')
+  ],
+  reac1:()=>[
+    zzhVb(`2&nbsp;H₂ + O₂ <span class="zzh-pijl">→</span> 2&nbsp;H₂O`),
+    ...ZZH_REACTIE(),
+    zzhP('Controleer: links 2 × 2 = 4 H en 2 O, rechts 2 × 2 = 4 H en 2 × 1 = 2 O. Het klopt.')
+  ],
+  reac3:()=>[
+    zzhVb(`4&nbsp;Fe + 3&nbsp;O₂ <span class="zzh-pijl">→</span> 2&nbsp;Fe₂O₃`),
+    ...ZZH_REACTIE(),
+    zzhP('Een coëfficiënt geldt voor de hele formule. In 2 Fe₂O₃ zitten 2 × 2 = 4 Fe en 2 × 3 = 6 O.'),
+    zzhP('Een index achter haakjes geldt voor alles tussen de haakjes. Ca(OH)₂ bevat 1 Ca, 2 O en 2 H.'),
+    zzhP('Tip: begin met een atoomsoort die maar in één formule links en één formule rechts staat. Doe atomen die als element voorkomen, zoals O₂ of Fe, als laatste.')
+  ],
+  ontl:()=>[
+    zzhVb(`water <span class="zzh-pijl">=</span> H₂O`),
+    zzhP('Een <b>ontleedbare stof</b> bestaat uit moleculen met twee of meer atoomsoorten. Je kunt hem ontleden in andere stoffen.'),
+    zzhP('De formule vertelt welke atomen er in één molecuul zitten. Het kleine getal (de index) hoort bij het atoom ervoor. H₂O: 2 H en 1 O. CO₂: 1 C en 2 O.')
+  ],
+  niet:()=>[
+    zzhVb(`H₂ O₂ F₂ Br₂ I₂ N₂ Cl₂`),
+    zzhP('Een <b>niet-ontleedbare stof</b> bestaat uit één atoomsoort. Bij de meeste is de stofformule gewoon het symbool: ijzer is Fe, koper is Cu, helium is He.'),
+    zzhP('Zeven stoffen bestaan uit moleculen van twee atomen: de <b>HOFBrINCl</b>-stoffen. Waterstof H₂, zuurstof O₂, fluor F₂, broom Br₂, jood I₂, stikstof N₂ en chloor Cl₂.')
+  ],
+  mix3:()=>[
+    zzhP('<b>Ontleedbaar</b>: de stof bestaat uit twee of meer atoomsoorten, zoals water H₂O en koolstofdioxide CO₂.'),
+    zzhP('<b>Niet-ontleedbaar</b>: de stof bestaat uit één atoomsoort, zoals ijzer Fe en zuurstof O₂.'),
+    zzhP('Denk aan de HOFBrINCl-stoffen: H₂, O₂, F₂, Br₂, I₂, N₂ en Cl₂ bestaan uit moleculen van twee atomen.')
+  ],
+  sys:()=>[
+    zzhVb(`N₂O₄ <span class="zzh-pijl">=</span> distikstoftetraoxide`),
+    zzhP('<b>mono</b> 1 · <b>di</b> 2 · <b>tri</b> 3 · <b>tetra</b> 4 · <b>penta</b> 5 · <b>hexa</b> 6'),
+    zzhP('Het tweede element krijgt de uitgang <b>-ide</b>: oxide (O), chloride (Cl), sulfide (S), fluoride (F), bromide (Br), jodide (I).'),
+    zzhP('Mono zet je niet voor het eerste element. CO heet koolstofmono-oxide, niet monokoolstofmono-oxide.')
+  ],
+  begr1:()=>[
+    zzhP('Je oefent twee kanten op: wat betekent een begrip, en welk begrip hoort bij een omschrijving? Lees na een fout de uitleg goed.'),
+    zzhP('Tip: zeg de betekenis eerst in je eigen woorden voordat je een antwoord kiest.')
+  ],
+  ion4:()=>ZZH_ION(), ion5:()=>ZZH_ION(),
+  zb5:()=>[
+    zzhP('Een <b>zuur</b> staat een H⁺ af. Een <b>base</b> neemt een H⁺ op.'),
+    zzhP('Sterke zuren, zoals zwavelzuur H₂SO₄, salpeterzuur HNO₃ en waterstofchloride HCl, splitsen in water helemaal. Zwakke zuren, zoals ethaanzuur CH₃COOH, maar voor een klein deel.'),
+    zzhP('Koolzuur schrijf je als CO₂ + H₂O en zwaveligzuur als SO₂ + H₂O. -ig- betekent één O minder: zwavelzuur H₂SO₄, zwaveligzuur H₂SO₃.'),
+    zzhP('Basen: OH⁻ en O²⁻ zijn sterk. NH₃, CO₃²⁻ en HCO₃⁻ zijn zwak.')
+  ],
+  zout4:()=>ZZH_ZOUT(), zout5:()=>ZZH_ZOUT(),
+  zbr5:()=>[
+    zzhVb(`H₃O⁺ + OH⁻ <span class="zzh-pijl">→</span> 2&nbsp;H₂O`),
+    zzhP('Bij een zuur-basereactie geeft het zuur een H⁺ aan de base.'),
+    zzhP('Een sterk zuur is in water helemaal gesplitst: in de oplossing zit H₃O⁺. Van een zwak zuur zitten er vooral moleculen in de oplossing, en die schrijf je op: CH₃COOH + OH⁻ → CH₃COO⁻ + H₂O.'),
+    zzhP('Of een deeltje een zuur of een base is, en hoe sterk, zoek je op in Binas tabel 49. Ionen die niet meedoen, zoals Na⁺ en Cl⁻, zijn tribune-ionen. Die schrijf je niet in de vergelijking.')
+  ],
+  begr3:()=>ZO_ZIT_HET.begr1()
+};
+function ZZH_ION(){ return [
+  zzhVb(`${fmt('Fe^3+')} <span class="zzh-pijl">=</span> ijzer(III)ion`),
+  zzhP('Een <b>ion</b> is een deeltje met een lading. Een metaalatoom staat elektronen af en wordt een <b>positief</b> ion. Een niet-metaalatoom neemt elektronen op en wordt een <b>negatief</b> ion.'),
+  zzhP('De lading staat rechtsboven: eerst het getal, dan het teken. Bij lading 1 schrijf je geen 1: Na⁺, Ca²⁺, Cl⁻.'),
+  zzhP('Kan een metaal meer ladingen hebben, dan staat de lading als Romeins cijfer in de naam: ijzer(II)ion Fe²⁺, ijzer(III)ion Fe³⁺.'),
+  zzhP('Een negatief ion van één atoom eindigt op <b>-ide</b>: chloride-ion Cl⁻, oxide-ion O²⁻. Samengestelde ionen zijn een groep atomen met samen één lading, zoals sulfaat-ion SO₄²⁻ en ammoniumion NH₄⁺. -aat heeft één O meer dan -iet: nitraat NO₃⁻, nitriet NO₂⁻.')
+]; }
+function ZZH_ZOUT(){ return [
+  zzhVb(`CaCl₂(s) <span class="zzh-pijl">→</span> Ca²⁺(aq) + 2&nbsp;Cl⁻(aq)`),
+  zzhP('Een <b>zout</b> bestaat uit positieve en negatieve ionen. In de formule staan geen ladingen, en samen is de lading 0: CaCl₂ is Ca²⁺ met 2 Cl⁻.'),
+  zzhP('Of een zout oplost, zoek je op in Binas tabel 45A: g = goed, m = matig, s = slecht oplosbaar, r = reageert met water.'),
+  zzhP('<b>Oplossen</b>: zout(s) → ionen(aq). <b>Indampen</b>: ionen(aq) → zout(s). <b>Neerslag</b>: alleen de ionen die samen een slecht oplosbaar zout vormen, bijvoorbeeld Ag⁺(aq) + Cl⁻(aq) → AgCl(s). De andere ionen zijn tribune-ionen.')
+]; }
+// Het blok onder de oefenkeuzes. Leeg als het onderwerp al een eigen uitlegblok heeft.
+function vZoZitHet(t){
+  const f=ZO_ZIT_HET[t]; if(!f) return '';
+  return `<div class="panel calc-help zzh"><h2 class="section-h">Zo zit het</h2>${f().join('')}</div>`;
+}
+/* =========================================================
    HULPFUNCTIES
    ========================================================= */
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
@@ -1411,7 +1518,7 @@ function vTopicHead(t){ const T=TOPICS[t]; return `${backBtn('Oefenmenu','menu',
 function vTopic(t){
   // Pas hier opzoeken (niet alle functies tegelijk): elk onderdeel staat in een eigen deel dat pas laadt als het nodig is
   const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu,r3:()=>vR3Menu}[T.kind]();
-  return v(t)+'</div></div>';
+  return v(t)+(T.kind==='r3'||T.kind==='calc'?'':vZoZitHet(t))+'</div></div>';
 }
 function vSettings(t){
   const T=TOPICS[t], st=settingsOf(t);
