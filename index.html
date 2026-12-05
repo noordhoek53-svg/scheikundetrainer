@@ -400,6 +400,16 @@ sup.lad{font-size:.68em;line-height:0;vertical-align:.52em;margin-left:.04em;let
 .ion-typ code,.tablebox code{font-family:var(--font-body);font-weight:700;background:var(--surface-2);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .ivb{display:inline-block;margin-right:14px;white-space:nowrap}
 .note-box code{background:var(--surface)}
+/* Boekverwijzing (voorbeeld 5-12): geen emoji, eigen lijnicoon in de stijl van de andere iconen */
+.bk{display:inline-flex;align-items:center;gap:4px;flex:none;font-family:var(--font-display);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--green);border:1.5px solid var(--green-soft);background:var(--surface);border-radius:8px;padding:2px 7px 2px 6px;line-height:1.3;white-space:nowrap}
+.bk-ic{width:14px;height:14px;flex:none}
+.card .bk{align-self:flex-start;margin-top:6px}
+.qhead .prog-wrap{display:flex;align-items:center;gap:8px}
+.bk-terug{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:15px;color:var(--ink)}
+.bk-terug .bk-ic{width:18px;height:18px;margin-top:2px;color:var(--green)}
+.bk-terug b{font-weight:700;margin-right:2px}
+.bk-sub{display:block;color:var(--muted);font-size:14px}
+.bk-en{font-family:var(--font-body);font-weight:400;color:var(--muted)}
 /* Tabellen */
 .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:16px}
@@ -1080,9 +1090,34 @@ const TOPICS = {
       ['kloppend','Kloppend maken','Kies de goede opzet, de soort ontleding, en maak de vergelijking kloppend.'],['zelf','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['ontl','niet','mix3','sys','reac3','iso','mm','dicht','mv','begr3','pct','verbr','ontlr'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
+
+/* ---------- Boekverwijzing Chemie Overal 3 vwo (voorbeeld, 5-12) ----------
+   Per onderwerp de paragraaf; per niveau eventueel een eigen kopje en bladzijde (gecontroleerd in de boektekst). */
+const BOEK = {
+  dicht:{par:'1.1', titel:'Stofeigenschappen', kop:'Dichtheid', ook:{par:'4.4', titel:'Overmaat en ondermaat'}},
+  ontl: {par:'2.3', titel:'Formuletaal', kop:'Formules van belangrijke stoffen'},
+  niet: {par:'2.3', titel:'Formuletaal', kop:'Niet-ontleedbare stoffen'},
+  mix3: {par:'2.3', titel:'Formuletaal', kop:'Ontleedbare en niet-ontleedbare stoffen'},
+  sys:  {par:'2.3', titel:'Formuletaal', kop:'Systematische naamgeving'},
+  mm:   {par:'2.3', titel:'Formuletaal', blz:54, kop:'Atoommassa en molecuulmassa',
+         niv:{perc:{kop:'Massapercentage van een atoomsoort', blz:55}}},
+  iso:  {par:'2.4', titel:'Atoombouw', kop:'Isotopen'},
+  reac3:{par:'3.2', titel:'Reactievergelijkingen', blz:80, kop:'Kloppend maken'},
+  opst: {par:'3.2', titel:'Reactievergelijkingen', blz:82, kop:'Zelf opstellen'},
+  mv:   {par:'3.3', titel:'Massaverhoudingen', blz:85, kop:'Rekenen met massaverhoudingen', ook:{par:'4.4', titel:'Overmaat en ondermaat'},
+         niv:{overmaat:{par:'4.4', titel:'Overmaat en ondermaat', kop:'Rekenen met overmaat en ondermaat', blz:116, ook:null},
+              afleiden:{kop:'Massaverhouding afleiden'}}},
+  verbr:{par:'4.1', titel:'Verbranding', kop:'Volledige en onvolledige verbranding'},
+  ontlr:{par:'4.2', titel:'Ontleding', kop:'Thermolyse, elektrolyse en fotolyse'},
+  pct:  {par:'5.4', titel:'Oplossingen', kop:'Percentage stof in een mengsel'}
+};
+const BOEK_IC = '<svg class="bk-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.2C6.6 3.2 4.6 2.8 2 3v9.3c2.6-.2 4.6.2 6 1.2 1.4-1 3.4-1.4 6-1.2V3c-2.6-.2-4.6.2-6 1.2zM8 4.2v9.3"/></svg>';
+function boekLabel(t,niv){ let b=BOEK[t]; if(b&&b.niv&&b.niv[niv]) b=Object.assign({},b,b.niv[niv]); return b?`<span class="bk" title="Chemie Overal 3 vwo, paragraaf ${b.par}${b.ook?' en '+b.ook.par:''}">${BOEK_IC}<span class="vh">Boek, paragraaf </span>§${b.par}${b.ook?` <span class="bk-en">en</span> §${b.ook.par}`:''}</span>`:''; }
+function leesTerug(t,niv){ const b=BOEK[t]; if(!b) return ''; const n=Object.assign({},b,(b.niv&&b.niv[niv])||{});
+  return `<p class="bk-terug">${BOEK_IC}<span><b>Lees terug</b> §${n.par} ${n.titel}${n.ook?` en §${n.ook.par} ${n.ook.titel}`:''}<span class="bk-sub">${n.kop}</span></span></p>`; }
 /* =========================================================
    "ZO ZIT HET": korte uitleg onder de oefenkeuzes van elk onderwerp (3-12-2026, op verzoek van Devin).
    De rekenonderwerpen hebben al "Zo reken je" en de r3-onderwerpen (isotopen, verbranding, ontleding) hebben hun eigen blok.
@@ -1578,7 +1613,7 @@ const PERIODE3_KLAS3=['pct','verbr','ontlr'];   // nieuw in periode 3
 const PERIODE_INHOUD={
   1:{klassen:{3:['ontl','niet','mix3','sys']}, toetsen:[]},   // P1: alleen klas 3, ontleedbare stoffen t/m systematische naamgeving
   2:{klassen:{...KLAS, 3:KLAS[3].filter(t=>!PERIODE3_KLAS3.includes(t))}, toetsen:['ot1','tp2']},   // P2: alles van vóór periode 3 (klas 3 neemt de P1-stof mee)
-  3:{klassen:{3:PERIODE3_KLAS3.concat(['reac3'])}, toetsen:[]},   // P3 (testontwerp 3-12): klas 3 percentages, verbranding, ontleding + kloppend maken
+  3:{klassen:{3:['reac3','verbr','ontlr','pct']}, toetsen:[]},   // P3 (testontwerp 3-12): klas 3 percentages, verbranding, ontleding + kloppend maken
   4:null
 };
 const PERIODE_DKEY='stoftrainer-lesperiode';      // laatst bekende keuze van de docent (voor als de server even niet antwoordt)
@@ -1678,7 +1713,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.cdb7326e7a.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.9479d5cbdb.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.140800ea93.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.f21a8ec0c1.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.b8b7062b2b.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -1990,7 +2025,7 @@ function ptKey(e){
 function vMenu(k){
   return `${backBtn('Klassen','home')}
   <h1 class="title-l">${KLAS_NAME[k]}</h1>
-  <div class="cards">${periodeKlas(k).map(t=>`<button class="card" data-act="topic" data-arg="${t}">${tileHTML(t)}<span class="body"><h3>${h(TOPICS[t].title)}</h3><p>${h(TOPICS[t].goal)}</p></span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
+  <div class="cards">${periodeKlas(k).map(t=>`<button class="card" data-act="topic" data-arg="${t}">${tileHTML(t)}<span class="body"><h3>${h(TOPICS[t].title)}</h3><p>${h(TOPICS[t].goal)}</p>${boekLabel(t)}</span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
 }
 
 /* ---------- Voortgang bekijken ----------
