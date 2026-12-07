@@ -153,8 +153,8 @@ const TOETS3 = { vragen: 11, maxPerBatch: 2 };   // zelftest TP2 3e klas, zelfde
 const KLASSEN = {
   "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1"],
   "3": ["ontl", "niet", "sys", "reac3", "iso", "dicht", "mv", "begr3", "pct", "verbr", "ontlr", "mm", "opst"],   // mm: molecuulmassa, opst: reactievergelijkingen opstellen (P2, 3-12-2026, nieuwe sleutels); iso: periode 2 (3-12-2026); pct, verbr, ontlr: periode 3 (testontwerp 3-12-2026), alleen nieuwe sleutels
-  "4": ["ion4", "zout4"],   // sinds 29-11-2026: ionen (klas 4 en 5); sinds 30-11-2026: zouten. Alleen nieuwe sleutels, bestaande tellers veranderen niet.
-  "5": ["ion5", "zb5", "zout5", "zbr5"]   // sinds 30-11-2026: zuur-basereacties (zbr5)
+  "4": ["ion4", "zout4", "kws4", "ener4", "snel4"],   // sinds 29-11-2026: ionen (klas 4 en 5); sinds 30-11-2026: zouten. Alleen nieuwe sleutels, bestaande tellers veranderen niet.
+  "5": ["ion5", "zb5", "zout5", "zbr5", "redox5", "half5", "elys5", "cel5"]   // sinds 30-11-2026: zuur-basereacties (zbr5); sinds 7-12-2026: periode 3 bovenbouw (kws4 ener4 snel4 / redox5 half5 elys5 cel5)
 };
 const KLASNRS = Object.keys(KLASSEN);
 const ONDERWERPEN = Object.values(KLASSEN).flat();
@@ -476,16 +476,22 @@ async function login(req, res, body) {
 
 // ---- Beheer (admin.html): collega's toevoegen, klassen kiezen, wachtwoord, verwijderen ----
 async function beheerLijst(res, melding) {
-  const [ruw, uit] = await redis([["HGETALL", K.docenten], ["GET", K.codeUit]]);
+  const [ruw, uit, lp] = await redis([["HGETALL", K.docenten], ["GET", K.codeUit], ["GET", K.lesperiode]]);
   const docenten = Object.entries(hashNaarObject(ruw)).map(([g, j]) => { const d = leesDocent(j); return d ? { gebruiker: g, klassen: d.k, t: getal(d.t) } : null; })
     .filter(Boolean).sort((x, y) => x.gebruiker.localeCompare(y.gebruiker));
-  return stuur(res, 200, { ok: true, ...melding, docenten, klassen: KLASNRS, codeIngesteld: !!process.env.DOCENTCODE, codeAan: !!process.env.DOCENTCODE && !uit });
+  return stuur(res, 200, { ok: true, ...melding, docenten, klassen: KLASNRS, codeIngesteld: !!process.env.DOCENTCODE, codeAan: !!process.env.DOCENTCODE && !uit, lesperiode: lesperiodeVan(lp) });
 }
 async function beheer(req, res, body) {
   const wie = await docentToegang(req, res, { alleenAdmin: true });
   if (!wie) return;
   const actie = body.actie;
   if (actie === "lijst") return beheerLijst(res);
+  if (actie === "lesperiode") {   // sinds 7-12-2026: alleen de beheerder zet de lesperiode voor de hele app om
+    const p = Number(body.periode);
+    if (!Number.isInteger(p) || p < 1 || p > LESPERIODE.max) return stuur(res, 400, { fout: "Kies periode 1 tot en met 4." });
+    await redis([["SET", K.lesperiode, String(p)]]);
+    return beheerLijst(res, { gedaan: "lesperiode" });
+  }
   if (actie === "code") {
     await redis([body.aan ? ["DEL", K.codeUit] : ["SET", K.codeUit, "1"]]);
     return beheerLijst(res);
@@ -695,9 +701,9 @@ export default async function handler(req, res) {
         ]);
         return stuur(res, 200, { ok: true, opgeslagen: true, naam, t: nu });
       }
-      // Lesperiode voor de hele app (P1 t/m P4): elke ingelogde docent kan hem omzetten
+      // Lesperiode voor de hele app (P1 t/m P4): sinds 7-12-2026 alleen de beheerder (Devin)
       if (body.soort === "lesperiode") {
-        const wie = await docentToegang(req, res);
+        const wie = await docentToegang(req, res, { alleenAdmin: true });
         if (!wie) return;
         const p = Number(body.periode);
         if (!Number.isInteger(p) || p < 1 || p > LESPERIODE.max) return stuur(res, 400, { ok: false, fout: "Kies periode 1 tot en met 4." });

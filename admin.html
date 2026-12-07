@@ -258,6 +258,14 @@ async function verwijder(g){
   if(getoond&&getoond.gebruiker===g) getoond=null;
   render(false);
 }
+let lpNaar=null;
+async function zetLesperiode(p){
+  if(L&&L.lesperiode===p) return;
+  lpNaar=p;
+  const res=await actie({actie:'lesperiode',periode:p},'lesperiode');
+  rijFout.lesperiode = res&&res.fout ? res.fout : null;
+  lpNaar=null; render(false);
+}
 async function zetCode(aan){
   const res=await actie({actie:'code',aan},'code');
   if(res&&res.fout) rijFout.code=res.fout; else rijFout.code=null;
@@ -327,11 +335,19 @@ function vBeheer(){
     <p class="muted">${L.codeAan?'Met de oude gedeelde docentcode ziet iedereen alle klassen. Zet hem uit zodra al je collega\'s een eigen login hebben.':'Alleen eigen logins werken nog op de docentenpagina.'}</p>
     ${rijFout.code?`<div class="err" role="alert"><strong>${h(rijFout.code)}</strong></div>`:''}
   </div>`;
+  const lpv=L.lesperiode>=1&&L.lesperiode<=4?L.lesperiode:null;
+  const lp = !lpv ? '' : `<h2 class="section-h">Lesperiode in de app</h2>
+  <div class="panel">
+    <div class="schakel">${[1,2,3,4].map(p=>`<button class="btn sm${p===lpv?'':' ghost'}" type="button" data-act="lesperiode" data-arg="${p}" aria-pressed="${p===lpv}"${bezig==='lesperiode'?' disabled':''}>${bezig==='lesperiode'&&lpNaar===p?'Bezig…':'P'+p}</button>`).join('')}</div>
+    <p class="muted">Leerlingen zien periode ${lpv} als ze de app openen (binnen een minuut na het omzetten). Eerdere periodes kunnen ze herhalen, latere zitten op slot. Alleen jij als beheerder kunt dit omzetten; collega's zien op de docentenpagina welke periode openstaat.</p>
+    ${rijFout.lesperiode?`<div class="err" role="alert"><strong>${h(rijFout.lesperiode)}</strong></div>`:''}
+  </div>`;
   return `<a class="back" href="docent">${ICON.back}Naar de docentenpagina</a>
   <div style="display:flex;flex-direction:column;gap:6px"><h1 class="title-l">Collega's beheren</h1>
     <p class="muted">Ingelogd als <b>${h(naam||'beheerder')}</b>. <button class="linkbtn" type="button" data-act="uitlog">Uitloggen</button></p></div>
   <p class="lead">Geef elke collega een eigen login. Per collega kies je welke klassen hij of zij op de docentenpagina ziet.</p>
   ${vGetoond()}
+  ${lp}
   <h2 class="section-h">Collega toevoegen</h2>
   <form class="panel form" data-form="nieuw" autocomplete="off">
     <label class="fld" for="ngebruiker">Gebruikersnaam<input id="ngebruiker" maxlength="30" autocapitalize="none" spellcheck="false" placeholder="bijvoorbeeld jansen" value="${h(nieuw.gebruiker)}" autocomplete="off"><small>Kleine letters, cijfers, punt of streepje. Gebruik geen volledige naam.</small></label>
@@ -384,6 +400,7 @@ document.addEventListener('click',e=>{
   if(a==='codeVraag'){ vraag={g:'code'}; return render(false); }
   if(a==='codeJa') return zetCode(false);
   if(a==='codeAan') return zetCode(true);
+  if(a==='lesperiode') return zetLesperiode(+g);
   if(a==='verberg'){ getoond=null; return render(false); }
   if(a==='kopieer'&&getoond){
     const t=`Docentenpagina: ${location.origin}/docent\nGebruikersnaam: ${getoond.gebruiker}\nWachtwoord: ${getoond.wachtwoord}`;

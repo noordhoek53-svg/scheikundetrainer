@@ -995,6 +995,44 @@ html:has(.hc-rood){overflow:hidden}
 /* Zuur-basereacties (klas 5): het zuur en de base aanwijzen */
 .zbr-l{margin:12px 0 6px;font-weight:700}
 .zbr-l span{font-weight:400;color:var(--muted)}
+/* Bovenbouw periode 3 (4 en 5 vwo): structuurformules, energiediagrammen, grafieken, cellen, halfreacties */
+.kwbox,.bbfig{display:flex;justify-content:safe center;margin:6px 0 14px;padding:10px 4px;border-radius:var(--r-md);background:var(--bg);overflow-x:auto;color:var(--ink)}
+.kwsvg{min-width:min(100%,260px)}
+.kwsvg text,.ensvg text,.snsvg text,.celsvg text{font-family:var(--font-body)}
+.kwopt{display:flex;justify-content:safe center;width:100%;overflow-x:auto;color:var(--ink)}
+.kwopt .kwsvg{max-height:170px;width:auto}
+.opts.long .opt .t:has(.kwopt),.opts.long .opt .t:has(.enopt){width:100%}
+.enopt{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
+.enopt b{font-family:var(--font-display);font-size:20px}
+.enopt .ensvg{max-width:220px}
+.bbnm{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.01em}
+.bbvraagnaam{margin:4px 0 14px;padding:14px;border-radius:var(--r-md);background:var(--bg);text-align:center;font-family:var(--font-display);font-weight:800;font-size:26px;word-break:break-word}
+.bbnaam{font-size:22px;word-break:break-all}
+.bbtegel{font-size:17px;min-width:44px;padding:4px 10px}
+.bbeq{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-family:var(--font-display);font-weight:700}
+.bbt{white-space:nowrap}
+.bbt .zc{margin-right:3px}
+.bbhalf{display:flex;min-height:0;padding:8px 10px;font-size:19px;border-style:solid;border-width:1px}
+.opt .bbhalf{border:0;background:none;padding:0;font-size:18px}
+.bbhalfjes{display:grid;gap:4px;margin:4px 0 12px}
+.bbvak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;margin:8px 0 12px;padding:14px 10px;border-radius:var(--r-md);background:var(--bg);font-family:var(--font-display);font-weight:700;font-size:21px}
+.bbvak .zo{font-size:22px}
+.bbvt{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.bbvak input.coef{width:44px;height:48px;font-size:22px;text-align:center}
+.bbvak.klaar input.coef{opacity:.8}
+.bbgetal .gfield{flex-wrap:wrap;margin-bottom:10px}
+.bbgetal .gl{font-size:18px;min-width:84px;white-space:normal}
+.bbgetal input{width:112px;font-size:22px}
+.bbgetal .gu{font-size:17px}
+.snknoppen{display:grid;gap:10px;margin:4px 0 14px}
+.snrij{display:grid;gap:4px}
+.snlab{font-weight:700;font-size:15px;color:var(--muted)}
+.snseg{display:flex;gap:4px;padding:4px;border-radius:var(--r-md);background:var(--surface-2)}
+.snknop{flex:1;min-height:46px;padding:4px 6px;border:0;border-radius:calc(var(--r-md) - 4px);background:transparent;color:var(--ink);font-family:var(--font-display);font-weight:700;font-size:16px;cursor:pointer}
+.snknop.on{background:var(--green);color:var(--green-ink)}
+.snknop:disabled{cursor:default}
+.bbvak input.coef.vast{border-color:var(--green);background:var(--green-soft)}
+.bbf{display:inline}
 </style>
 </head>
 <body>
@@ -1102,9 +1140,23 @@ const TOPICS = {
   ontlr:{klas:3,title:'Ontledingsreacties',goal:'Je herkent thermolyse, elektrolyse en fotolyse, en je maakt ontledingsreacties kloppend. Vóór de pijl staat altijd maar één stof.',kind:'r3',tile:'2H2O',
     levels:[['soorten','Thermolyse, elektrolyse of fotolyse','Herken de soort ontleding: warmte, stroom of licht.'],['herkennen','Is het een ontleding?','Kijk naar de vergelijking: staat er maar één stof vóór de pijl?'],
       ['kloppend','Kloppend maken','Kies de goede opzet, de soort ontleding, en maak de vergelijking kloppend.'],['zelf','Zelf opstellen','Maak de hele reactievergelijking met tegels, met toestanden.']]},
+  kws4:{klas:4,title:'Naamgeving koolstofverbindingen',goal:'Je geeft de systematische naam bij een structuurformule, en andersom: van onvertakte ketens tot karakteristieke groepen.',kind:'r3',delen:['bovenbouw'],tile:'C4H10',
+    levels:[['kwlin','Onvertakte ketens','Alkanen, alkenen en alkynen van meth tot dec (1 tot en met 10 C-atomen).'],['kwvert','Vertakte ketens','Takken (methyl, ethyl): de langste keten en de laagste plaatsnummers.'],['kwhalo','Halogeenverbindingen','Fluor, chloor, broom en jood als voorvoegsel.'],['kwol','Alcoholen','De OH-groep: achtervoegsel -ol, zoals ethanol en propaan-2-ol.'],['kwamine','Aminen','De NH₂-groep: achtervoegsel -amine, zoals methaanamine.'],['kwzuur','Carbonzuren','De COOH-groep: achtervoegsel -zuur, zoals ethaanzuur. Het C-atoom van COOH is nummer 1.'],['kwalon','Aldehyden en ketonen','C=O aan het eind (-al, zoals ethanal) of in de keten (-on, zoals butanon).'],['kwkar','Karakteristieke groepen door elkaar','Alcoholen, aminen, carbonzuren, aldehyden en ketonen gemengd.'],['kwmix','Meesterproef','Alles door elkaar, ook met meer takken en groepen.']]},
+  ener4:{klas:4,title:'Energiediagrammen en reactiewarmte',goal:'Je leest energiediagrammen en rekent de reactiewarmte uit met vormingswarmtes uit BINAS tabel 57.',kind:'r3',delen:['bovenbouw'],tile:'ΔE',
+    levels:[['endiag','Energiediagrammen lezen','Exotherm of endotherm, activeringsenergie, reactiewarmte en de katalysator.'],['vwrm','Reactiewarmte stap voor stap','Zoek de vormingswarmtes op en reken ΔE uit.'],['vwrm2','Reactiewarmte zelf','Moeilijkere reacties met coëfficiënten. Kies daarna het goede energiediagram.']]},
+  snel4:{klas:4,title:'Reactiesnelheid',goal:'Je kent de vijf factoren voor de reactiesnelheid, legt ze uit met botsende deeltjes en werkt met concentratie-tijdgrafieken.',kind:'r3',delen:['bovenbouw'],tile:'v',
+    levels:[['snfact','De vijf factoren','Soort stof, temperatuur, concentratie, verdelingsgraad en katalysator, met het botsende-deeltjesmodel.'],['sngraf','Grafieken lezen','Welke lijn hoort bij welke proef? Waar is de snelheid het grootst?'],['snlab','Grafieken maken','Zet de schakelaars goed en maak zelf de lijn van proef 2.'],['sneng','Snelheid en energiediagram','Wat doen temperatuur en katalysator in het energiediagram?']]},
+  redox5:{klas:5,title:'Redoxreacties opstellen',goal:'Je stelt redoxreacties op: deeltjes, sterkste oxidator en reductor (BINAS 48), halfreacties en de totaalreactie.',kind:'r3',delen:['bovenbouw'],tile:'e^-',
+    levels:[['rdeelt','Deeltjes in een mengsel','Welke deeltjes zijn er aanwezig?'],['rsterk','Sterkste oxidator en reductor','Kies ze met BINAS 48 en bepaal of er een reactie verloopt.'],['rhalf','Halfreacties','Kies de halfreacties van de oxidator en de reductor.'],['rtot','Totaalreactie','Alle stappen, ook de elektronen gelijk maken en de totaalreactie.']]},
+  half5:{klas:5,title:'Halfreacties zelf opstellen',goal:'Je maakt halfreacties kloppend met H⁺, OH⁻, H₂O en elektronen, in zuur en basisch milieu.',kind:'r3',delen:['bovenbouw'],tile:'H^+',
+    levels:[['hfa','Coëfficiënten invullen','De deeltjes staan er al: vul de getallen in (zuur milieu).'],['hfb','Zelf opstellen, zuur milieu','Kies zelf waar H⁺, H₂O en e⁻ komen.'],['hfc','Zelf opstellen, basisch milieu','Met OH⁻ en H₂O.']]},
+  elys5:{klas:5,title:'Elektrolyse',goal:'Je bepaalt wat er bij een elektrolyse aan de negatieve en de positieve elektrode reageert, en stelt de vergelijkingen op.',kind:'r3',delen:['bovenbouw'],tile:'Cu',
+    levels:[['elpool','Wat reageert waar?','Sterkste oxidator aan de negatieve, sterkste reductor aan de positieve elektrode.'],['elreac','Onaantastbare elektroden','Halfreacties en totaalreactie met koolstof of platina.'],['elaant','Aantastbare elektroden','Ook het elektrodemateriaal kan reageren: koper zuiveren, vernikkelen.']]},
+  cel5:{klas:5,title:'Elektrochemische cellen en brandstofcellen',goal:'Je bepaalt in een getekende cel de polen, de elektronenstroom, de zoutbrug, de halfreacties en de bronspanning.',kind:'r3',delen:['bovenbouw'],tile:'ΔV',
+    levels:[['celbouw','De cel bekijken','Negatieve pool, elektronen in de draad en de zoutbrug.'],['celreac','Reacties en bronspanning','Halfreacties, totaalreactie en ΔV = V₀(ox) − V₀(red).'],['bcel','Brandstofcellen','Waterstof en methanol, in zuur en basisch milieu.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4'], 5:['ion5','zb5','zout5','zbr5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4','kws4','ener4','snel4'], 5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 
@@ -1624,10 +1676,11 @@ const PERIODE_STANDAARD=2;            // zolang de docent nog niets heeft gekoze
 const PERIODE_TOEKOMST_OP_SLOT=true;  // false: leerlingen kunnen ook alvast in latere periodes kijken
 // Welke onderwerpen en toetsen bij welke periode horen. null = nog leeg ("binnenkort").
 const PERIODE3_KLAS3=['pct','verbr','ontlr'];   // nieuw in periode 3
+const PERIODE3_BB={4:['kws4','ener4','snel4'], 5:['redox5','half5','elys5','cel5']};   // nieuw in periode 3 (4 en 5 vwo, testontwerp 6-12)
 const PERIODE_INHOUD={
   1:{klassen:{3:['ontl','niet','mix3','sys']}, toetsen:[]},   // P1: alleen klas 3, ontleedbare stoffen t/m systematische naamgeving
-  2:{klassen:{...KLAS, 3:KLAS[3].filter(t=>!PERIODE3_KLAS3.includes(t))}, toetsen:['ot1','tp2']},   // P2: alles van vóór periode 3 (klas 3 neemt de P1-stof mee)
-  3:{klassen:{3:['reac3','verbr','ontlr','pct']}, toetsen:[]},   // P3 (testontwerp 3-12): klas 3 percentages, verbranding, ontleding + kloppend maken
+  2:{klassen:{...KLAS, 3:KLAS[3].filter(t=>!PERIODE3_KLAS3.includes(t)), 4:KLAS[4].filter(t=>!PERIODE3_BB[4].includes(t)), 5:KLAS[5].filter(t=>!PERIODE3_BB[5].includes(t))}, toetsen:['ot1','tp2']},   // P2: alles van vóór periode 3 (klas 3 neemt de P1-stof mee)
+  3:{klassen:{3:['reac3','verbr','ontlr','pct'], ...PERIODE3_BB}, toetsen:[]},   // P3 (testontwerp 3-12): klas 3 percentages, verbranding, ontleding + kloppend maken
   4:null
 };
 const PERIODE_DKEY='stoftrainer-lesperiode';      // laatst bekende keuze van de docent (voor als de server even niet antwoordt)
@@ -1727,7 +1780,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.0fccad276b.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.b8b7062b2b.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.0fccad276b.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.3f6f5f1527.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -2598,6 +2651,7 @@ document.addEventListener('submit',e=>{
   if(f.dataset.form==='toets'){ toetsNav(1); return; }
   if(f.dataset.form==='toets1'){ ot1Nav(1); return; }
   if(f.dataset.form==='roem'){ roemOpslaan(f.querySelector('input').value); return; }
+  if(typeof R3X!=='undefined' && R3X.form[f.dataset.form]){ R3X.form[f.dataset.form](f); return; }
   if(f.dataset.form==='r3num'){ r3NumCheck([...f.querySelectorAll('input')].map(x=>x.value)); return; }
   if(f.dataset.form==='guide'){ const ins=[...f.querySelectorAll('input')], empty=ins.find(x=>!x.value.trim()); if(empty){ empty.focus(); return; } checkGuide(+f.dataset.i, ins.map(x=>x.value)); return; }
   const inp=f.querySelector('input'), v=inp.value;
