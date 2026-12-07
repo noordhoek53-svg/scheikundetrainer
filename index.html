@@ -508,6 +508,11 @@ td.f{font-weight:700;font-size:17px}
 /* Periodiek systeem met atoommassa's (molecuulmassa) */
 .mmpt-grid{grid-template-columns:repeat(18,44px);grid-template-rows:repeat(7,40px) 10px repeat(2,40px)}
 .mmpt-c i{margin:2px 0 0;font-size:10px}
+/* 5-12: periodiek systeem in het midden (desktop), smal invoerveld voor aantallen (max. 3 cijfers) */
+.r3pt-scroll{width:max-content;max-width:100%;margin:0 auto}
+.gform.r3num input{flex:none;width:96px;text-align:center;padding:0 8px}
+.r3pt-paneel .sub-note{text-align:center}
+@media (min-width:700px){.gform.r3num .gfield{justify-content:center}}
 /* Volume en massa omrekenen */
 .story{font-size:18px;line-height:1.55;max-width:60ch}
 .calc-ask{font-weight:700;font-size:18px;line-height:1.4}
@@ -623,6 +628,11 @@ td.f{font-weight:700;font-size:17px}
 .zzh{margin-top:16px}
 .zzh-vb{text-align:center;font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.25;margin:2px 0 4px;color:var(--ink)}
 .zzh-pijl{color:var(--muted);font-weight:700;margin:0 4px}
+.ratioin{flex-wrap:wrap;align-items:center}
+.ratioin input{flex:1 1 80px;max-width:180px;min-width:0;text-align:center}
+.ratioin .btn{flex:1 1 100%}
+@media (min-width:700px){.ratioin .btn{flex:1 1 140px}}
+.ratio-sep{flex:none;align-self:center;font-family:var(--font-display);font-weight:800;font-size:26px;padding:0 2px}
 /* Voortgang bekijken */
 .reset[aria-current="page"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45)}
 .pg,.pg-sum{gap:12px}
@@ -1111,7 +1121,7 @@ const TOPICS = {
   dicht:{klas:3,title:'Volume en massa omrekenen',goal:'Je rekent met de dichtheid een volume om naar een massa, en een massa naar een volume.',kind:'calc',tile:'ρ',
     levels:[['startpunt','Startpunt',1,'cm³','De dichtheid staat in de tekst. Je rekent met gram en cm³.'],['binas','BINAS gebruiken',2,'ρ','Je zoekt de dichtheid zelf op in BINAS.'],['eenheden','Eenheden omrekenen',3,'L','Je rekent ook met liters, milliliters, dm³ en kilogrammen.'],['meesterproef','Meesterproef',4,'m³','Grote hoeveelheden in m³, en gassen.']]},
   mv:{klas:3,title:'Rekenen met massaverhoudingen',goal:'Je rekent met massaverhoudingen: kruislings vermenigvuldigen, overmaat en ondermaat, met volume en BINAS, en je leidt een massaverhouding af.',kind:'calc',model:'mv',tile:'7:4',
-    levels:[['instap','Instap',1,'7:4','Je kent de massaverhouding en de massa van één stof. Je rekent kruislings.'],['overmaat','Overmaat en ondermaat',2,'over','Je hebt van twee stoffen een massa. Je rekent de overmaat of de ondermaat uit.'],['volume','Met volume en BINAS',3,'ρ','Je krijgt het volume van een stof. Met de dichtheid uit BINAS reken je verder.'],['afleiden','Massaverhouding afleiden',4,'1:x','Leid de massaverhouding af uit meetgegevens of uit de reactievergelijking.']]},
+    levels:[['instap','Instap',1,'7:4','Je kent de massaverhouding en de massa van één stof. Je rekent kruislings.'],['overmaat','Overmaat en ondermaat',2,'over','Je hebt van twee stoffen een massa. Welke stof is in overmaat, hoeveel blijft er over en hoeveel reactieproduct ontstaat er?'],['volume','Met volume en BINAS',3,'ρ','Je krijgt het volume van een stof. Met de dichtheid uit BINAS reken je verder.'],['afleiden','Massaverhouding afleiden',4,'a:b','Leid de massaverhouding af uit meetgegevens of uit de reactievergelijking.']]},
   dicht1:{klas:1,title:'Dichtheid berekenen',goal:'Je rekent het volume uit van een balk, kubus en cilinder, en daarmee de dichtheid. Met BINAS zoek je op welk materiaal het is.',kind:'calc',model:'d1',tile:'ρ',groups:true,
     levels:[['vol','Het volume',0,'V','Bereken alleen het volume van een balk, kubus en cilinder.','vol'],
       ['rho','De dichtheid',0,'ρ','Bereken de dichtheid als je de massa en het volume weet.','rho'],
@@ -1175,7 +1185,7 @@ const BOEK = {
   opst: {par:'3.2', titel:'Reactievergelijkingen', blz:82, kop:'Zelf opstellen'},
   mv:   {par:'3.3', titel:'Massaverhoudingen', blz:85, kop:'Rekenen met massaverhoudingen', ook:{par:'4.4', titel:'Overmaat en ondermaat'},
          niv:{overmaat:{par:'4.4', titel:'Overmaat en ondermaat', kop:'Rekenen met overmaat en ondermaat', blz:116, ook:null},
-              afleiden:{kop:'Massaverhouding afleiden'}}},
+              afleiden:{kop:'Massaverhouding afleiden', ook:null}}},
   verbr:{par:'4.1', titel:'Verbranding', kop:'Volledige en onvolledige verbranding'},
   ontlr:{par:'4.2', titel:'Ontleding', kop:'Thermolyse, elektrolyse en fotolyse'},
   pct:  {par:'5.4', titel:'Oplossingen', kop:'Percentage stof in een mengsel'}
@@ -1222,15 +1232,17 @@ const ZO_ZIT_HET = {
     zzhP('Controleer: links 2 × 2 = 4 H en 2 O, rechts 2 × 2 = 4 H en 2 × 1 = 2 O. Het klopt.')
   ],
   reac3:()=>[
-    zzhVb(`4&nbsp;Fe + 3&nbsp;O₂ <span class="zzh-pijl">→</span> 2&nbsp;Fe₂O₃`),
+    zzhVb(`C₃H₈(g) + 5&nbsp;O₂(g) <span class="zzh-pijl">→</span> 3&nbsp;CO₂(g) + 4&nbsp;H₂O(l)`),
     ...ZZH_REACTIE(),
-    zzhP('Een coëfficiënt geldt voor de hele formule. In 2 Fe₂O₃ zitten 2 × 2 = 4 Fe en 2 × 3 = 6 O.'),
-    zzhP('Een index achter haakjes geldt voor alles tussen de haakjes. Ca(OH)₂ bevat 1 Ca, 2 O en 2 H.'),
-    zzhP('Tip: begin met een atoomsoort die maar in één formule links en één formule rechts staat. Doe atomen die als element voorkomen, zoals O₂ of Fe, als laatste.')
+    zzhP('Maak kloppend per atoomsoort. Weet je niet waar je moet beginnen? Begin dan bij de eerste atoomsoort uit de eerste formule. Controleer aan het eind of alles klopt.'),
+    zzhP('<b>C:</b> links 3, dus een 3 voor CO₂. <b>H:</b> links 8, dus een 4 voor H₂O. <b>O:</b> rechts 3 × 2 + 4 × 1 = 10, dus een 5 voor O₂. Neem coëfficiënten die er al staan meteen mee.'),
+    zzhP('Een coëfficiënt geldt voor de hele formule. Een index achter haakjes geldt voor alles tussen de haakjes: Ca(OH)₂ bevat 1 Ca, 2 O en 2 H.'),
+    zzhP('Tussendoor mag een breuk, zoals 3½ O₂. In het antwoord mag geen breuk staan: vermenigvuldig dan alle coëfficiënten (ook de enen) met 2. C₂H₆ + 3½ O₂ → 2 CO₂ + 3 H₂O wordt 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O.'),
+    zzhP('Tip: begin met een atoomsoort die maar in twee formules voorkomt. Een atoomsoort die in drie of meer formules staat, en niet-ontleedbare stoffen zoals O₂, doe je als laatste.')
   ],
   ontl:()=>[
     zzhVb(`water <span class="zzh-pijl">=</span> H₂O`),
-    zzhP('Een <b>ontleedbare stof</b> bestaat uit moleculen met twee of meer atoomsoorten. Je kunt hem ontleden in andere stoffen.'),
+    zzhP('Een <b>ontleedbare stof</b> bestaat uit moleculen met twee of meer atoomsoorten. Zo’n stof heet ook een <b>verbinding</b>. Je kunt hem ontleden in andere stoffen.'),
     zzhP('De formule vertelt welke atomen er in één molecuul zitten. Het kleine getal (de index) hoort bij het atoom ervoor. H₂O: 2 H en 1 O. CO₂: 1 C en 2 O.')
   ],
   niet:()=>[
@@ -1239,7 +1251,7 @@ const ZO_ZIT_HET = {
     zzhP('Zeven stoffen bestaan uit moleculen van twee atomen: de <b>HOFBrINCl</b>-stoffen. Waterstof H₂, zuurstof O₂, fluor F₂, broom Br₂, jood I₂, stikstof N₂ en chloor Cl₂.')
   ],
   mix3:()=>[
-    zzhP('<b>Ontleedbaar</b>: de stof bestaat uit twee of meer atoomsoorten, zoals water H₂O en koolstofdioxide CO₂.'),
+    zzhP('<b>Ontleedbaar</b> (een verbinding): de stof bestaat uit twee of meer atoomsoorten, zoals water H₂O en koolstofdioxide CO₂.'),
     zzhP('<b>Niet-ontleedbaar</b>: de stof bestaat uit één atoomsoort, zoals ijzer Fe en zuurstof O₂.'),
     zzhP('Denk aan de HOFBrINCl-stoffen: H₂, O₂, F₂, Br₂, I₂, N₂ en Cl₂ bestaan uit moleculen van twee atomen.')
   ],
@@ -1430,7 +1442,7 @@ function meld(data){
   const t=Date.now(), x=data.soort==='bezoek'?{s:'b'}
     : data.soort==='klas'?{s:'k',k:data.klas}
     : data.soort==='onderwerp'?{s:'o',o:data.onderwerp}
-    : data.soort==='antwoord'?{s:'a',o:data.onderwerp,g:data.goed?1:0,t,p:(typeof periodeNu==='function'?periodeNu():0)}
+    : data.soort==='antwoord'?{s:'a',o:data.onderwerp,g:data.goed?1:0,t,p:(typeof periodeNu==='function'?periodeNu():0)}   // p: de lesperiode die de leerling in de app open heeft (sinds 7-12-2026)
     : data.soort==='toets1'?{s:'t',g:data.goed,f:data.fout}
     : data.soort==='toets3'?{s:'z',g:data.goed,f:data.fout}
     : null;
@@ -1780,7 +1792,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.0fccad276b.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.3f6f5f1527.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.1c2c048826.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.852f21f3b1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.8feb8f3827.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -2651,6 +2663,7 @@ document.addEventListener('submit',e=>{
   if(f.dataset.form==='toets'){ toetsNav(1); return; }
   if(f.dataset.form==='toets1'){ ot1Nav(1); return; }
   if(f.dataset.form==='roem'){ roemOpslaan(f.querySelector('input').value); return; }
+  if(f.dataset.form==='calcv'){ const ins=[...f.querySelectorAll('input')], empty=ins.find(x=>!x.value.trim()); if(empty){ empty.focus(); return; } answerCalc(ins[0].value+' : '+ins[1].value); return; }
   if(typeof R3X!=='undefined' && R3X.form[f.dataset.form]){ R3X.form[f.dataset.form](f); return; }
   if(f.dataset.form==='r3num'){ r3NumCheck([...f.querySelectorAll('input')].map(x=>x.value)); return; }
   if(f.dataset.form==='guide'){ const ins=[...f.querySelectorAll('input')], empty=ins.find(x=>!x.value.trim()); if(empty){ empty.focus(); return; } checkGuide(+f.dataset.i, ins.map(x=>x.value)); return; }

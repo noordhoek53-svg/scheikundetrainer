@@ -553,18 +553,19 @@ function vR3Menu(t){
       <p class="help">Neutronen = massagetal − atoomnummer: 14 − 6 = 8. Een atoom is neutraal: elektronen = protonen = 6.</p>
       <p class="help">Isotopen van een element hebben evenveel protonen, maar een ander aantal neutronen.</p><p class="help">Een ion heeft een lading. Bij 2+ heeft het atoom 2 elektronen afgestaan, bij 2− heeft het er 2 opgenomen. Het aantal protonen en neutronen blijft gelijk.</p></div>`
     : t==='verbr' ? `<div class="panel calc-help"><h2 class="section-h">Zo zit het</h2>
-      <p class="help"><b>Volledige verbranding</b> (genoeg zuurstof): C wordt CO₂, H wordt H₂O. Blauwe vlam.</p>
-      <p class="help"><b>Onvolledige verbranding</b> (te weinig zuurstof): er ontstaat ook koolstofmono-oxide (CO) en/of roet (C). Gele vlam.</p>
+      <p class="help"><b>Volledige verbranding</b> (genoeg zuurstof): kleurloze of blauwe vlam. C wordt CO₂, H wordt H₂O en S wordt SO₂.</p>
+      <p class="help"><b>Onvolledige verbranding</b> (te weinig zuurstof): gele vlam. Uit C ontstaat dan ook koolstofmono-oxide (CO) en/of roet (C). H wordt nog steeds H₂O en S wordt SO₂.</p>
+      <p class="help">Zo stel je de vergelijking op: brandstof en zuurstof (O₂) vóór de pijl, de reactieproducten erachter. Maak daarna kloppend. De coëfficiënt van O₂ doe je als laatste.</p>
       <div class="zline r3eq">${r3EqHTML('CH4(g) + O2(g) -> CO2(g) + H2O(l)',[1,2,1,2])}</div></div>`
     : t==='opst' ? `<div class="panel calc-help"><h2 class="section-h">Zo zit het</h2>
-      <p class="help">Zo stel je een reactievergelijking op:</p>
-      <p class="help">1. Zet de formules van de <b>beginstoffen</b> vóór de pijl en die van de <b>reactieproducten</b> erachter.<br>2. Zet achter elke formule de toestand: (s), (l), (g) of (aq).<br>3. Maak de vergelijking kloppend met coëfficiënten.</p>
-      <p class="help">Let op: waterstof, zuurstof, stikstof, fluor, chloor, broom en jood bestaan uit moleculen van twee atomen (H₂, O₂, N₂, F₂, Cl₂, Br₂, I₂).</p>
-      <p class="help">Aluminium reageert met chloor tot aluminiumchloride (AlCl₃):</p>
-      <div class="zline r3eq">${r3EqHTML('Al(s) + Cl2(g) -> AlCl3(s)',[2,3,2])}</div></div>`
+      <p class="help">Zo stel je een reactievergelijking op. Voorbeeld: stikstof reageert met waterstof tot ammoniak.</p>
+      ${stepsHTML([['Reactieschema','Namen van de beginstoffen vóór de pijl, de reactieproducten erachter, met de toestand:<br><b>stikstof (g) + waterstof (g) → ammoniak (g)</b>'],
+        ['In formules','<b>N₂(g) + H₂(g) → NH₃(g)</b>'],
+        ['Kloppend maken','<b>N₂(g) + 3 H₂(g) → 2 NH₃(g)</b>']])}
+      <p class="help">Let op: waterstof, zuurstof, stikstof, fluor, chloor, broom en jood bestaan uit moleculen van twee atomen (H₂, O₂, N₂, F₂, Cl₂, Br₂, I₂).</p></div>`
     : `<div class="panel calc-help"><h2 class="section-h">Zo zit het</h2>
       <p class="help">Bij een <b>ontleding</b> valt één stof uiteen in twee of meer nieuwe stoffen. Vóór de pijl staat altijd maar één stof.</p>
-      <p class="help"><b>Thermolyse</b>: met warmte · <b>elektrolyse</b>: met elektrische stroom · <b>fotolyse</b>: door licht.</p>
+      <p class="help"><b>Thermolyse</b>: met warmte · <b>elektrolyse</b>: met elektrische stroom · <b>fotolyse</b>: door licht. Voor de meeste ontledingen is energie nodig: ze zijn endotherm.</p>
       <div class="zline r3eq">${r3EqHTML('H2O(l) -> H2(g) + O2(g)',[2,2,1])}</div></div>`;
   return `${vTopicHead(t)}
   <div class="cards">${T.levels.map(([id,titel,uitleg])=>{ const v=(S.r3Vg||{})[t+':'+id];
