@@ -296,6 +296,7 @@ let view=leesSessie()?'laden':'lock', code='', sessie=leesSessie(), wie=null, mo
 function h(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const nf=n=>Number(n).toLocaleString('nl-NL');
 const fmtDate=ms=>new Date(ms).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+const fmtTijd=ms=>{ const d=new Date(ms), v=dayStart(Date.now()); return (d.getTime()>=v?'vandaag ':fmtDate(ms)+' ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 const fmtTime=ms=>new Date(ms).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 
 // Antwoord van het telsysteem omzetten naar wat het overzicht toont
@@ -330,7 +331,9 @@ function normalize(r){
     // Lesperiode P1 t/m P4 die leerlingen in de app zien (testontwerp 3-12-2026). null: oude server zonder lesperiode.
     lp:r.lesperiode>=1&&r.lesperiode<=4 ? r.lesperiode : null,
     // Leerlingen per dag (sinds 7-12-2026). false: oude server zonder deze telling.
-    llnOk:!!(r.leerlingen&&typeof r.leerlingen==='object'), llnSince:(llnBewaar(r),llnSinds)
+    llnOk:!!(r.leerlingen&&typeof r.leerlingen==='object'), llnSince:(llnBewaar(r),llnSinds),
+    // Leerlingen per vijf minuten (sinds 7-12-2026): voor "Afgelopen uur" en "Vandaag". false: oudere server.
+    lln5Ok:'leerlingen5Sinds' in r, lln5Since:llnSinds5
   };
 }
 
@@ -460,7 +463,7 @@ function klasCard(k,now){
   const rows=KLAS[k].map(t=>{ const x=periodeCijfers(t,now); return {t,x,n:x.n,p:x.bekend?Math.round(x.goed/x.bekend*100):null}; });
   const scored=rows.filter(r=>r.x.bekend>=LAAG_MIN), low=scored.length>1? scored.reduce((a,b)=>b.p<a.p?b:a) : null;
   const sn=rows.reduce((a,r)=>a+r.n,0), sg=rows.reduce((a,r)=>a+r.x.goed,0), sb=rows.reduce((a,r)=>a+r.x.bekend,0), sp=sb?Math.round(sg/sb*100):null;
-  const lv=D.llnOk&&periode!=='uur' ? llnWaarde(llnPlan(now).tot,k) : null;
+  const lv=D.llnOk&&(periode!=='uur'||D.lln5Ok) ? llnWaarde(llnPlan(now).tot,k) : null;
   const lfig = lv===null ? '' : `<div><b${lv!==undefined?` data-count="${lv}"`:''}>${lv===undefined?'…':nf(lv)}</b><span>${lv===1?'leerling':'leerlingen'} geoefend ${alles&&D.llnSince?'sinds '+fmtDate(D.llnSince):PNAAM[periode]}${llnP?' in P'+llnP:''}</span></div>`;
   const fig = lfig + (alles
     ? `<div><b data-count="${K.keuzes}">${nf(K.keuzes)}</b><span>keer gekozen met de klasknop</span></div><div><b data-count="${K.browsers}">${nf(K.browsers)}</b><span>browsers, naar schatting</span></div>`
@@ -506,17 +509,23 @@ let periode='dag', range='dag';
    HyperLogLog, dus zonder lijst met codes, alleen een schatting (ongeveer 1% afwijking). Een reeks dagen (bijvoorbeeld
    7 dagen) telt elk apparaat één keer, ook als het op meerdere dagen oefende. Eén leerling op twee apparaten telt twee keer.
    Dagen van vóór gisteren veranderen niet meer: die worden hier onthouden en niet opnieuw opgevraagd. */
-let LLN={}, llnSinds=null, tlWat='lln', llnP=0;   // llnP: 0 = alle lesperiodes, 1-4 = alleen leerlingen die in de app op die periode stonden
+let LLN={}, llnSinds=null, llnSinds5=null, tlWat='lln', llnP=0;   // llnP: 0 = alle lesperiodes, 1-4 = alleen leerlingen die in de app op die periode stonden
 const ymd=ms=>{ const d=new Date(ms); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); };
 const reeksNaam=(a,b)=>{ const x=ymd(a), y=ymd(b); return x===y?x:x+'-'+y; };
 // Welke reeksen de pagina nu nodig heeft: tot = de hele periode, bs = één reeks per staaf (null = vóór de start van de telling)
+// Afgelopen uur en Vandaag: reeksen van vijfminutenvakken "v<a>-<b>" (vak = tijd / 5 minuten), één per staaf.
+// null = vóór de start van die telling; de uren van vandaag die nog moeten komen ook null (met toekomst).
+const vNaam=(a,b)=>a===b?'v'+a:'v'+a+'-'+b;
+function vVan(b,now){ const cur=Math.floor(now/VIJF), a=Math.floor(b.s/VIJF), e=Math.min(Math.floor((b.e-1)/VIJF),cur);
+  if(b.s>now || (llnSinds5 && b.e<=llnSinds5) || !llnSinds5) return null; return vNaam(Math.max(a,llnSinds5?Math.floor(llnSinds5/VIJF):a),e); }
 function llnPlan(now){
-  if(periode==='uur') return {tot:null,bs:null};
+  if(periode==='uur'){ if(!D||!D.lln5Ok) return {tot:null,bs:null}; const cur=Math.floor(now/VIJF);
+    return {tot:vVan({s:(cur-VIJF_VAKKEN+1)*VIJF,e:(cur+1)*VIJF},now), bs:buckets(now).map(b=>vVan(b,now))}; }
   const today=dayStart(now), sd=llnSinds?dayStart(llnSinds):null, vroegst=addDays(today,-399);
   const van=s=>Math.max(s,sd||s,vroegst);
   const start = periode==='dag'?today : periode==='week'?addDays(today,-6) : periode==='maand'?addDays(today,-29) : periode==='jaar'?dayStart(schoolStart(now)) : vroegst;
   const tot = van(start)<=today ? reeksNaam(van(start),today) : null;
-  const bs = range==='dag'||range==='uur' ? null : buckets(now).map(b=>{ const e=Math.min(addDays(b.s,range==='jaar'?6:0),today); return (sd&&e<sd)||e<vroegst ? null : reeksNaam(van(b.s),e); });
+  const bs = range==='dag' ? (D&&D.lln5Ok ? buckets(now).map(b=>vVan(b,now)) : null) : range==='uur' ? null : buckets(now).map(b=>{ const e=Math.min(addDays(b.s,range==='jaar'?6:0),today); return (sd&&e<sd)||e<vroegst ? null : reeksNaam(van(b.s),e); });
   return {tot,bs};
 }
 // ontbrekend: alleen reeksen die er nog helemaal niet zijn (om te beslissen of er meteen opgehaald moet worden)
@@ -527,15 +536,19 @@ function llnNodig(now,ontbrekend){
 }
 function llnBewaar(r){
   if(r.leerlingenSinds) llnSinds=Number(r.leerlingenSinds);
+  if(r.leerlingen5Sinds) llnSinds5=Number(r.leerlingen5Sinds);
+  const curV=Math.floor(Date.now()/VIJF);
   if(!r.leerlingen||typeof r.leerlingen!=='object') return;
   const grens=ymd(addDays(dayStart(Date.now()),-1));   // alles wat vóór gisteren eindigt, ligt vast
-  for(const [naam,per] of Object.entries(r.leerlingen)){ if(!/^\d{8}(-\d{8})?$/.test(naam)||!per||typeof per!=='object') continue;
+  for(const [naam,per] of Object.entries(r.leerlingen)){ const isV=/^v\d+(-\d+)?$/.test(naam); if(!(isV||/^\d{8}(-\d{8})?$/.test(naam))||!per||typeof per!=='object') continue;
     const n={}; for(const k in per){ const v=Math.round(Number(per[k])); n[k]=Number.isFinite(v)&&v>0?v:0; }
-    LLN[(Number(r.leerlingenPeriode)||0)+'|'+naam]={n,vast:naam.slice(-8)<grens}; }
+    LLN[(Number(r.leerlingenPeriode)||0)+'|'+naam]={n,vast:isV ? +naam.split('-').pop().replace('v','')<curV-1 : naam.slice(-8)<grens}; }
 }
 // Aantal leerlingen in reeks r voor klas k; undefined = (nog) niet bekend
 function llnWaarde(r,k){
   if(!r) return undefined;
+  if(demo&&r[0]==='v'){ const [a,b=a]=r.slice(1).split('-').map(Number), groot={1:30,3:24,4:9,5:7}[k]||6, x=(b*7+(+k)*3)%10;
+    return Math.round(groot*(b-a+1>1?1.6:0.35)*(0.4+x/12)*(llnP?({1:.1,2:.9,3:0,4:0}[llnP]):1)); }
   if(demo){ const [a,b=a]=r.split('-'), d=x=>new Date(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6)).getTime(); let n=0, sd=0;
     for(let t=d(a);t<=d(b);t=addDays(t,1)){ const wd=new Date(t).getDay(); n++; if(wd>0&&wd<6) sd++; }
     const groot={1:96,3:61,4:28,5:22}[k]||20, alle=Math.min(groot,Math.round(groot*(sd?0.35+0.12*Math.min(sd,5):0.08)*(1+0.1*((+b.slice(6)*7+(+k))%5)/5)));
@@ -544,7 +557,7 @@ function llnWaarde(r,k){
 }
 function llnSeries(k,now){
   const bs=buckets(now), p=llnPlan(now);
-  return bs.map((b,i)=>{ const r=p.bs&&p.bs[i], v=llnWaarde(r,k); return {...b,n:v||0,per:{},rest:0,solo:true,onbekend:v===undefined,voorStart:!r,now:now>=b.s&&now<b.e}; });
+  return bs.map((b,i)=>{ const r=p.bs&&p.bs[i], v=llnWaarde(r,k), toekomst=b.s>now; return {...b,n:v||0,per:{},rest:0,solo:true,onbekend:!toekomst&&v===undefined,voorStart:!r&&!toekomst,toekomst,now:now>=b.s&&now<b.e}; });
 }
 function uurMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ const n=Math.round(Number(o[k])); if(/^\d+$/.test(k)&&n>0) m[k]=n; } return m; }
 function vijfMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ if(!/^\d+$/.test(k)) continue; const x=o[k]||{}, r={}; for(const t in TITEL){ const n=Math.round(Number(x[t])); if(n>0) r[t]=n; } m[k]=r; } return m; }
@@ -637,31 +650,31 @@ function tlCard(k,ser){
 function tlCardLln(k,ser,now){
   const tot=llnWaarde(llnPlan(now).tot,k), bekend=ser.filter(b=>!b.onbekend&&!b.voorStart), top=bekend.reduce((a,b)=>!a||b.n>a.n?b:a,null);
   const ln=n=>`${nf(n)} ${n===1?'leerling':'leerlingen'}`;
-  const rows=ser.filter(b=>!b.voorStart).slice().reverse().map(b=>`<tr><td>${h(bucketName(b))}</td><td>${b.onbekend?'…':nf(b.n)}</td></tr>`).join('');
+  const rows=ser.filter(b=>!b.voorStart&&!b.toekomst).slice().reverse().map(b=>`<tr><td>${h(bucketName(b))}</td><td>${b.onbekend?'…':nf(b.n)}</td></tr>`).join('');
   return `<section class="kcard" aria-labelledby="th${k}">
     <h3 class="section-h" id="th${k}">${KLAS_NAME[k]}</h3>
     ${bekend.length?`<div class="chart" data-chart="${k}" role="img" aria-label="${KLAS_NAME[k]}: ${tot===undefined?'':ln(tot)+' '+PNAAM[periode]+', '}${top&&top.n?`het meest ${h(bucketName(top))} met ${ln(top.n)}`:'nog niemand geoefend'}"></div>
-    <p class="csum">${tot===undefined?'':`<b>${ln(tot)}</b> ${PNAAM[periode]}${range==='week'||range==='maand'||range==='jaar'?' (wie op meer dagen oefende, telt hier één keer)':''}. `}${top&&top.n?`Drukste ${PER[range]}: ${h(bucketName(top))} (${ln(top.n)}).`:''}</p>
+    <p class="csum">${tot===undefined?'':`<b>${ln(tot)}</b> ${PNAAM[periode]}${range==='week'||range==='maand'||range==='jaar'?' (wie op meer dagen oefende, telt hier één keer)':range==='dag'?' (wie in meer uren oefende, telt hier één keer)':''}. `}${top&&top.n?`Drukste ${PER[range]}: ${h(bucketName(top))} (${ln(top.n)}).`:''}</p>
     <details class="tbl"><summary>Bekijk als tabel</summary><div class="scroll"><table><thead><tr><th>${KOP[range]}</th><th>Leerlingen</th></tr></thead><tbody>${rows}</tbody></table></div></details>`
-    :`<div class="empty">${ser.some(b=>!b.voorStart)?'Even geduld…':'Leerlingen per dag worden geteld vanaf '+(D.llnSince?fmtDate(D.llnSince):'nu')+'.'}</div>`}
+    :`<div class="empty">${ser.some(b=>!b.voorStart)?'Even geduld…':(range==='uur'||range==='dag' ? 'Leerlingen per '+PER[range]+' worden geteld vanaf '+(D.lln5Since?fmtTijd(D.lln5Since):'nu') : 'Leerlingen per dag worden geteld vanaf '+(D.llnSince?fmtDate(D.llnSince):'nu'))+'.'}</div>`}
   </section>`;
 }
 function tlSection(){
   if(!D.tl) return `<div class="ksection"><h2 class="section-h">Activiteit over tijd</h2><p class="demo-note"><span><strong>Nog geen tijdlijn.</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per uur.</span></p></div>`;
   const oud=(range==='uur'?!D.v5:!D.tlo);
   const now=demo?Date.now():(lastOk||Date.now());
-  // Leerlingen per staaf kan alleen per dag of per week (niet per uur): bij "Vandaag" en "Afgelopen uur" altijd antwoorden
-  const kanLln=D.llnOk&&range!=='uur'&&range!=='dag', lln=kanLln&&tlWat==='lln';
+  // Leerlingen per staaf: per dag of week, en (sinds 7-12-2026, met een server die per vijf minuten telt) ook per uur en per vijf minuten
+  const kanLln=D.llnOk&&(range!=='uur'&&range!=='dag'||D.lln5Ok), lln=kanLln&&tlWat==='lln';
   const ser=Object.fromEntries(KLASSEN.map(k=>[k,lln?llnSeries(k,now):series(k,now)]));
   // Elke klas een eigen schaal, passend bij het drukste vakje van die klas
   TL=Object.assign({ymax:Object.fromEntries(KLASSEN.map(k=>[k,niceMax(Math.max(1,...ser[k].map(b=>b.n)))]))},ser);
   const sinds=D.tloSince||D.tlSince;
   const keuze=kanLln?`<div class="tlwat"><span class="pbar-l" id="tlwat-l">Toon</span><div class="seg" role="group" aria-labelledby="tlwat-l">${[['lln','Leerlingen'],['antw','Antwoorden']].map(([v,l])=>`<button type="button" data-act="tlwat" data-arg="${v}" aria-pressed="${tlWat===v}">${l}</button>`).join('')}</div></div>`:'';
-  const voorStart=lln&&D.llnSince&&KLASSEN.some(k=>ser[k].some(b=>b.voorStart));
+  const voorStart=lln&&(range==='uur'||range==='dag'?D.lln5Since:D.llnSince)&&KLASSEN.some(k=>ser[k].some(b=>b.voorStart));
   if(lln) return `<div class="ksection tl">
     <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
     ${keuze}
-    <p class="muted">Aantal verschillende leerlingen dat minstens één vraag maakte${llnP?`, terwijl ze in de app op periode ${llnP} stonden`:''}, per ${PER[range]}. Eigenlijk telt de app apparaten: wie op twee apparaten oefent, telt twee keer. Elke klas heeft een eigen schaal.${voorStart?` Geteld sinds ${fmtDate(D.llnSince)}: van eerdere dagen is alleen het aantal antwoorden bekend.`:''}</p>
+    <p class="muted">Aantal verschillende leerlingen dat minstens één vraag maakte${llnP?`, terwijl ze in de app op periode ${llnP} stonden`:''}, per ${PER[range]}. Eigenlijk telt de app apparaten: wie op twee apparaten oefent, telt twee keer. Elke klas heeft een eigen schaal.${voorStart?(range==='uur'||range==='dag'?` Geteld sinds ${fmtTijd(D.lln5Since)}: van eerder is alleen het aantal antwoorden bekend.`:` Geteld sinds ${fmtDate(D.llnSince)}: van eerdere dagen is alleen het aantal antwoorden bekend.`):''}</p>
   </div>
   <div class="kgrid">${KLASSEN.map(k=>tlCardLln(k,ser[k],now)).join('')}</div>`;
   return `<div class="ksection tl">

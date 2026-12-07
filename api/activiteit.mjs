@@ -124,7 +124,9 @@ const K = {
   // HyperLogLog: verschillende apparaten die op deze dag (JJJJMMDD, Nederlandse tijd) een antwoord gaven in deze klas (sinds 7-12-2026),
   // per lesperiode die de leerling in de app open had (p 1-4). Zonder p (oudere app): sleutel zonder ":p<n>".
   oefenaars: (klas, dag, p) => "stoftrainer:oefenaars:klas" + klas + (p ? ":p" + p : "") + ":" + dag,
-  oefenaarsSinds: "stoftrainer:oefenaars-sinds"         // start van de telling leerlingen per dag
+  oefenaarsSinds: "stoftrainer:oefenaars-sinds",        // start van de telling leerlingen per dag
+  oefenaars5: (klas, vak, p) => "stoftrainer:oefenaars5:klas" + klas + (p ? ":p" + p : "") + ":" + vak,   // zelfde, per vijf minuten (vervalt na 2 dagen)
+  oefenaars5Sinds: "stoftrainer:oefenaars5-sinds"       // start van de telling leerlingen per vijf minuten
 };
 const TOEGANG = { docentUren: 12, adminUren: 2, maxDocenten: 100, wachtwoordMin: 10, adminWachtwoordMin: 12 };
 const ROEM = { nodig: 118, telSeconden: 3 * 3600, perIpPerUur: 20, max: 100 };
@@ -167,7 +169,9 @@ const LESPERIODE = { max: 4, standaard: 2 };
 // De docentenpagina vraagt per klas aantallen op voor dagen of reeksen dagen: ?lln=20261207,20261201-20261207
 // Een reeks telt elk apparaat één keer, ook als het op meerdere dagen oefende (één database-opdracht per klas per reeks).
 // Met &llnp=1..4 alleen leerlingen die in die lesperiode oefenden; zonder llnp alle periodes samen (ook oudere app zonder periode).
-const OEFENAARS = { maxReeksen: 60, maxDagenPerReeks: 400 };
+// Sinds 7-12-2026 ook per vijf minuten (voor "Afgelopen uur" en "Vandaag"): reeks "v<a>-<b>" = vijfminutenvakken a t/m b
+// (vak = Math.floor(tijd / 5 min)), hooguit 12 vakken (een uur) per reeks en niet ouder dan de bewaartijd (2 dagen).
+const OEFENAARS = { maxReeksen: 60, maxDagenPerReeks: 400, vijfBewaarS: 2 * 86400, maxVakkenPerReeks: 12 };
 const DAG_NL = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" });
 function dagNL(ms) { return DAG_NL.format(new Date(ms)).replace(/-/g, ""); }   // "20261207"
 // Alle dagen van a t/m b (JJJJMMDD), of null bij een ongeldige reeks
@@ -180,9 +184,16 @@ function dagenTussen(a, b) {
 }
 function dagUTC(t) { const x = new Date(t); return x.getUTCFullYear() + String(x.getUTCMonth() + 1).padStart(2, "0") + String(x.getUTCDate()).padStart(2, "0"); }
 // "20261207,20261201-20261207" → [{naam, dagen}], hooguit maxReeksen, ongeldige stukken worden overgeslagen
-function leesReeksen(tekst) {
-  const uit = [];
+function leesReeksen(tekst, nu = Date.now()) {
+  const uit = [], nuVak = Math.floor(nu / VIJF_MS), oudsteVak = nuVak - OEFENAARS.vijfBewaarS * 1000 / VIJF_MS;
   for (const stuk of String(tekst || "").split(",").slice(0, OEFENAARS.maxReeksen)) {
+    const v = /^v(\d{1,9})(?:-(\d{1,9}))?$/.exec(stuk.trim());
+    if (v) {
+      const a = +v[1], b = v[2] ? +v[2] : a;
+      if (b >= a && b - a < OEFENAARS.maxVakkenPerReeks && a >= oudsteVak && b <= nuVak)
+        uit.push({ naam: a === b ? "v" + a : "v" + a + "-" + b, vakken: Array.from({ length: b - a + 1 }, (_, i) => a + i) });
+      continue;
+    }
     const [a, b = a] = stuk.trim().split("-");
     const dagen = dagenTussen(a, b);
     if (dagen) uit.push({ naam: a === b ? a : a + "-" + b, dagen });
@@ -547,7 +558,7 @@ async function batch(req, res, body, id, nu) {
   const tel = (sleutel, veld, n = 1) => { const k = veld == null ? sleutel : sleutel + "\u0000" + veld; plus.set(k, (plus.get(k) || 0) + n); };
   const vijfSleutels = new Set();
   let bezoeken = 0, laatsteAntwoord = 0;
-  const klassen = new Set(), oefenDagen = new Set();
+  const klassen = new Set(), oefenDagen = new Set(), oefenVakken = new Set();
   for (const x of items) {
     if (x.s === "b") { bezoeken++; tel(K.bezoeken); }
     else if (x.s === "k") { tel(K.klassen, x.k); klassen.add(x.k); }
@@ -560,6 +571,7 @@ async function batch(req, res, body, id, nu) {
     laatsteAntwoord = Math.max(laatsteAntwoord, x.t);
     if (!x.o) continue;
     if (id) oefenDagen.add(K.oefenaars(KLAS_VAN[x.o], dagNL(x.t), x.p));
+    if (id && x.t > nu - OEFENAARS.vijfBewaarS * 1000) oefenVakken.add(K.oefenaars5(KLAS_VAN[x.o], Math.floor(x.t / VIJF_MS), x.p));
     const uur = String(Math.floor(x.t / UUR_MS));
     tel(K.onderwerpen, x.o + (x.g ? ":goed" : ":fout"));
     tel(K.tijd(KLAS_VAN[x.o]), uur);
@@ -582,7 +594,8 @@ async function batch(req, res, body, id, nu) {
   }
   if (id) for (const k of klassen) opdr.push(["PFADD", K.klasBrowsers(k), id]);
   for (const s of oefenDagen) opdr.push(["PFADD", s, id]);   // leerlingen per dag: meestal één opdracht per batch
-  if (bezoeken) opdr.push(["SETNX", K.oefenaarsSinds, String(nu)]);
+  for (const s of oefenVakken) opdr.push(["PFADD", s, id], ["EXPIRE", s, String(OEFENAARS.vijfBewaarS)]);   // per vijf minuten: meestal twee opdrachten
+  if (bezoeken) opdr.push(["SETNX", K.oefenaarsSinds, String(nu)], ["SETNX", K.oefenaars5Sinds, String(nu)]);
   if (id && laatsteAntwoord > nu - ACTIEF_MS) opdr.push(["ZADD", K.actief, String(laatsteAntwoord), id]);
   if (e118) opdr.push(["INCRBY", K.roemTel(browserHash(id)), String(e118)], ["EXPIRE", K.roemTel(browserHash(id)), String(ROEM.telSeconden)]);
   if (opdr.length) await redis(opdr);
@@ -766,12 +779,14 @@ export default async function handler(req, res) {
       if (met3) zet("toets3", [["HGETALL", K.toets3]]);      // zelftest TP2: alleen voor wie klas 3 ziet
       zet("lesperiode", [["GET", K.lesperiode]]);
       // Leerlingen per dag: alleen de reeksen die de pagina vraagt (?lln=...), één PFCOUNT per klas per reeks
-      const llnTekst = (req.query && req.query.lln) || (/[?&]lln=([0-9,\-]*)/.exec(req.url || "") || [])[1] || "";
-      const reeksen = leesReeksen(llnTekst);
+      const llnTekst = (req.query && req.query.lln) || (/[?&]lln=([0-9v,\-]*)/.exec(req.url || "") || [])[1] || "";
+      const reeksen = leesReeksen(llnTekst, nu);
       const llnpM = /[?&]llnp=([1-9])/.exec(req.url || ""), llnpW = parseInt((req.query && req.query.llnp) || (llnpM && llnpM[1]) || "0", 10);
       const llnp = llnpW >= 1 && llnpW <= LESPERIODE.max ? llnpW : 0;
       const pers = llnp ? [llnp] : [0, ...Array.from({ length: LESPERIODE.max }, (_, i) => i + 1)];   // 0 = zonder periode (oudere app)
-      zet("lln", [["GET", K.oefenaarsSinds], ...reeksen.flatMap(r => KLS.map(k => ["PFCOUNT", ...r.dagen.flatMap(d => pers.map(p => K.oefenaars(k, d, p)))]))]);
+      zet("lln", [["GET", K.oefenaarsSinds], ["GET", K.oefenaars5Sinds], ...reeksen.flatMap(r => KLS.map(k => ["PFCOUNT", ...(r.dagen
+        ? r.dagen.flatMap(d => pers.map(p => K.oefenaars(k, d, p)))
+        : r.vakken.flatMap(v => pers.map(p => K.oefenaars5(k, v, p))))]))]);
       const alles = await redis(opdr);
       const [actief, goed, fout, bezoeken, sinds, browsers, klassenRuw, onderwerpenRuw, uitsplitsing, tijdSinds, tijdOwSinds, tijdGoedRuw, tijdGoedSinds] = alles;
       const deel = (naam, n) => alles.slice(plek[naam], plek[naam] + n);
@@ -829,8 +844,9 @@ export default async function handler(req, res) {
         lesperiode: lesperiodeVan(alles[plek.lesperiode]),   // P1 t/m P4, zoals de docent hem heeft aangezet
         leerlingenPeriode: llnp || null,   // null = alle lesperiodes samen
         leerlingenSinds: (x => x ? parseInt(x, 10) : null)(alles[plek.lln]),   // start van de telling leerlingen per dag
+        leerlingen5Sinds: (x => x ? parseInt(x, 10) : null)(alles[plek.lln + 1]),   // start van de telling per vijf minuten
         leerlingen: Object.fromEntries(reeksen.map((r, i) => [r.naam,
-          Object.fromEntries(KLS.map((k, j) => [k, getal(alles[plek.lln + 1 + i * KLS.length + j])]))])),   // reeks → klas → aantal apparaten
+          Object.fromEntries(KLS.map((k, j) => [k, getal(alles[plek.lln + 2 + i * KLS.length + j])]))])),   // reeks → klas → aantal apparaten
         zelftest3: met3 ? (x => ({ voltooid: getal(x.voltooid), goed: getal(x.goed), fout: getal(x.fout) }))(hashNaarObject(alles[plek.toets3])) : null
       });
     }
