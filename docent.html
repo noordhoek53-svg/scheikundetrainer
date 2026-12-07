@@ -139,7 +139,8 @@ p{margin:0}
 .kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:860px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.kfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.tlwat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 .ot1fig{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kfig div{background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kfig b{font-family:var(--font-body);font-size:24px;font-weight:700;line-height:1.1}
@@ -315,7 +316,9 @@ function normalize(r){
     // Zelftest TP2 3e klas (sinds 2-12-2026): dezelfde totalen, voor wie klas 3 ziet
     zt3:r.zelftest3&&typeof r.zelftest3==='object' ? {voltooid:n(r.zelftest3.voltooid),goed:n(r.zelftest3.goed),fout:n(r.zelftest3.fout)} : null,
     // Lesperiode P1 t/m P4 die leerlingen in de app zien (testontwerp 3-12-2026). null: oude server zonder lesperiode.
-    lp:r.lesperiode>=1&&r.lesperiode<=4 ? r.lesperiode : null
+    lp:r.lesperiode>=1&&r.lesperiode<=4 ? r.lesperiode : null,
+    // Leerlingen per dag (sinds 7-12-2026). false: oude server zonder deze telling.
+    llnOk:!!(r.leerlingen&&typeof r.leerlingen==='object'), llnSince:(llnBewaar(r),llnSinds)
   };
 }
 
@@ -324,7 +327,8 @@ function normalize(r){
 const authKop=()=>sessie?{'x-sessie':sessie}:{'x-docentcode':code};
 async function haal(){
   let r;
-  try{ r=await fetch(API,{headers:authKop(),cache:'no-store',credentials:'same-origin'}); }
+  const lln=llnNodig(Date.now());
+  try{ r=await fetch(API+(lln.length?'?lln='+lln.join(','):''),{headers:authKop(),cache:'no-store',credentials:'same-origin'}); }
   catch(e){ return {status:0}; }
   let body=null; try{ body=await r.json(); }catch(e){}
   if(!body || typeof body!=='object' || Array.isArray(body)) return {status:0};
@@ -341,7 +345,7 @@ async function login(gebruiker,wachtwoord){
   return {status:r.status, fout:typeof body.fout==='string'?body.fout:'', wacht:Number.isFinite(body.wachtSeconden)?body.wachtSeconden:0, over:Number.isFinite(body.pogingenOver)?body.pogingenOver:null};
 }
 async function uitloggen(){
-  const s=sessie; stopTimer(); sessie=''; bewaarSessie(''); code=''; D=null; wie=null; err=null; modus='login'; show('lock');
+  const s=sessie; stopTimer(); LLN={}; llnSinds=null; sessie=''; bewaarSessie(''); code=''; D=null; wie=null; err=null; modus='login'; show('lock');
   if(s){ try{ await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-sessie':s},body:JSON.stringify({soort:'uitlog'}),credentials:'same-origin'}); }catch(e){} }
 }
 // Bij het openen: is er nog een sessie in dit tabblad, dan meteen het overzicht
@@ -442,9 +446,11 @@ function klasCard(k,now){
   const rows=KLAS[k].map(t=>{ const x=periodeCijfers(t,now); return {t,x,n:x.n,p:x.bekend?Math.round(x.goed/x.bekend*100):null}; });
   const scored=rows.filter(r=>r.x.bekend>=LAAG_MIN), low=scored.length>1? scored.reduce((a,b)=>b.p<a.p?b:a) : null;
   const sn=rows.reduce((a,r)=>a+r.n,0), sg=rows.reduce((a,r)=>a+r.x.goed,0), sb=rows.reduce((a,r)=>a+r.x.bekend,0), sp=sb?Math.round(sg/sb*100):null;
-  const fig = alles
+  const lv=D.llnOk&&periode!=='uur' ? llnWaarde(llnPlan(now).tot,k) : null;
+  const lfig = lv===null ? '' : `<div><b${lv!==undefined?` data-count="${lv}"`:''}>${lv===undefined?'…':nf(lv)}</b><span>${lv===1?'leerling':'leerlingen'} geoefend ${alles&&D.llnSince?'sinds '+fmtDate(D.llnSince):PNAAM[periode]}</span></div>`;
+  const fig = lfig + (alles
     ? `<div><b data-count="${K.keuzes}">${nf(K.keuzes)}</b><span>keer gekozen met de klasknop</span></div><div><b data-count="${K.browsers}">${nf(K.browsers)}</b><span>browsers, naar schatting</span></div>`
-    : `<div><b data-count="${sn}">${nf(sn)}</b><span>eerste ${sn===1?'antwoord':'antwoorden'} ${PNAAM[periode]}</span></div><div><b>${sp==null?'–':sp+'%'}</b><span>goed bij de eerste poging</span></div>`;
+    : `<div><b data-count="${sn}">${nf(sn)}</b><span>eerste ${sn===1?'antwoord':'antwoorden'} ${PNAAM[periode]}</span></div><div><b>${sp==null?'–':sp+'%'}</b><span>goed bij de eerste poging</span></div>`);
   const sub=r=>{
     const x=r.x;
     if(alles) return `${nf(x.geopend)} keer geopend. Eerste antwoorden: ${nf(x.goed)} goed en ${nf(x.fout)} fout.`;
@@ -481,6 +487,49 @@ const KOP={uur:'Tijd',dag:'Uur',week:'Dag',maand:'Dag',jaar:'Week'};
 const ONBEKEND='Onderwerp onbekend (oudere telling)';
 // periode: de keuze bovenaan, geldt voor de hele pagina. range: de indeling van de grafiek (bij "Alles" het schooljaar per week).
 let periode='dag', range='dag';
+/* ---------- Leerlingen per dag (sinds 7-12-2026) ----------
+   De server houdt per klas per dag bij hoeveel verschillende apparaten minstens één antwoord gaven. Anoniem: met een
+   HyperLogLog, dus zonder lijst met codes, alleen een schatting (ongeveer 1% afwijking). Een reeks dagen (bijvoorbeeld
+   7 dagen) telt elk apparaat één keer, ook als het op meerdere dagen oefende. Eén leerling op twee apparaten telt twee keer.
+   Dagen van vóór gisteren veranderen niet meer: die worden hier onthouden en niet opnieuw opgevraagd. */
+let LLN={}, llnSinds=null, tlWat='lln';
+const ymd=ms=>{ const d=new Date(ms); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); };
+const reeksNaam=(a,b)=>{ const x=ymd(a), y=ymd(b); return x===y?x:x+'-'+y; };
+// Welke reeksen de pagina nu nodig heeft: tot = de hele periode, bs = één reeks per staaf (null = vóór de start van de telling)
+function llnPlan(now){
+  if(periode==='uur') return {tot:null,bs:null};
+  const today=dayStart(now), sd=llnSinds?dayStart(llnSinds):null, vroegst=addDays(today,-399);
+  const van=s=>Math.max(s,sd||s,vroegst);
+  const start = periode==='dag'?today : periode==='week'?addDays(today,-6) : periode==='maand'?addDays(today,-29) : periode==='jaar'?dayStart(schoolStart(now)) : vroegst;
+  const tot = van(start)<=today ? reeksNaam(van(start),today) : null;
+  const bs = range==='dag'||range==='uur' ? null : buckets(now).map(b=>{ const e=Math.min(addDays(b.s,range==='jaar'?6:0),today); return (sd&&e<sd)||e<vroegst ? null : reeksNaam(van(b.s),e); });
+  return {tot,bs};
+}
+function llnNodig(now){
+  if(demo) return [];
+  const p=llnPlan(now), alle=[p.tot,...(p.bs||[])].filter(Boolean);
+  return [...new Set(alle)].filter(r=>!(LLN[r]&&LLN[r].vast));
+}
+function llnBewaar(r){
+  if(r.leerlingenSinds) llnSinds=Number(r.leerlingenSinds);
+  if(!r.leerlingen||typeof r.leerlingen!=='object') return;
+  const grens=ymd(addDays(dayStart(Date.now()),-1));   // alles wat vóór gisteren eindigt, ligt vast
+  for(const [naam,per] of Object.entries(r.leerlingen)){ if(!/^\d{8}(-\d{8})?$/.test(naam)||!per||typeof per!=='object') continue;
+    const n={}; for(const k in per){ const v=Math.round(Number(per[k])); n[k]=Number.isFinite(v)&&v>0?v:0; }
+    LLN[naam]={n,vast:naam.slice(-8)<grens}; }
+}
+// Aantal leerlingen in reeks r voor klas k; undefined = (nog) niet bekend
+function llnWaarde(r,k){
+  if(!r) return undefined;
+  if(demo){ const [a,b=a]=r.split('-'), d=x=>new Date(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6)).getTime(); let n=0, sd=0;
+    for(let t=d(a);t<=d(b);t=addDays(t,1)){ const wd=new Date(t).getDay(); n++; if(wd>0&&wd<6) sd++; }
+    const groot={1:96,3:61,4:28,5:22}[k]||20; return Math.min(groot,Math.round(groot*(sd?0.35+0.12*Math.min(sd,5):0.08)*(1+0.1*((+b.slice(6)*7+(+k))%5)/5))); }
+  const x=LLN[r]; return x&&x.n[k]!=null?x.n[k]:undefined;
+}
+function llnSeries(k,now){
+  const bs=buckets(now), p=llnPlan(now);
+  return bs.map((b,i)=>{ const r=p.bs&&p.bs[i], v=llnWaarde(r,k); return {...b,n:v||0,per:{},rest:0,solo:true,onbekend:v===undefined,voorStart:!r,now:now>=b.s&&now<b.e}; });
+}
 function uurMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ const n=Math.round(Number(o[k])); if(/^\d+$/.test(k)&&n>0) m[k]=n; } return m; }
 function vijfMap(o){ const m={}; if(o&&typeof o==='object') for(const k in o){ if(!/^\d+$/.test(k)) continue; const x=o[k]||{}, r={}; for(const t in TITEL){ const n=Math.round(Number(x[t])); if(n>0) r[t]=n; } m[k]=r; } return m; }
 const kleur=(k,t)=>`var(--c${KLAS[k].indexOf(t)+1})`;
@@ -569,15 +618,39 @@ function tlCard(k,ser){
     :`<div class="empty">Nog geen antwoorden in deze periode.</div>`}
   </section>`;
 }
+function tlCardLln(k,ser,now){
+  const tot=llnWaarde(llnPlan(now).tot,k), bekend=ser.filter(b=>!b.onbekend&&!b.voorStart), top=bekend.reduce((a,b)=>!a||b.n>a.n?b:a,null);
+  const ln=n=>`${nf(n)} ${n===1?'leerling':'leerlingen'}`;
+  const rows=ser.filter(b=>!b.voorStart).slice().reverse().map(b=>`<tr><td>${h(bucketName(b))}</td><td>${b.onbekend?'…':nf(b.n)}</td></tr>`).join('');
+  return `<section class="kcard" aria-labelledby="th${k}">
+    <h3 class="section-h" id="th${k}">${KLAS_NAME[k]}</h3>
+    ${bekend.length?`<div class="chart" data-chart="${k}" role="img" aria-label="${KLAS_NAME[k]}: ${tot===undefined?'':ln(tot)+' '+PNAAM[periode]+', '}${top&&top.n?`het meest ${h(bucketName(top))} met ${ln(top.n)}`:'nog niemand geoefend'}"></div>
+    <p class="csum">${tot===undefined?'':`<b>${ln(tot)}</b> ${PNAAM[periode]}${range==='week'||range==='maand'||range==='jaar'?' (wie op meer dagen oefende, telt hier één keer)':''}. `}${top&&top.n?`Drukste ${PER[range]}: ${h(bucketName(top))} (${ln(top.n)}).`:''}</p>
+    <details class="tbl"><summary>Bekijk als tabel</summary><div class="scroll"><table><thead><tr><th>${KOP[range]}</th><th>Leerlingen</th></tr></thead><tbody>${rows}</tbody></table></div></details>`
+    :`<div class="empty">${ser.some(b=>!b.voorStart)?'Even geduld…':'Leerlingen per dag worden geteld vanaf '+(D.llnSince?fmtDate(D.llnSince):'nu')+'.'}</div>`}
+  </section>`;
+}
 function tlSection(){
   if(!D.tl) return `<div class="ksection"><h2 class="section-h">Activiteit over tijd</h2><p class="demo-note"><span><strong>Nog geen tijdlijn.</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per uur.</span></p></div>`;
   const oud=(range==='uur'?!D.v5:!D.tlo);
-  const now=demo?Date.now():(lastOk||Date.now()), ser=Object.fromEntries(KLASSEN.map(k=>[k,series(k,now)]));
+  const now=demo?Date.now():(lastOk||Date.now());
+  // Leerlingen per staaf kan alleen per dag of per week (niet per uur): bij "Vandaag" en "Afgelopen uur" altijd antwoorden
+  const kanLln=D.llnOk&&range!=='uur'&&range!=='dag', lln=kanLln&&tlWat==='lln';
+  const ser=Object.fromEntries(KLASSEN.map(k=>[k,lln?llnSeries(k,now):series(k,now)]));
   // Elke klas een eigen schaal, passend bij het drukste vakje van die klas
   TL=Object.assign({ymax:Object.fromEntries(KLASSEN.map(k=>[k,niceMax(Math.max(1,...ser[k].map(b=>b.n)))]))},ser);
   const sinds=D.tloSince||D.tlSince;
+  const keuze=kanLln?`<div class="tlwat"><span class="pbar-l" id="tlwat-l">Toon</span><div class="seg" role="group" aria-labelledby="tlwat-l">${[['lln','Leerlingen'],['antw','Antwoorden']].map(([v,l])=>`<button type="button" data-act="tlwat" data-arg="${v}" aria-pressed="${tlWat===v}">${l}</button>`).join('')}</div></div>`:'';
+  const voorStart=lln&&D.llnSince&&KLASSEN.some(k=>ser[k].some(b=>b.voorStart));
+  if(lln) return `<div class="ksection tl">
+    <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
+    ${keuze}
+    <p class="muted">Aantal verschillende leerlingen dat minstens één vraag maakte, per ${PER[range]}. Eigenlijk telt de app apparaten: wie op twee apparaten oefent, telt twee keer. Elke klas heeft een eigen schaal.${voorStart?` Geteld sinds ${fmtDate(D.llnSince)}: van eerdere dagen is alleen het aantal antwoorden bekend.`:''}</p>
+  </div>
+  <div class="kgrid">${KLASSEN.map(k=>tlCardLln(k,ser[k],now)).join('')}</div>`;
   return `<div class="ksection tl">
     <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
+    ${keuze}
     <p class="muted">${periode==='alles'?'Bij "Alles" toont de grafiek het schooljaar. ':''}${range==='uur'?'De afgelopen 60 minuten, per vijf minuten.':`Aantal eerste antwoorden per ${PER[range]}.`} Elke kleur is een onderwerp. Elke klas heeft een eigen schaal: let op de getallen langs de as.${range!=='uur'&&sinds?` Geteld sinds ${fmtDate(sinds)}.`:''}</p>
     ${oud?`<p class="demo-note"><span><strong>${range==='uur'?'Nog geen cijfers per vijf minuten.':'Nog geen kleuren per onderwerp.'}</strong> Zet de nieuwe api/activiteit.mjs in je Vercel-project. Daarna telt elk antwoord ook mee per onderwerp${range==='uur'?' en per vijf minuten':''}.</span></p>`:''}
     ${!oud&&range!=='uur'&&D.tloSince&&D.tlSince&&D.tloSince-D.tlSince>3600000?`<p class="muted">Kleuren per onderwerp sinds ${fmtDate(D.tloSince)}. Daarvoor is alleen het totaal bekend (grijs).</p>`:''}
@@ -619,7 +692,7 @@ function tekenGrafiek(el,ymax,klaar){
       const x=L+i*step+gap/2;
       bars+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${ph}"/><g${b.now?' class="now"':''}>`;
       // Van onder naar boven: onderwerpen in vaste volgorde, daarna "onbekend". 2px ruimte tussen de stukjes.
-      const parts=KLAS[k].filter(t=>b.per[t]).map(t=>[b.per[t],kleur(k,t)]); if(b.rest) parts.push([b.rest,'var(--c0)']);
+      const parts=b.solo ? (b.n?[[b.n,'var(--green)']]:[]) : KLAS[k].filter(t=>b.per[t]).map(t=>[b.per[t],kleur(k,t)]); if(b.rest) parts.push([b.rest,'var(--c0)']);
       let cum=0;
       parts.forEach(([v,c],j)=>{
         // Tijdens het schuiven kan een staaf even boven de grafiek uitkomen: afkappen op de bovenrand
@@ -635,7 +708,8 @@ function tekenGrafiek(el,ymax,klaar){
     if(!klaar) return;
     const tip=el.querySelector('.tip');
     const showTip=i=>{ const b=ser[i];
-      tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`+delen(k,b).map(d=>`<span class="tr"><i style="background:${d.c}"></i>${h(d.naam)}: ${nf(d.n)}</span>`).join('');
+      if(b.solo) tip.innerHTML=b.voorStart?`${h(bucketName(b))}: nog niet geteld`:`<b>${b.onbekend?'…':nf(b.n)}</b> ${b.n===1?'leerling':'leerlingen'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`;
+      else tip.innerHTML=`<b>${nf(b.n)}</b> ${b.n===1?'antwoord':'antwoorden'} · ${h(bucketName(b))}${b.now?' (nu bezig)':''}`+delen(k,b).map(d=>`<span class="tr"><i style="background:${d.c}"></i>${h(d.naam)}: ${nf(d.n)}</span>`).join('');
       tip.hidden=false;
       const cx=L+i*step+step/2, half=tip.offsetWidth/2+2; tip.style.left=Math.min(W-half,Math.max(half,cx))+'px'; tip.style.top=y(b.n)+'px'; };
     el.querySelectorAll('.hit').forEach(r=>{ r.addEventListener('pointerenter',()=>showTip(+r.dataset.i)); r.addEventListener('pointerdown',()=>showTip(+r.dataset.i)); });
@@ -836,8 +910,9 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
-  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.goedPerUur=x.gd; DEMO.vijfMinutenGoed=x.v5g; DEMO.goedSinds=DEMO.sinds; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
-  if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); }
+  if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.goedPerUur=x.gd; DEMO.vijfMinutenGoed=x.v5g; DEMO.goedSinds=DEMO.sinds; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; DEMO.leerlingen={}; DEMO.leerlingenSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
+  if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); if(view==='dash'&&!demo&&llnNodig(Date.now()).length) refresh(); }
+  if(el.dataset.act==='tlwat'){ tlWat=el.dataset.arg; render(false); }
   if(el.dataset.act==='lesperiode') lpZet(+el.dataset.arg);
   if(el.dataset.act==='lock'){ demo=false; D=null; KLASSEN=ALLE_KLASSEN.slice(); show('lock'); }
   if(el.dataset.act==='modus'){ modus=el.dataset.arg; err=null; render(false); }
