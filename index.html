@@ -461,6 +461,20 @@ td.f{font-weight:700;font-size:17px}
 .counts td,.counts th{text-align:center}
 .counts td:first-child,.counts th:first-child{text-align:left}
 .counts tr.mis td{color:var(--bad);font-weight:700}
+.counts.per-stof th,.counts.per-stof td{padding:6px 5px;vertical-align:middle}
+.counts.per-stof th:first-child{padding-left:8px}
+.counts.per-stof thead th.mis{color:var(--bad)}
+.counts.per-stof th.stof{font-size:16px;font-weight:700;color:var(--ink);background:none;text-align:left}
+.counts.per-stof th.stof .co{color:var(--green)}
+.counts.per-stof td b{display:block;font-size:17px;line-height:1.2}
+.counts.per-stof td small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.counts.per-stof td.leeg{color:var(--muted)}
+.counts.per-stof tr.kant th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:5px 8px}
+.counts.per-stof tr.som th{text-align:left;font-size:14px;color:var(--ink);background:var(--surface-2)}
+.counts.per-stof tr.som td{font-weight:800;font-size:18px;background:var(--surface-2)}
+.counts.per-stof tr.som td.mis{color:var(--bad)}
+.counts-uitleg{font-size:14px;color:var(--muted);margin-top:6px}
+.counts.per-stof tr:last-child th{border-bottom:0}
 .work{display:flex;flex-direction:column;gap:6px;font-size:15px}
 .work div{background:var(--surface);border-radius:10px;padding:8px 10px}
 .dots{display:flex;flex-wrap:wrap;gap:6px}
@@ -1713,7 +1727,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.f21a8ec0c1.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.b8b7062b2b.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.0fccad276b.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.b8b7062b2b.js","na":["rekenen"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.4ac1886b60.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
