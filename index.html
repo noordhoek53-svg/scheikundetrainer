@@ -1364,7 +1364,7 @@ function meld(data){
   const t=Date.now(), x=data.soort==='bezoek'?{s:'b'}
     : data.soort==='klas'?{s:'k',k:data.klas}
     : data.soort==='onderwerp'?{s:'o',o:data.onderwerp}
-    : data.soort==='antwoord'?{s:'a',o:data.onderwerp,g:data.goed?1:0,t}
+    : data.soort==='antwoord'?{s:'a',o:data.onderwerp,g:data.goed?1:0,t,p:(typeof periodeNu==='function'?periodeNu():0)}
     : data.soort==='toets1'?{s:'t',g:data.goed,f:data.fout}
     : data.soort==='toets3'?{s:'z',g:data.goed,f:data.fout}
     : null;

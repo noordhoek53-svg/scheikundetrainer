@@ -140,6 +140,18 @@ p{margin:0}
 @media (min-width:860px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .kfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+/* Schuif "Leerlingen per lesperiode" (zelfde vorm als de periodeschuif in de app) */
+.lpf-rij{position:relative;display:grid;grid-template-columns:repeat(5,1fr);padding:4px;border-radius:999px;background:var(--surface-2);box-shadow:inset 0 1px 3px rgba(13,59,39,.14)}
+.lpf-duim{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:999px;background:linear-gradient(135deg,var(--green),color-mix(in srgb,var(--green) 70%,var(--lime)));box-shadow:0 6px 16px -6px color-mix(in srgb,var(--green) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.25);transform:translateX(calc(var(--i,0) * 100%));transition:transform .42s cubic-bezier(.34,1.45,.5,1),background .3s;pointer-events:none}
+.lpf-rij.terug .lpf-duim{background:linear-gradient(135deg,var(--hint),color-mix(in srgb,var(--hint) 65%,#FFD25C));box-shadow:0 6px 16px -6px color-mix(in srgb,var(--hint) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.lpf{position:relative;z-index:1;height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0 4px;font-family:var(--font-display);font-weight:800;font-size:17px;transition:color .25s}
+.lpf[aria-checked="true"]{color:#fff}
+.lpf-nu{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.lpf[aria-checked="true"] .lpf-nu{background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+@media (hover:hover){.lpf:not([aria-checked="true"]):hover{color:var(--ink)}}
+.lpf-let{display:flex;gap:8px;align-items:flex-start}
+.lpf-let i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--hint-soft);color:var(--hint);font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:1px}
+@media (prefers-reduced-motion:reduce){.lpf-duim{transition:none}}
 .tlwat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 .ot1fig{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kfig div{background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -328,7 +340,7 @@ const authKop=()=>sessie?{'x-sessie':sessie}:{'x-docentcode':code};
 async function haal(){
   let r;
   const lln=llnNodig(Date.now());
-  try{ r=await fetch(API+(lln.length?'?lln='+lln.join(','):''),{headers:authKop(),cache:'no-store',credentials:'same-origin'}); }
+  try{ r=await fetch(API+(lln.length?'?lln='+lln.join(',')+(llnP?'&llnp='+llnP:''):''),{headers:authKop(),cache:'no-store',credentials:'same-origin'}); }
   catch(e){ return {status:0}; }
   let body=null; try{ body=await r.json(); }catch(e){}
   if(!body || typeof body!=='object' || Array.isArray(body)) return {status:0};
@@ -345,7 +357,7 @@ async function login(gebruiker,wachtwoord){
   return {status:r.status, fout:typeof body.fout==='string'?body.fout:'', wacht:Number.isFinite(body.wachtSeconden)?body.wachtSeconden:0, over:Number.isFinite(body.pogingenOver)?body.pogingenOver:null};
 }
 async function uitloggen(){
-  const s=sessie; stopTimer(); LLN={}; llnSinds=null; sessie=''; bewaarSessie(''); code=''; D=null; wie=null; err=null; modus='login'; show('lock');
+  const s=sessie; stopTimer(); LLN={}; llnSinds=null; llnP=0; sessie=''; bewaarSessie(''); code=''; D=null; wie=null; err=null; modus='login'; show('lock');
   if(s){ try{ await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-sessie':s},body:JSON.stringify({soort:'uitlog'}),credentials:'same-origin'}); }catch(e){} }
 }
 // Bij het openen: is er nog een sessie in dit tabblad, dan meteen het overzicht
@@ -387,7 +399,9 @@ async function refresh(){
   const res=await haal();
   refreshing=false;
   if(view!=='dash' || demo) return;
-  if(res.status===200){ D=normalize(res.body); lastOk=Date.now(); stale=false; render(false); }
+  if(res.status===200){ D=normalize(res.body); lastOk=Date.now(); stale=false; render(false);
+    // Tijdens het verversen een andere periode of lesperiode gekozen: die cijfers meteen nog ophalen (één keer)
+    if(!refresh.nog && llnNodig(Date.now(),true).length){ refresh.nog=true; setTimeout(()=>refresh().finally(()=>{ refresh.nog=false; }),0); } }
   else if(res.status===401){ stopTimer(); D=null;
     err={msg: sessie ? 'Je bent uitgelogd. Je login is verlopen of door de beheerder gewijzigd. Log opnieuw in.' : res.codeUit ? res.fout : 'De docentcode is veranderd. Vul de nieuwe code in.'};
     if(sessie){ sessie=''; bewaarSessie(''); modus='login'; } code=''; show('lock'); }
@@ -447,7 +461,7 @@ function klasCard(k,now){
   const scored=rows.filter(r=>r.x.bekend>=LAAG_MIN), low=scored.length>1? scored.reduce((a,b)=>b.p<a.p?b:a) : null;
   const sn=rows.reduce((a,r)=>a+r.n,0), sg=rows.reduce((a,r)=>a+r.x.goed,0), sb=rows.reduce((a,r)=>a+r.x.bekend,0), sp=sb?Math.round(sg/sb*100):null;
   const lv=D.llnOk&&periode!=='uur' ? llnWaarde(llnPlan(now).tot,k) : null;
-  const lfig = lv===null ? '' : `<div><b${lv!==undefined?` data-count="${lv}"`:''}>${lv===undefined?'…':nf(lv)}</b><span>${lv===1?'leerling':'leerlingen'} geoefend ${alles&&D.llnSince?'sinds '+fmtDate(D.llnSince):PNAAM[periode]}</span></div>`;
+  const lfig = lv===null ? '' : `<div><b${lv!==undefined?` data-count="${lv}"`:''}>${lv===undefined?'…':nf(lv)}</b><span>${lv===1?'leerling':'leerlingen'} geoefend ${alles&&D.llnSince?'sinds '+fmtDate(D.llnSince):PNAAM[periode]}${llnP?' in P'+llnP:''}</span></div>`;
   const fig = lfig + (alles
     ? `<div><b data-count="${K.keuzes}">${nf(K.keuzes)}</b><span>keer gekozen met de klasknop</span></div><div><b data-count="${K.browsers}">${nf(K.browsers)}</b><span>browsers, naar schatting</span></div>`
     : `<div><b data-count="${sn}">${nf(sn)}</b><span>eerste ${sn===1?'antwoord':'antwoorden'} ${PNAAM[periode]}</span></div><div><b>${sp==null?'–':sp+'%'}</b><span>goed bij de eerste poging</span></div>`);
@@ -492,7 +506,7 @@ let periode='dag', range='dag';
    HyperLogLog, dus zonder lijst met codes, alleen een schatting (ongeveer 1% afwijking). Een reeks dagen (bijvoorbeeld
    7 dagen) telt elk apparaat één keer, ook als het op meerdere dagen oefende. Eén leerling op twee apparaten telt twee keer.
    Dagen van vóór gisteren veranderen niet meer: die worden hier onthouden en niet opnieuw opgevraagd. */
-let LLN={}, llnSinds=null, tlWat='lln';
+let LLN={}, llnSinds=null, tlWat='lln', llnP=0;   // llnP: 0 = alle lesperiodes, 1-4 = alleen leerlingen die in de app op die periode stonden
 const ymd=ms=>{ const d=new Date(ms); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); };
 const reeksNaam=(a,b)=>{ const x=ymd(a), y=ymd(b); return x===y?x:x+'-'+y; };
 // Welke reeksen de pagina nu nodig heeft: tot = de hele periode, bs = één reeks per staaf (null = vóór de start van de telling)
@@ -505,10 +519,11 @@ function llnPlan(now){
   const bs = range==='dag'||range==='uur' ? null : buckets(now).map(b=>{ const e=Math.min(addDays(b.s,range==='jaar'?6:0),today); return (sd&&e<sd)||e<vroegst ? null : reeksNaam(van(b.s),e); });
   return {tot,bs};
 }
-function llnNodig(now){
-  if(demo) return [];
+// ontbrekend: alleen reeksen die er nog helemaal niet zijn (om te beslissen of er meteen opgehaald moet worden)
+function llnNodig(now,ontbrekend){
+  if(demo || (D&&!D.llnOk)) return [];
   const p=llnPlan(now), alle=[p.tot,...(p.bs||[])].filter(Boolean);
-  return [...new Set(alle)].filter(r=>!(LLN[r]&&LLN[r].vast));
+  return [...new Set(alle)].filter(r=>{ const x=LLN[llnP+'|'+r]; return ontbrekend ? !x : !(x&&x.vast); });
 }
 function llnBewaar(r){
   if(r.leerlingenSinds) llnSinds=Number(r.leerlingenSinds);
@@ -516,15 +531,16 @@ function llnBewaar(r){
   const grens=ymd(addDays(dayStart(Date.now()),-1));   // alles wat vóór gisteren eindigt, ligt vast
   for(const [naam,per] of Object.entries(r.leerlingen)){ if(!/^\d{8}(-\d{8})?$/.test(naam)||!per||typeof per!=='object') continue;
     const n={}; for(const k in per){ const v=Math.round(Number(per[k])); n[k]=Number.isFinite(v)&&v>0?v:0; }
-    LLN[naam]={n,vast:naam.slice(-8)<grens}; }
+    LLN[(Number(r.leerlingenPeriode)||0)+'|'+naam]={n,vast:naam.slice(-8)<grens}; }
 }
 // Aantal leerlingen in reeks r voor klas k; undefined = (nog) niet bekend
 function llnWaarde(r,k){
   if(!r) return undefined;
   if(demo){ const [a,b=a]=r.split('-'), d=x=>new Date(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6)).getTime(); let n=0, sd=0;
     for(let t=d(a);t<=d(b);t=addDays(t,1)){ const wd=new Date(t).getDay(); n++; if(wd>0&&wd<6) sd++; }
-    const groot={1:96,3:61,4:28,5:22}[k]||20; return Math.min(groot,Math.round(groot*(sd?0.35+0.12*Math.min(sd,5):0.08)*(1+0.1*((+b.slice(6)*7+(+k))%5)/5))); }
-  const x=LLN[r]; return x&&x.n[k]!=null?x.n[k]:undefined;
+    const groot={1:96,3:61,4:28,5:22}[k]||20, alle=Math.min(groot,Math.round(groot*(sd?0.35+0.12*Math.min(sd,5):0.08)*(1+0.1*((+b.slice(6)*7+(+k))%5)/5)));
+    return llnP ? Math.round(alle*({1:.08,2:.9,3:0,4:0}[llnP])) : alle; }
+  const x=LLN[llnP+'|'+r]; return x&&x.n[k]!=null?x.n[k]:undefined;
 }
 function llnSeries(k,now){
   const bs=buckets(now), p=llnPlan(now);
@@ -645,7 +661,7 @@ function tlSection(){
   if(lln) return `<div class="ksection tl">
     <h2 class="section-h">Activiteit over tijd<span class="ptag">${h(RANGES.find(x=>x[0]===periode)[1])}</span></h2>
     ${keuze}
-    <p class="muted">Aantal verschillende leerlingen dat minstens één vraag maakte, per ${PER[range]}. Eigenlijk telt de app apparaten: wie op twee apparaten oefent, telt twee keer. Elke klas heeft een eigen schaal.${voorStart?` Geteld sinds ${fmtDate(D.llnSince)}: van eerdere dagen is alleen het aantal antwoorden bekend.`:''}</p>
+    <p class="muted">Aantal verschillende leerlingen dat minstens één vraag maakte${llnP?`, terwijl ze in de app op periode ${llnP} stonden`:''}, per ${PER[range]}. Eigenlijk telt de app apparaten: wie op twee apparaten oefent, telt twee keer. Elke klas heeft een eigen schaal.${voorStart?` Geteld sinds ${fmtDate(D.llnSince)}: van eerdere dagen is alleen het aantal antwoorden bekend.`:''}</p>
   </div>
   <div class="kgrid">${KLASSEN.map(k=>tlCardLln(k,ser[k],now)).join('')}</div>`;
   return `<div class="ksection tl">
@@ -692,7 +708,7 @@ function tekenGrafiek(el,ymax,klaar){
       const x=L+i*step+gap/2;
       bars+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${ph}"/><g${b.now?' class="now"':''}>`;
       // Van onder naar boven: onderwerpen in vaste volgorde, daarna "onbekend". 2px ruimte tussen de stukjes.
-      const parts=b.solo ? (b.n?[[b.n,'var(--green)']]:[]) : KLAS[k].filter(t=>b.per[t]).map(t=>[b.per[t],kleur(k,t)]); if(b.rest) parts.push([b.rest,'var(--c0)']);
+      const parts=b.solo ? (b.n?[[b.n,llnP&&D.lp&&llnP<D.lp?'var(--hint)':'var(--green)']]:[]) : KLAS[k].filter(t=>b.per[t]).map(t=>[b.per[t],kleur(k,t)]); if(b.rest) parts.push([b.rest,'var(--c0)']);
       let cum=0;
       parts.forEach(([v,c],j)=>{
         // Tijdens het schuiven kan een staaf even boven de grafiek uitkomen: afkappen op de bovenrand
@@ -725,6 +741,21 @@ function goedNote(){
   const vanaf=(Math.floor(D.tgSince/UUR)+1)*UUR;
   return demo ? '' : `<p class="muted">Goed en fout per periode zijn bekend vanaf ${fmtDate(vanaf)} ${fmtTime(vanaf)}. Van eerdere antwoorden is alleen het aantal bekend.</p>`;
 }
+/* Schuif bovenaan: leerlingen per lesperiode. Zo zie je of leerlingen per ongeluk nog in een vorige periode oefenen.
+   De app stuurt sinds 7-12-2026 bij elk antwoord mee welke periode de leerling open heeft. Alleen het aantal leerlingen
+   is per periode bekend; antwoorden en onderwerpen tellen alle periodes samen. */
+function lpfSection(){
+  if(!D.llnOk) return '';
+  const nu=D.lp, terug=llnP&&nu&&llnP<nu;
+  const knop=(v,l)=>`<button type="button" class="lpf" role="radio" data-act="llnp" data-arg="${v}" aria-checked="${llnP===v}" aria-label="${v?'Periode '+v+(v===nu?', huidige periode':''):'Alle periodes'}">${l}${v&&v===nu?'<span class="lpf-nu" aria-hidden="true"></span>':''}</button>`;
+  const uitleg = !llnP ? 'Alle leerlingen samen. Kies een periode om te zien wie er in de app op die periode stond.'
+    : terug ? `<span class="lpf-let"><i aria-hidden="true">!</i><span>Leerlingen die in de app nog op <b>periode ${llnP}</b> stonden, een vorige periode (de app staat nu op P${nu}).</span></span>`
+    : llnP===nu ? `Leerlingen in de huidige periode (P${nu}).` : `Periode ${llnP} is nog niet open in de app.`;
+  const sinds = D.llnSince ? ` Geteld vanaf ${fmtDate(D.llnSince)}; oudere versies van de app tellen alleen mee bij "Alle".` : '';
+  return `<div class="pbar"><span class="pbar-l" id="lpf-l">Leerlingen per lesperiode</span>
+    <div class="lpf-rij${terug?' terug':''}" role="radiogroup" aria-labelledby="lpf-l"><span class="lpf-duim" style="--i:${llnP}" aria-hidden="true"></span>${knop(0,'Alle')}${[1,2,3,4].map(p=>knop(p,'P'+p)).join('')}</div>
+    <p class="muted">${uitleg}${llnP?sinds+' Antwoorden en onderwerpen tellen alle periodes samen.':''}</p></div>`;
+}
 function vDash(){
   const now=demo?Date.now():(lastOk||Date.now()), alles=periode==='alles';
   // Kerncijfers voor de gekozen periode. Bij "Alles" de totalen sinds het begin.
@@ -756,6 +787,7 @@ function vDash(){
   ${lpSection()}
   ${note}
   ${pbar}
+  ${lpfSection()}
   <div class="kpis">
     <div class="kpi"><span class="kl"><i class="live${D.active?' on':''}"></i>Nu actief</span><b>${nf(D.active)}</b><span class="ks">browsers in de afgelopen 2,5 minuut${D.beperkt?', in de hele app':''}</span></div>
     ${D.beperkt?`<div class="kpi"><span class="kl">Browsers</span><b data-count="${kbSom}">${nf(kbSom)}</b><span class="ks">kozen ${klasLijst()}, naar schatting, sinds het begin.</span></div>`
@@ -911,8 +943,11 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   if(el.dataset.act==='demo'){ if(!DEMO.tijdlijn){ const x=demoTijdlijn(); DEMO.tijdlijn=x.kl; DEMO.tijdlijnPerOnderwerp=x.ow; DEMO.vijfMinuten=x.v5; DEMO.goedPerUur=x.gd; DEMO.vijfMinutenGoed=x.v5g; DEMO.goedSinds=DEMO.sinds; DEMO.tijdlijnSinds=DEMO.tijdlijnPerOnderwerpSinds=DEMO.sinds; DEMO.leerlingen={}; DEMO.leerlingenSinds=DEMO.sinds; } demo=true; err=null; D=normalize(DEMO); show('dash'); }
-  if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); if(view==='dash'&&!demo&&llnNodig(Date.now()).length) refresh(); }
+  if(el.dataset.act==='periode'){ periode=el.dataset.arg; range=periode==='alles'?'jaar':periode; render(false); if(view==='dash'&&!demo&&llnNodig(Date.now(),true).length) refresh(); }
   if(el.dataset.act==='tlwat'){ tlWat=el.dataset.arg; render(false); }
+  if(el.dataset.act==='llnp'){ const oud=llnP; llnP=+el.dataset.arg; render(false);
+    const d=document.querySelector('.lpf-duim'); if(d&&oud!==llnP&&!rustig()){ d.style.transition='none'; d.style.setProperty('--i',oud); void d.offsetWidth; d.style.transition=''; d.style.setProperty('--i',llnP); }
+    if(view==='dash'&&!demo&&llnNodig(Date.now(),true).length) refresh(); }
   if(el.dataset.act==='lesperiode') lpZet(+el.dataset.arg);
   if(el.dataset.act==='lock'){ demo=false; D=null; KLASSEN=ALLE_KLASSEN.slice(); show('lock'); }
   if(el.dataset.act==='modus'){ modus=el.dataset.arg; err=null; render(false); }
