@@ -1851,7 +1851,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.fca4c0ab0b.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.852f21f3b1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.842dfc7944.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.8feb8f3827.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.852f21f3b1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.842dfc7944.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -2744,7 +2744,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && ptIsOpen(ptc)){ ptClose({focus:ptc.contains(document.activeElement)}); return; }
   if(ptKey(e)) return;
   const tag=(e.target.tagName||'').toLowerCase();
-  if(tag==='input') { if(e.key==='Enter' && e.target.classList.contains('coef')){ e.preventDefault(); if(S.screen.name==='r3') r3CoefCheck(); else checkEq(); } return; }
+  if(tag==='input') { if(e.key==='Enter' && e.target.classList.contains('coef')){ e.preventDefault(); if(S.screen.name==='r3') r3CoefCheck(); else if(S.screen.name==='toets1') ot1Nav(1); else if(S.screen.name==='toets') toetsNav(1); else checkEq(); } return; }
   if(/^[1-4]$/.test(e.key)){
     const btns=[...document.querySelectorAll('.opts .opt')]; const b=btns[+e.key-1];
     if(b && !b.disabled){ e.preventDefault(); b.click(); }
@@ -2798,7 +2798,13 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('focusout',e=>{ if(e.target.classList && e.target.classList.contains('ptable') && !ptHover) ptZoomOff(ptWrap()); });
 
 // Getal kiezen, slepen en neerzetten. Bij verbranding/ontleding (scherm r3) horen de vakjes bij de huidige stap.
-function eqDoel(){ return S.screen.name==='r3' ? (typeof r3Coef==='function' ? r3Coef() : null) : S.eqCur; }
+function eqDoel(){
+  if(S.screen.name==='r3') return typeof r3Coef==='function' ? r3Coef() : null;
+  // Oefentoets 1e klas en Zelftest TP2: de vakjes horen bij de huidige toetsvraag (antwoord in x.given)
+  if(S.screen.name==='toets1'||S.screen.name==='toets'){ const T=S.screen.name==='toets1'?S.ot1:S.toets, x=T&&T.phase==='ask'&&T.qs[T.i];
+    if(!x||x.t!=='eq') return null; return {get coeffs(){ return x.given; }, solved:false, get sel(){ return T.nsel||null; }, set sel(v){ T.nsel=v; }}; }
+  return S.eqCur;
+}
 let drag=null;
 document.addEventListener('pointerdown',e=>{
   const coef=e.target.closest('.coef');
