@@ -1094,6 +1094,10 @@ html:has(.hc-rood){overflow:hidden}
 .pg-reset svg{vertical-align:-3px;margin-right:6px}
 .wisin{display:block;width:100%;margin-top:10px;font:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);text-transform:uppercase}
 .wisin.fout{border-color:var(--bad)}
+
+.gsym-kaart .gsym-nr{font-size:13px;color:var(--muted);margin-top:2px}
+.tile .tile-svg{width:30px;height:30px;display:block}
+.seg .gsym-mini{display:inline-block;width:26px;height:26px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1158,6 +1162,8 @@ const EQS = {
   C:['C4H10(g) + O2(g) -> CO2(g) + H2O(l)','C2H6(g) + O2(g) -> CO2(g) + H2O(l)','C6H14(l) + O2(g) -> CO2(g) + H2O(l)','NH3(g) + O2(g) -> NO(g) + H2O(l)','Ca(OH)2(aq) + HCl(aq) -> CaCl2(aq) + H2O(l)','Al(OH)3(s) + H2SO4(aq) -> Al2(SO4)3(aq) + H2O(l)','Pb(NO3)2(s) -> PbO(s) + NO2(g) + O2(g)','Ba(OH)2(aq) + H3PO4(aq) -> Ba3(PO4)2(s) + H2O(l)','(NH4)2Cr2O7(s) -> Cr2O3(s) + N2(g) + H2O(l)','Cu(s) + HNO3(aq) -> Cu(NO3)2(aq) + NO(g) + H2O(l)','KClO3(s) -> KCl(s) + O2(g)','Mg3N2(s) + H2O(l) -> Mg(OH)2(s) + NH3(g)','Fe2(SO4)3(aq) + KOH(aq) -> K2SO4(aq) + Fe(OH)3(s)','Al(s) + H2SO4(aq) -> Al2(SO4)3(aq) + H2(g)','Ca3(PO4)2(s) + SiO2(s) + C(s) -> CaSiO3(s) + P4(s) + CO(g)','C3H8O(l) + O2(g) -> CO2(g) + H2O(l)']
 };
 
+// Tegel van Gevarensymbolen: een geschetste gevarenruit met uitroepteken, in de kleur van de tegeltekst
+const GEV_TEGEL='<svg class="tile-svg" viewBox="0 0 40 40"><path d="M20 3.5 36.5 20 20 36.5 3.5 20Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 11.5v11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="28" r="2.1" fill="currentColor"/></svg>';
 const TOPICS = {
   elem:{klas:1,title:'Elementnamen en symbolen',goal:'Je kent de namen en symbolen van 39 elementen.',kind:'list',tile:'Fe',z:26,overview:true,dirs:[['n2s','Naam → symbool'],['s2n','Symbool → naam']],ex:['ijzer','Fe'],forms:['mc'],alles:'Alle elementen achter elkaar'},
   fasen:{klas:1,title:'Fasen en faseovergangen',goal:'Je benoemt de zes faseovergangen en kent het smelt- en kookpunt van water.',kind:'lesson',tile:'H2O'},
@@ -1179,14 +1185,15 @@ const TOPICS = {
       ['com','Volume en dichtheid',0,'Vρ','Reken eerst het volume uit, en dan de dichtheid.','com'],
       ['mat','Welk materiaal is het?',0,'?','Bereken het volume en de dichtheid. Zoek dan in BINAS op welk materiaal het is.','mat'],
       ['matkg','Welk materiaal is het? (met kg)',0,'kg','Extra: hetzelfde, maar de massa staat in kilogram.','mat']]},
-  oml1:{klas:1,title:'Afstanden omrekenen',goal:'Je rekent lengtematen om: km, m, dm, cm en mm. Elke stap op de trap is keer 10.',kind:'r3',delen:['klas1'],tile:'km',
+  om1:{klas:1,title:'Omrekenen',goal:'Je rekent afstanden, oppervlaktes en inhoudsmaten om met de trap. Kies wat je wilt oefenen.',kind:'groep',kids:['oml1','omo1','omi1'],tile:'m²'},
+  oml1:{klas:1,ouder:'om1',title:'Afstanden omrekenen',goal:'Je rekent lengtematen om: km, m, dm, cm en mm. Elke stap op de trap is keer 10.',kind:'r3',delen:['klas1'],tile:'km',
     levels:[['lmeer','Meer stappen','Van km naar m, van m naar mm en terug.'],['lkomma','Kommagetallen','Grote en kleine getallen met een komma, zonder hulpstap.'],['lecht','In het echt','Omrekenen in een verhaaltje: potloden, fietsroutes en bergen.']]},
-  omo1:{klas:1,title:'Oppervlaktes omrekenen',goal:'Je rekent oppervlaktematen om: km², m², dm², cm² en mm². Elke stap op de trap is keer 100.',kind:'r3',delen:['klas1'],tile:'m²',
+  omo1:{klas:1,ouder:'om1',title:'Oppervlaktes omrekenen',goal:'Je rekent oppervlaktematen om: km², m², dm², cm² en mm². Elke stap op de trap is keer 100.',kind:'r3',delen:['klas1'],tile:'m²',
     levels:[['obuur','Eén stap op de trap','Van m² naar dm² en terug: elke stap is × 100. Waarom? Dat zie je ook.'],['omeer','Meer stappen','Van m² naar cm², van km² naar m² en terug.'],['okomma','Kommagetallen','Grote en kleine getallen met een komma, zonder hulpstap.'],['oecht','In het echt','Omrekenen in een verhaaltje: kamers, tegels en postzegels.']]},
-  omi1:{klas:1,title:'Inhoudsmaten omrekenen',goal:'Je rekent inhoudsmaten om: m³, dm³ en cm³, en L, dL, cL en mL. 1 L = 1 dm³ en 1 mL = 1 cm³.',kind:'r3',delen:['klas1'],tile:'dm³',
+  omi1:{klas:1,ouder:'om1',title:'Inhoudsmaten omrekenen',goal:'Je rekent inhoudsmaten om: m³, dm³ en cm³, en L, dL, cL en mL. 1 L = 1 dm³ en 1 mL = 1 cm³.',kind:'r3',delen:['klas1'],tile:'dm³',
     levels:[['ikub','Kubieke maten','m³, dm³ en cm³: elke stap is × 1000.'],['iliter','Liters','L, dL, cL en mL: elke stap is × 10.'],['ikop','Liters en kubieke maten','Met 1 L = 1 dm³ en 1 mL = 1 cm³.'],['iecht','In het echt','Omrekenen in een verhaaltje: pakken melk, emmers en zwembaden.']]},
-  gev1:{klas:1,title:'Gevarensymbolen',goal:'Je kent de zes gevarensymbolen uit je boek, beide kanten op: van symbool naar betekenis en andersom.',kind:'r3',delen:['klas1'],tile:'!',
-    levels:[['gs2b','Symbool → betekenis','Je ziet een symbool. Wat betekent het?'],['gb2s','Betekenis → symbool','Je krijgt de betekenis. Welk symbool hoort erbij?'],['guit','Uitleg en voorbeelden','Welk symbool hoort bij een stof die snel brandt, ontploft of je huid aantast?'],['galle','Extra: alle negen symbolen','Ook gassen onder druk, gevaar voor de gezondheid en gevaar voor het milieu.']]},
+  gev1:{klas:1,title:'Gevarensymbolen',goal:'Je kent de zes gevarensymbolen uit je boek, beide kanten op: van symbool naar betekenis en andersom.',kind:'r3',delen:['klas1'],tile:GEV_TEGEL,
+    levels:[['gsym','Symbolen uit je boek','De zes gevarensymbolen uit je boek. Kies zelf de vraagrichting.'],['guit','Uitleg en voorbeelden','Welk symbool hoort bij een stof die snel brandt, ontploft of je huid aantast?'],['galle','Extra: alle symbolen en borden','Alle negen GHS-symbolen en de gele waarschuwingsborden uit BINAS tabel 97C, door elkaar.']]},
   begr1:{klas:1,title:'Begrippentrainer',goal:'Je oefent de begrippen uit NOVA hoofdstuk 2 en uit WBDDU hoofdstuk 1. Klaar voor de toets?',kind:'begrip',tile:'Aa'},
   ion4:{klas:4,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
   ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
@@ -1253,6 +1260,14 @@ const BOEK_IC = '<svg class="bk-ic" viewBox="0 0 16 16" aria-hidden="true" fill=
 function boekLabel(t,niv){ let b=BOEK[t]; if(b&&b.niv&&b.niv[niv]) b=Object.assign({},b,b.niv[niv]); return b?`<span class="bk" title="Chemie Overal 3 vwo, paragraaf ${b.par}${b.ook?' en '+b.ook.par:''}">${BOEK_IC}<span class="vh">Boek, paragraaf </span>§${b.par}${b.ook?` <span class="bk-en">en</span> §${b.ook.par}`:''}</span>`:''; }
 function leesTerug(t,niv){ const b=BOEK[t]; if(!b) return ''; const n=Object.assign({},b,(b.niv&&b.niv[niv])||{});
   return `<p class="bk-terug">${BOEK_IC}<span><b>Lees terug</b> §${n.par} ${n.titel}${n.ook?` en §${n.ook.par} ${n.ook.titel}`:''}<span class="bk-sub">${n.kop}</span></span></p>`; }
+
+// In het oefenmenu: onderwerpen van een groep (bijvoorbeeld Omrekenen) samen als één tegel, op de plek van de eerste.
+// KLAS zelf blijft per onderwerp (voor de tellers en de voortgang).
+function menuOnderwerpen(lijst){
+  const uit=[];
+  for(const t of lijst){ const o=TOPICS[t].ouder; const g=o&&TOPICS[o].kind==='groep'?o:t; if(!uit.includes(g)) uit.push(g); }
+  return uit;
+}
 /* =========================================================
    "ZO ZIT HET": korte uitleg onder de oefenkeuzes van elk onderwerp (3-12-2026, op verzoek van Devin).
    De rekenonderwerpen hebben al "Zo reken je" en de r3-onderwerpen (isotopen, verbranding, ontleding) hebben hun eigen blok.
@@ -1566,7 +1581,9 @@ function go(screen,kind){
   // Alleen bij wegklikken in de app; sluit je de browser, dan kun je de poging later hervatten.
   if(prevName==='ch' && screen.name!=='ch' && S.ch && S.ch.status==='playing'){ S.ch.status='verlopen'; progCh(false); }
   if(screen.name==='menu' && prevName==='home') track('klas',screen.klas);
-  if(screen.name==='topic' && prevName==='menu') track('open',screen.topic);
+  // Een groep (Omrekenen) telt niet zelf: het onderwerp dat de leerling daarna kiest telt als geopend
+  const vanGroep = prevName==='topic' && TOPICS[S.screen.topic] && TOPICS[S.screen.topic].kind==='groep';
+  if(screen.name==='topic' && (prevName==='menu'||vanGroep) && TOPICS[screen.topic].kind!=='groep') track('open',screen.topic);
   const from=DEPTH[S.screen.name]??0, to=DEPTH[screen.name]??0;
   if(!kind) kind = to>from?'fwd':to<from?'back':'fade';
   transition(kind,()=>{ S.screen=screen; save(); render({fresh:true}); window.scrollTo(0,0); });
@@ -1608,7 +1625,9 @@ function roundItems(topic, all){
   return shuffle([penta,hexa,...pool.filter(it=>it!==penta && it!==hexa).slice(0,8)]);
 }
 function backBtn(label,act,arg){ return `<button class="back" data-act="${act}"${arg?` data-arg="${h(arg)}"`:''}>${ICON.back}${h(label)}</button>`; }
-function tileHTML(t){ const T=TOPICS[t]; const f = T.kind==='eq' ? eqTileFormula(t, t==='reac1'?['A']:['A','B'], 5) : T.tile; return `<span class="tile" aria-hidden="true">${tf(f)}</span>`; }
+// Tegel: een formule of tekst, of een eigen tekening (tegelinhoud die met <svg begint)
+function tegelInhoud(f){ return String(f).startsWith('<svg') ? f : tf(f); }
+function tileHTML(t){ const T=TOPICS[t]; const f = T.kind==='eq' ? eqTileFormula(t, t==='reac1'?['A']:['A','B'], 5) : T.tile; return `<span class="tile" aria-hidden="true">${tegelInhoud(f)}</span>`; }
 function tf(f){ const size = f.length<=3?19 : f.length<=5?16 : 13; return `<span class="tf" style="font-size:${size}px">${fmt(f)}</span>`; }
 // Tegels bij reactievergelijkingen: een stof uit de opgaven van dat niveau. Die wordt één keer gekozen en bewaard,
 // zodat de tegel niet bij elk scherm verandert.
@@ -1697,9 +1716,15 @@ function vTopicHead(t){ const T=TOPICS[t]; return `${T.ouder?backBtn(TOPICS[T.ou
   <p class="lead">${h(T.goal)}</p></div><div class="split-b">`; }
 function vTopic(t){
   // Pas hier opzoeken (niet alle functies tegelijk): elk onderdeel staat in een eigen deel dat pas laadt als het nodig is
-  const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu,r3:()=>vR3Menu}[T.kind]();
+  const T=TOPICS[t], v={list:()=>vSettings,lesson:()=>vLessonMenu,challenge:()=>vChallengeSetup,eq:()=>vEqLevels,calc:()=>vCalcLevels,begrip:()=>vBegSettings,zout:()=>vZoutMenu,zbr:()=>vZbrMenu,r3:()=>vR3Menu,groep:()=>vGroep}[T.kind]();
   const keuze=T.opstellen && S.screen.deel!=='kloppend';   // keuzescherm Reactievergelijkingen: geen Zo zit het
-  return v(t)+(T.kind==='r3'||T.kind==='calc'||keuze?'':vZoZitHet(t))+'</div></div>';
+  return v(t)+(T.kind==='r3'||T.kind==='calc'||T.kind==='groep'||keuze?'':vZoZitHet(t))+'</div></div>';
+}
+// Groep (bijvoorbeeld Omrekenen): eerst kiezen welk onderwerp, daarna de niveaus van dat onderwerp
+function vGroep(t){
+  const T=TOPICS[t];
+  return `${vTopicHead(t)}
+  <div class="cards">${T.kids.map(k=>`<button class="card" data-act="topic" data-arg="${k}">${tileHTML(k)}<span class="body"><h3>${h(TOPICS[k].title)}</h3><p>${h(TOPICS[k].goal)}</p></span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
 }
 function vSettings(t){
   const T=TOPICS[t], st=settingsOf(t);
@@ -1851,7 +1876,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.852f21f3b1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.842dfc7944.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.65a50a4eb1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.d14573d21b.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -1989,7 +2014,7 @@ function vHome(){
   ${vKlasGrid()}</div>${molAside('r')}</div>`;
 }
 function vKlasGrid(){
-  const p=periodeNu(), n=k=>periodeKlas(k,p).length, ow=k=>n(k)?`${n(k)} onderwerp${n(k)===1?'':'en'}`:'Geen opdrachten';
+  const p=periodeNu(), n=k=>menuOnderwerpen(periodeKlas(k,p)).length, ow=k=>n(k)?`${n(k)} onderwerp${n(k)===1?'':'en'}`:'Geen opdrachten';
   // Een klas zonder opdrachten in deze periode blijft staan, maar vaag en niet aan te klikken
   const kn=k=>n(k)?`data-act="menu" data-arg="${k}"`:`data-arg="${k}" aria-disabled="true" tabindex="-1"`;
   if(!PERIODE_INHOUD[p]) return vPeriodeLeeg(p);
@@ -2163,7 +2188,7 @@ function ptKey(e){
 function vMenu(k){
   return `${backBtn('Klassen','home')}
   <h1 class="title-l">${KLAS_NAME[k]}</h1>
-  <div class="cards">${periodeKlas(k).map(t=>`<button class="card" data-act="topic" data-arg="${t}">${tileHTML(t)}<span class="body"><h3>${h(TOPICS[t].title)}</h3><p>${h(TOPICS[t].goal)}</p>${boekLabel(t)}</span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
+  <div class="cards">${menuOnderwerpen(periodeKlas(k)).map(t=>`<button class="card" data-act="topic" data-arg="${t}">${tileHTML(t)}<span class="body"><h3>${h(TOPICS[t].title)}</h3><p>${h(TOPICS[t].goal)}</p>${boekLabel(t)}</span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>`;
 }
 
 /* ---------- Voortgang bekijken ----------
