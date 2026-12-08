@@ -254,7 +254,7 @@ details.tbl .scroll{max-height:260px;overflow:auto}
    Is het tabblad verborgen, dan wordt er niet ververst. Kom je terug, dan alleen als de stand ouder is dan 2 minuten.
    De app stuurt antwoorden elke minuut in één keer, dus de cijfers lopen hooguit een paar minuten achter. */
 const API='/api/activiteit', VERVERS_MS=120000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
-const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',
+const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',oml1:'Afstanden omrekenen',omo1:'Oppervlaktes omrekenen',omi1:'Inhoudsmaten omrekenen',gev1:'Gevarensymbolen',
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen',
   ion4:'Ionen: namen en formules',ion5:'Ionen: namen en formules',zb5:'Zuren en basen',
   zout4:'Zouten: oplosbaarheid en vergelijkingen',zout5:'Zouten: oplosbaarheid en vergelijkingen',
@@ -262,7 +262,7 @@ const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',ato
   kws4:'Naamgeving koolstofverbindingen',ener4:'Energiediagrammen en reactiewarmte',snel4:'Reactiesnelheid',
   redox5:'Redoxreacties opstellen',half5:'Halfreacties zelf opstellen',elys5:'Elektrolyse',cel5:'Elektrochemische cellen en brandstofcellen',
   iso:'Isotopen: protonen, neutronen en elektronen',pct:'Massa- en volumepercentage',verbr:'Volledige en onvolledige verbranding',ontlr:'Ontledingsreacties',mm:'Molecuulmassa en massapercentage',opst:'Reactievergelijkingen opstellen'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'],3:['ontl','niet','sys','reac3','iso','dicht','mv','begr3','pct','verbr','ontlr','mm','opst'],4:['ion4','zout4','kws4','ener4','snel4'],5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','oml1','omo1','omi1','gev1','begr1'],3:['ontl','niet','sys','reac3','iso','dicht','mv','begr3','pct','verbr','ontlr','mm','opst'],4:['ion4','zout4','kws4','ener4','snel4'],5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 const ALLE_KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
 let KLASSEN=ALLE_KLASSEN.slice();   // de klassen die deze docent mag zien (komt van de server)

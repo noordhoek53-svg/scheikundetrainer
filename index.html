@@ -1043,6 +1043,57 @@ html:has(.hc-rood){overflow:hidden}
 .snknop:disabled{cursor:default}
 .bbvak input.coef.vast{border-color:var(--green);background:var(--green-soft)}
 .bbf{display:inline}
+/* Klas 1: eenheden omrekenen (trap) en gevarensymbolen */
+.omr-som{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1.25;text-align:center;margin:6px 0 4px}
+.omr-is{color:var(--muted);margin:0 4px}
+.omr-gat{display:inline-block;min-width:2.2em;border-bottom:3px dashed var(--green);color:var(--green)}
+.omr-trap{margin:8px 0 6px;text-align:center}
+.omtrap{max-width:440px;margin:0 auto}
+.omtr-grid{display:grid;gap:4px;align-items:start}
+.omtr-grid.trap{padding-bottom:42px}
+.omtr-b{display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:9px;background:var(--surface-2);border:1.5px solid var(--line);
+  font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;padding:0 2px}
+.omtr-grid.trap .omtr-b{transform:translateY(calc(var(--t) * 7px))}
+.omtr-b.van{background:var(--hint-soft);border:2.5px solid var(--hint)}
+.omtr-b.naar{background:var(--good-soft);border:2.5px solid var(--good)}
+.omtrap-dubbel .omtr-grid{row-gap:2px}
+.omtr-is{text-align:center;font-weight:800;color:var(--muted);font-size:18px;line-height:1.1}
+.omtr-t{font-size:15px;color:var(--muted);margin:10px 0 0;text-align:center}
+.omr-som.lang{font-size:24px}
+.omr-jij{margin:6px 0}
+.omr-ant{font-family:var(--font-display);font-weight:800;font-size:22px}
+.omr-rm{margin-top:12px}
+.omraster{width:220px;max-width:100%;height:auto}
+.omraster .omr-vk{fill:var(--green-soft);stroke:var(--green);stroke-width:2}
+.omraster .omr-lijn line{stroke:var(--green);stroke-width:.7;opacity:.6}
+.omraster .omr-hokje{fill:var(--lime);stroke:var(--green);stroke-width:1.5}
+.omraster text{font-family:var(--font-body);font-size:12px;fill:var(--ink)}
+.gsym{display:block}
+.gsym-groot{display:flex;justify-content:center;margin:6px 0 10px}
+.gsym-big{width:150px;height:150px}
+.opts.long:has(.gsym-opt){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.long .opt:has(.gsym-opt){justify-content:center;min-height:120px}
+.opts.long .opt:has(.gsym-opt) .t{display:flex;justify-content:center;width:100%}
+.opt .gsym-opt{width:100px;height:100px}
+.gsym-wat{text-align:center;margin:6px 0 12px;font-size:19px}
+.gsym-wat b{display:block;font-family:var(--font-display);font-size:26px}
+.gsym-wat span{display:block;color:var(--ink)}
+.gsym-lijst{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+@media (min-width:520px){.gsym-lijst{grid-template-columns:1fr 1fr}}
+.gsym-kaart{display:flex;align-items:center;gap:10px}
+.gsym-kaart .gsym{width:64px;height:64px;flex:none}
+.gsym-kaart span{display:flex;flex-direction:column;font-size:15px;color:var(--muted)}
+.gsym-kaart b{color:var(--ink);font-size:16px}
+.d1-onthul{margin-top:8px}
+.mvkies{margin:6px 0 10px}
+.mvkies .gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mvkies-fb{margin:6px 0 12px}
+.mvkies-mis{color:var(--hint);font-weight:700}
+.mvkies .btn[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green);box-shadow:none}
+.pg-reset{margin-top:18px;color:var(--bad);border-color:var(--bad-soft)}
+.pg-reset svg{vertical-align:-3px;margin-right:6px}
+.wisin{display:block;width:100%;margin-top:10px;font:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);text-transform:uppercase}
+.wisin.fout{border-color:var(--bad)}
 </style>
 </head>
 <body>
@@ -1128,6 +1179,14 @@ const TOPICS = {
       ['com','Volume en dichtheid',0,'Vρ','Reken eerst het volume uit, en dan de dichtheid.','com'],
       ['mat','Welk materiaal is het?',0,'?','Bereken het volume en de dichtheid. Zoek dan in BINAS op welk materiaal het is.','mat'],
       ['matkg','Welk materiaal is het? (met kg)',0,'kg','Extra: hetzelfde, maar de massa staat in kilogram.','mat']]},
+  oml1:{klas:1,title:'Afstanden omrekenen',goal:'Je rekent lengtematen om: km, m, dm, cm en mm. Elke stap op de trap is keer 10.',kind:'r3',delen:['klas1'],tile:'km',
+    levels:[['lmeer','Meer stappen','Van km naar m, van m naar mm en terug.'],['lkomma','Kommagetallen','Grote en kleine getallen met een komma, zonder hulpstap.'],['lecht','In het echt','Omrekenen in een verhaaltje: potloden, fietsroutes en bergen.']]},
+  omo1:{klas:1,title:'Oppervlaktes omrekenen',goal:'Je rekent oppervlaktematen om: km², m², dm², cm² en mm². Elke stap op de trap is keer 100.',kind:'r3',delen:['klas1'],tile:'m²',
+    levels:[['obuur','Eén stap op de trap','Van m² naar dm² en terug: elke stap is × 100. Waarom? Dat zie je ook.'],['omeer','Meer stappen','Van m² naar cm², van km² naar m² en terug.'],['okomma','Kommagetallen','Grote en kleine getallen met een komma, zonder hulpstap.'],['oecht','In het echt','Omrekenen in een verhaaltje: kamers, tegels en postzegels.']]},
+  omi1:{klas:1,title:'Inhoudsmaten omrekenen',goal:'Je rekent inhoudsmaten om: m³, dm³ en cm³, en L, dL, cL en mL. 1 L = 1 dm³ en 1 mL = 1 cm³.',kind:'r3',delen:['klas1'],tile:'dm³',
+    levels:[['ikub','Kubieke maten','m³, dm³ en cm³: elke stap is × 1000.'],['iliter','Liters','L, dL, cL en mL: elke stap is × 10.'],['ikop','Liters en kubieke maten','Met 1 L = 1 dm³ en 1 mL = 1 cm³.'],['iecht','In het echt','Omrekenen in een verhaaltje: pakken melk, emmers en zwembaden.']]},
+  gev1:{klas:1,title:'Gevarensymbolen',goal:'Je kent de zes gevarensymbolen uit je boek, beide kanten op: van symbool naar betekenis en andersom.',kind:'r3',delen:['klas1'],tile:'!',
+    levels:[['gs2b','Symbool → betekenis','Je ziet een symbool. Wat betekent het?'],['gb2s','Betekenis → symbool','Je krijgt de betekenis. Welk symbool hoort erbij?'],['guit','Uitleg en voorbeelden','Welk symbool hoort bij een stof die snel brandt, ontploft of je huid aantast?'],['galle','Extra: alle negen symbolen','Ook gassen onder druk, gevaar voor de gezondheid en gevaar voor het milieu.']]},
   begr1:{klas:1,title:'Begrippentrainer',goal:'Je oefent de begrippen uit NOVA hoofdstuk 2 en uit WBDDU hoofdstuk 1. Klaar voor de toets?',kind:'begrip',tile:'Aa'},
   ion4:{klas:4,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
   ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
@@ -1166,7 +1225,7 @@ const TOPICS = {
     levels:[['celbouw','De cel bekijken','Negatieve pool, elektronen in de draad en de zoutbrug.'],['celreac','Reacties en bronspanning','Halfreacties, totaalreactie en ΔV = V₀(ox) − V₀(red).'],['bcel','Brandstofcellen','Waterstof en methanol, in zuur en basisch milieu.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4','kws4','ener4','snel4'], 5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
+const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','oml1','omo1','omi1','gev1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4','kws4','ener4','snel4'], 5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 
@@ -1537,7 +1596,7 @@ function renderTop(){
     <div class="tally" aria-label="Teller"><span class="t"><b${bump('t')}>${now.t}</b>Totaal</span><span class="g"><b${bump('g')}>${c.goed}</b>Goed</span><span class="h" title="Goed na een hint: telt niet als fout"><b${bump('h')}>${hi}</b>Hint</span><span class="f"><b${bump('f')}>${c.fout}</b>Fout</span></div>
     <button class="reset home-btn" data-act="home" aria-label="Naar het startscherm" title="Naar het startscherm"${S.screen.name==='home'?' aria-current="page"':''}>${ICON.home}<span class="long">Home</span></button>
     <button class="reset vg-btn" data-act="progress" aria-label="Voortgang bekijken" title="Voortgang bekijken"${S.screen.name==='voortgang'?' aria-current="page"':''}>${ICON.chart}<span class="long">Voortgang bekijken</span><span class="short">Voortgang</span></button>
-    <button class="reset" data-act="askReset" aria-label="Voortgang resetten" title="Voortgang resetten">${ICON.reset}<span class="long">Voortgang resetten</span><span class="short">Reset</span></button>`;
+    `;   // knop Voortgang resetten weggehaald (8-12-2026, Devin: werd in de les gebruikt om elkaar te pesten)
 }
 // Tien vragen. Bij systematische naamgeving zit er altijd een stof met penta en een met hexa tussen.
 function roundItems(topic, all){
@@ -1792,7 +1851,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.1c2c048826.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.852f21f3b1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.8feb8f3827.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.fca4c0ab0b.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.852f21f3b1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.842dfc7944.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.8feb8f3827.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.45228ba3c0.js","na":["quiz","rekenen","begrippen"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
@@ -2227,6 +2286,7 @@ function vVoortgang(){
     <div class="stats four"><div class="stat"><b>${list.filter(x=>x.started).length}<small>/${list.length}</small></b><span>onderdelen gestart</span></div><div class="stat good"><b>${g}</b><span>Goed</span></div><div class="stat hint"><b>${hi}</b><span>Met hint</span></div><div class="stat bad"><b>${f}</b><span>Fout</span></div></div>
   </section>
   <p class="help">Beheerst betekent: de laatste keer had je het in één keer goed. Met hint betekent: eerst fout, daarna met een hint toch goed. Dat telt niet als fout. Met Voortgang resetten wis je ook dit overzicht.</p>
+  <button class="btn ghost wide pg-reset" data-act="askReset">${ICON.reset} Voortgang resetten</button>
   </div><div class="split-b pg-list">${cards}</div></div>`;
 }
 
@@ -2632,8 +2692,11 @@ const ACT = {
   progress:()=>openProgress(),
   progBack:()=>{ const f=S.screen.from; go(f&&f.name&&f.name!=='voortgang'?f:{name:'home'},'back'); },
   progKlas:k=>{ S.screen.klas=+k; save(); render({still:true}); },
-  askReset:()=>modal('Voortgang resetten?','Je antwoorden, scores en oefenvoortgang in deze browser worden gewist. Ook je voortgangsoverzicht en je beste score van de 118-elementenuitdaging verdwijnen.','Ja, wis alles','doReset'),
-  doReset:()=>{ closeModal(); try{ localStorage.removeItem(KEY); }catch(e){} S=fresh(); go({name:'home'}); toast('Voortgang gewist'); },
+  askReset:()=>modal('Voortgang resetten?','Je antwoorden, scores en oefenvoortgang in deze browser worden gewist. Ook je voortgangsoverzicht en je beste score van de 118-elementenuitdaging verdwijnen.','Ja, wis alles','askReset2'),
+  // Tweede bevestiging (8-12-2026): eerst WISSEN typen, zodat niemand met één tik andermans voortgang wist
+  askReset2:()=>{ closeModal(); setTimeout(()=>{ modal('Weet je het zeker?','Typ <b>WISSEN</b> en tik dan op Wis alles.<br><input id="wisin" class="wisin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Typ WISSEN">','Wis alles','doReset'); const i=document.getElementById('wisin'); if(i) i.focus(); },250); },
+  doReset:()=>{ const i=document.getElementById('wisin'); if(!i || i.value.trim().toUpperCase()!=='WISSEN'){ if(i){ i.focus(); i.classList.add('fout'); } toast('Typ eerst WISSEN'); return; }
+    closeModal(); try{ localStorage.removeItem(KEY); }catch(e){} S=fresh(); go({name:'home'}); toast('Voortgang gewist'); },
   closeModal:()=>closeModal(),
   ptClose:()=>{ const a=document.activeElement; ptClose({focus:!!(a && a.closest && a.closest('.ptcard') && a.matches(':focus-visible'))}); }
 };
