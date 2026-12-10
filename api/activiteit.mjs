@@ -46,7 +46,7 @@
 //   POST {soort:"roem", naam, browser}                            → naam erbij, alleen na de hele uitdaging
 //   POST {soort:"roemweg", id} met kop "x-docentcode"             → naam verwijderen (docentenpagina)
 //   POST {soort:"roemvoeg", naam, datum} met kop "x-docentcode"   → naam toevoegen (docentenpagina, zonder 118-controle)
-// Een naam wordt alleen bewaard als deze browser in de afgelopen 3 uur minstens 118 eerste
+// Een naam wordt alleen bewaard als deze browser in de afgelopen 24 uur minstens 118 eerste
 // antwoorden bij de 118-uitdaging gaf. Alleen een voornaam of bijnaam: 2 tot 20 letters, geen
 // cijfers, met een filter op scheldwoorden. Per IP-adres hooguit 20 namen per uur.
 // Er worden maximaal 100 namen bewaard (de nieuwste). Naast de naam staat alleen de datum.
@@ -113,7 +113,7 @@ const K = {
   tijdGoed: "stoftrainer:tijd:goed",                    // hash: "<onderwerp>:<uurnummer>" → aantal goede antwoorden (sinds 28-11-2026)
   tijdGoedSinds: "stoftrainer:tijd-goed-sinds",         // start van de telling goed per uur
   roem: "stoftrainer:roem",                             // lijst: Wall of Fame, nieuwste eerst, JSON {id, naam, t}
-  roemTel: b => "stoftrainer:roem:tel:" + b,            // antwoorden bij de 118-uitdaging per (gehashte) browser, vervalt na 3 uur
+  roemTel: b => "stoftrainer:roem:tel:" + b,            // antwoorden bij de 118-uitdaging per (gehashte) browser, vervalt na 24 uur (was 3 uur)
   roemIp: (ip, uur) => "stoftrainer:roem:ip:" + ip + ":" + uur,  // namen per (gehashte) IP per uur, vervalt vanzelf
   docenten: "stoftrainer:docenten",                     // hash: gebruikersnaam → JSON {k: klassen, h: wachtwoord-hash, v: versie, t: aangemaakt}
   sessie: h => "stoftrainer:sessie:" + h,               // JSON {g: gebruiker, r: "docent"|"admin", v: versie}, vervalt vanzelf
@@ -129,7 +129,7 @@ const K = {
   oefenaars5Sinds: "stoftrainer:oefenaars5-sinds"       // start van de telling leerlingen per vijf minuten
 };
 const TOEGANG = { docentUren: 12, adminUren: 2, maxDocenten: 100, wachtwoordMin: 10, adminWachtwoordMin: 12 };
-const ROEM = { nodig: 118, telSeconden: 3 * 3600, perIpPerUur: 20, max: 100 };
+const ROEM = { nodig: 118, telSeconden: 24 * 3600, perIpPerUur: 20, max: 100 };   // sinds 10-12-2026 24 uur (was 3 uur), zodat een hervatte poging ook telt
 // ---- Beveiliging: pas hier de getallen aan ----
 const BEVEILIGING = {
   perIpPerMinuut: 1500,       // alle meldingen samen vanaf één IP-adres (één klas van 30 × 45, plus marge)
@@ -691,7 +691,7 @@ export default async function handler(req, res) {
         if (!id) return stuur(res, 400, { ok: false, fout: "Dit lukt alleen vanuit de app." });
         const tel = K.roemTel(browserHash(id)), uur = Math.floor(nu / UUR_MS), ipKey = K.roemIp(ipHash(req), uur);
         const [n, perIp] = await redis([["GET", tel], ["GET", ipKey]]);
-        if (getal(n) < ROEM.nodig) return stuur(res, 403, { ok: false, fout: "Speel eerst de hele uitdaging uit." });
+        if (getal(n) < ROEM.nodig) return stuur(res, 403, { ok: false, fout: "Speel eerst de hele uitdaging uit.", geteld: getal(n) });
         if (getal(perIp) >= ROEM.perIpPerUur) return stuur(res, 429, { ok: false, fout: "Er zijn net veel namen toegevoegd. Probeer het later nog eens." });
         const item = { id: createHash("sha256").update(id + "|" + nu + "|" + Math.random()).digest("hex").slice(0, 12), naam, t: nu };
         await redis([

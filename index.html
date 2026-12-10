@@ -1543,21 +1543,28 @@ function randomCode(){ try{ const a=new Uint8Array(8); crypto.getRandomValues(a)
 function oldBrowserId(){ try{ const v=localStorage.getItem('stoftrainer-activiteit-browser'); if(!v) return null; try{ const j=JSON.parse(v); return typeof j==='string'?j:null; }catch(e){ return v; } }catch(e){ return null; } }
 const BID=(()=>{ try{ const ok=b=>!!b && /^(?:[a-f0-9]{16}|[a-f0-9-]{36})$/.test(b); const b=localStorage.getItem(BKEY); if(ok(b)) return b; const o=oldBrowserId(); const n=ok(o)?o:randomCode(); localStorage.setItem(BKEY,n); return n; }catch(e){ return randomCode(); } })();
 try{ localStorage.removeItem('stoftrainer-tellers-v1'); }catch(e){}
-let apiFails=0;
+let apiFails=0, geenApi=false;   // geenApi: op dit adres bestaat geen telsysteem (404/405 of een gewone webpagina)
 /* Wachtrij: meldingen worden niet meer één voor één verstuurd, maar verzameld en elke minuut
    in één keer opgestuurd (soort "batch"). Dat spaart de database veel opdrachten.
    - De wachtrij staat in localStorage, zodat er niets verloren gaat als het versturen mislukt.
      Wat niet aankomt, gaat de volgende keer mee (ook na het sluiten en opnieuw openen van de app).
    - Bij wegschakelen of sluiten van het tabblad gaat de wachtrij meteen weg met navigator.sendBeacon.
+     Behalve als er antwoorden van de 118-uitdaging in zitten: een baken kan onderweg zoekraken (vooral op
+     telefoons) en die antwoorden zijn nodig voor de Wall of Fame. Die blijven bewaard en gaan met fetch mee
+     zodra de app weer in beeld is (of bij het volgende bezoek).
    - Per keer hooguit 40 antwoorden (de server telt er per apparaat maximaal 45 per minuut).
-   - Voor de Wall of Fame wordt de wachtrij eerst verstuurd (wachtrijNu), zodat alle antwoorden er zijn. */
+   - Voor de Wall of Fame wordt de wachtrij eerst verstuurd (wachtrijNu), zodat alle antwoorden er zijn.
+   - Een storing (geen internet, server even weg, foutpagina) is tijdelijk: de meldingen blijven bewaard en
+     gaan later alsnog mee. Alleen als er op dit adres echt geen telsysteem is (404/405) stopt het melden. */
 const QKEY='stoftrainer-wachtrij-v1', Q_MS=60000, Q_MAX=500, Q_PER_KEER=100, Q_ANTW_PER_KEER=40;
 let Q=(()=>{ try{ const q=JSON.parse(localStorage.getItem(QKEY)); return Array.isArray(q)?q.filter(x=>x&&typeof x.s==='string').slice(-Q_MAX):[]; }catch(e){ return []; } })();
 let qBezig=false;
 function qBewaar(){ try{ if(Q.length) localStorage.setItem(QKEY,JSON.stringify(Q)); else localStorage.removeItem(QKEY); }catch(e){} }
-function telOnline(){ return apiFails<3 && /^https?:$/.test(location.protocol); }
+function telOnline(){ return apiFails<3 && !geenApi && /^https?:$/.test(location.protocol); }
+// Melden en bewaren gaat door bij een tijdelijke storing; alleen zonder telsysteem niet
+function telAan(){ return !geenApi && /^https?:$/.test(location.protocol); }
 function meld(data){
-  if(!telOnline()) return;
+  if(!telAan()) return;
   const t=Date.now(), x=data.soort==='bezoek'?{s:'b'}
     : data.soort==='klas'?{s:'k',k:data.klas}
     : data.soort==='onderwerp'?{s:'o',o:data.onderwerp}
@@ -1574,32 +1581,43 @@ function qStuk(){ let n=0,a=0; while(n<Q.length && n<Q_PER_KEER){ if(Q[n].s==='a
 function qBody(n){ return JSON.stringify({soort:'batch',browser:BID,items:Q.slice(0,n)}); }
 // Verstuurt één stuk met fetch. Geeft een belofte die true geeft als het gelukt is.
 function wachtrijVerstuur(){
-  if(qBezig || !Q.length || !telOnline()) return Promise.resolve(false);
+  if(qBezig || !Q.length || !telAan()) return Promise.resolve(false);
   const n=qStuk(), stuk=Q.splice(0,n), body=JSON.stringify({soort:'batch',browser:BID,items:stuk});
   qBewaar(); qBezig=true;   // alvast uit de wachtrij; bij een mislukking gaat het stuk terug vooraan
   const terug=()=>{ Q.unshift(...stuk); if(Q.length>Q_MAX) Q.splice(Q_MAX); qBewaar(); };
   return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true})
     .then(r=>{
-      // Geen telsysteem op dit adres: stoppen met melden en de wachtrij weggooien. Een storing telt pas na drie keer.
-      if(r.status===404 || r.status===405 || !(r.headers.get('content-type')||'').includes('json')){ apiFails=3; Q=[]; qBewaar(); return false; }
-      if(r.status>=500){ apiFails++; terug(); return false; }
+      // Geen telsysteem op dit adres: stoppen met melden en de wachtrij weggooien.
+      // Een foutpagina van de server of het netwerk (5xx, 429, of geen JSON) is tijdelijk: later opnieuw proberen.
+      const json=(r.headers.get('content-type')||'').includes('json');
+      if(r.status===404 || r.status===405 || (r.ok && !json)){ geenApi=true; Q=[]; qBewaar(); return false; }
+      if(r.status>=500 || r.status===429 || !json){ apiFails++; terug(); return false; }
       apiFails=0; return true;   // ook 400 (ongeldig): niet opnieuw proberen
     })
     .catch(()=>{ apiFails++; terug(); return false; })
     .finally(()=>{ qBezig=false; });
 }
 // Alles nu versturen (in stukken), bijvoorbeeld vóór het opslaan van een naam op de Wall of Fame
-async function wachtrijNu(){ for(let i=0;i<4 && Q.length;i++){ if(qBezig) await new Promise(ok=>setTimeout(ok,300)); else if(!(await wachtrijVerstuur())) break; } }
+// Wacht eerst tot een lopende verzending klaar is (dat telt niet als poging) en probeert het bij een storing nog twee keer.
+async function wachtrijNu(){
+  const wacht=ms=>new Promise(ok=>setTimeout(ok,ms));
+  for(let w=0;qBezig && w<40;w++) await wacht(250);
+  for(let i=0,mis=0;i<12 && Q.length && telAan();i++){
+    if(qBezig){ await wacht(250); continue; }
+    if(!(await wachtrijVerstuur())){ if(++mis>2) break; await wacht(1000); }
+  }
+}
 // Tabblad verborgen of gesloten: met sendBeacon, want die komt ook aan als de pagina verdwijnt
 function wachtrijBaken(){
-  if(qBezig || !Q.length || !telOnline() || !navigator.sendBeacon) return;
+  if(qBezig || !Q.length || !telAan() || !navigator.sendBeacon) return;
   const n=qStuk();
+  if(Q.slice(0,n).some(x=>x.s==='a' && x.o==='e118')) return;   // 118-uitdaging: niet met een baken (zie boven)
   let ok=false; try{ ok=navigator.sendBeacon(API,new Blob([qBody(n)],{type:'text/plain;charset=UTF-8'})); }catch(e){}
   if(ok){ Q.splice(0,n); qBewaar(); }   // niet gelukt: blijft bewaard voor de volgende keer
 }
 setInterval(wachtrijVerstuur,Q_MS);
 if(Q.length) setTimeout(wachtrijVerstuur,5000);   // van de vorige keer blijven liggen: snel alsnog versturen
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') wachtrijBaken(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') wachtrijBaken(); else if(Q.length) setTimeout(wachtrijVerstuur,1000); });
 window.addEventListener('pagehide',wachtrijBaken);
 function track(kind,a,ok){
   if(kind==='klas') meld({soort:'klas',klas:+a});
@@ -1923,7 +1941,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.65a50a4eb1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.d14573d21b.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]},"bio1":{"src":"js/bio1.de966a94d0.js","na":["reacties3"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.39f400e947.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.65a50a4eb1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.d14573d21b.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]},"bio1":{"src":"js/bio1.de966a94d0.js","na":["reacties3"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
