@@ -365,10 +365,16 @@ async function uitloggen(){
   const s=sessie; stopTimer(); LLN={}; llnSinds=null; llnP=0; sessie=''; bewaarSessie(''); code=''; D=null; wie=null; err=null; modus='login'; show('lock');
   if(s){ try{ await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-sessie':s},body:JSON.stringify({soort:'uitlog'}),credentials:'same-origin'}); }catch(e){} }
 }
+// Na het openen of inloggen: bij de eerste keer ophalen wist de pagina nog niet welke uren/vijf minuten nodig zijn
+// (dat hangt af van het antwoord van de server). Ontbreken die cijfers, dan meteen nog één keer ophalen,
+// anders bleef "Vandaag" per uur tot de volgende verversing (2 minuten) op 0 staan. (10-12-2026)
+function naLaden(n=0){   // show('dash') wisselt met een overgang: eerst wachten tot het overzicht er staat (hooguit 3 s)
+  if(view!=='dash'){ if(n<30) setTimeout(()=>naLaden(n+1),100); return; }
+  if(!demo && llnNodig(Date.now(),true).length) refresh(); }
 // Bij het openen: is er nog een sessie in dit tabblad, dan meteen het overzicht
 async function hervat(){
   const res=await haal();
-  if(res.status===200){ D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); return; }
+  if(res.status===200){ D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); naLaden(); return; }
   if(res.status===401){ sessie=''; bewaarSessie(''); }
   else if(res.status!==0) sessie='';
   err = res.status===0 ? {msg:'De server is niet bereikbaar. Probeer het zo nog eens.'} : res.status===401 ? null : {msg:res.fout||'Er ging iets mis. Log opnieuw in.'};
@@ -386,7 +392,7 @@ async function unlock(c,gebruiker,wachtwoord){
     if(res.status===200){ sessie=res.sessie; bewaarSessie(sessie); code=''; res=await haal(); }
   } else { sessie=''; code=c; res=await haal(); }
   busy=false;
-  if(res.status===200){ D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); return; }
+  if(res.status===200){ D=normalize(res.body); demo=false; lastOk=Date.now(); stale=false; show('dash'); startTimer(); naLaden(); return; }
   code='';
   if(res.status===429){ err=null; render(false); bevries(res.wacht||60); return; }
   const pogingen=res.over?` Nog ${res.over} ${res.over===1?'poging':'pogingen'}.`:'';
@@ -898,7 +904,7 @@ async function roemVoeg(naam,datum){
   catch(e){}
   roemBezig=null;
   if(status===200 && b.item){ lastAdded=true; D.roem.unshift({id:b.item.id,naam:b.item.naam,t:b.item.t}); D.roem.sort((x,y)=>y.t-x.t); }
-  else roemFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===403 ? 'Alleen de beheerder kan de lesperiode omzetten.' : status===429 ? 'Even wachten: te veel foute pogingen.' : (b.fout||'Toevoegen lukte niet. Probeer het zo nog eens.');
+  else roemFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===403 ? 'Dit mag je niet met deze login.' : status===429 ? 'Even wachten: te veel foute pogingen.' : (b.fout||'Toevoegen lukte niet. Probeer het zo nog eens.');
   render(false);
   if(!roemFout){ const i=document.getElementById('roemnaam'); if(i) i.focus({preventScroll:true}); }
 }
@@ -911,7 +917,7 @@ async function roemWeg(id){
   catch(e){}
   roemBezig=null; roemVraag=null;
   if(ok) D.roem=D.roem.filter(x=>x.id!==id);
-  else roemFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===403 ? 'Alleen de beheerder kan de lesperiode omzetten.' : status===429 ? 'Even wachten: te veel foute pogingen.' : 'Verwijderen lukte niet. Probeer het zo nog eens.';
+  else roemFout = status===401 ? 'Je bent uitgelogd. Laad de pagina opnieuw.' : status===403 ? 'Dit mag je niet met deze login.' : status===429 ? 'Even wachten: te veel foute pogingen.' : 'Verwijderen lukte niet. Probeer het zo nog eens.';
   render(false);
 }
 
