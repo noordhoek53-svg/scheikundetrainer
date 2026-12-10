@@ -1098,6 +1098,38 @@ html:has(.hc-rood){overflow:hidden}
 .gsym-kaart .gsym-nr{font-size:13px;color:var(--muted);margin-top:2px}
 .tile .tile-svg{width:30px;height:30px;display:block}
 .seg .gsym-mini{display:inline-block;width:26px;height:26px;vertical-align:middle}
+/* Biologie klas 1 (testontwerp 10-12-2026): plaatjes uit het boekje, tabellen en de woordvergelijking */
+.bio-figwrap{display:flex;justify-content:center;margin:6px 0 12px}
+.bio-fig{width:100%;max-width:440px;height:auto;color:var(--ink,#1b1b1b);border-radius:12px;background:#fff}
+.bio-tab{border-collapse:collapse;margin:10px auto 0;font-size:.95rem}
+.bio-tab th,.bio-tab td{border:1px solid rgba(0,0,0,.15);padding:4px 8px;text-align:center}
+.bio-tab td.nu{font-weight:700;background:rgba(214,51,108,.12)}
+.bio-tab-l{width:100%;font-size:.9rem}.bio-tab-l td,.bio-tab-l th{text-align:left;vertical-align:top}
+.bio-verg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:10px 0;font-size:1.1rem;font-weight:700;text-align:center}
+.bio-verg .pijl{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:1.5rem}
+.bio-verg .pijl small{font-size:.8rem;font-weight:700;margin-bottom:2px}
+.bio-gat{display:inline-block;min-width:2em;padding:0 6px;border-radius:8px;background:#d6336c;color:#fff}
+.bio-chip{font-size:1.05rem}
+.bio-sleepverg{gap:8px 6px}
+.bio-sleepverg .kant{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.bio-sleepverg .op{font-size:1.3rem}
+.bio-verg .pijl-l{font-size:1.6rem;line-height:1}
+.bslot{min-width:92px;min-height:44px;padding:4px 8px;border-radius:12px;border:2px dashed var(--muted);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.bslot.vol{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.bslot.droptarget{border-color:var(--lime);background:var(--lime);color:var(--lime-ink)}
+.bslot.goed{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.bslot.fout{border-style:solid;border-color:#c0392b;background:#fbe3e0}
+.bio-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+.bwoord{min-height:46px;padding:6px 12px;border-radius:12px;border:0;background:var(--surface-2);font-family:var(--font-display);font-weight:800;font-size:1rem;cursor:grab;touch-action:none;color:var(--ink)}
+.bwoord[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);box-shadow:0 0 0 3px var(--green) inset}
+.bwoord.gebruikt{opacity:.45}
+.bio-ghost{width:auto;padding:0 12px;white-space:nowrap;font-size:1rem}
+.bio-sleepverg{flex-direction:column;gap:6px}
+.bio-sleepverg .kant{flex-wrap:nowrap;max-width:100%}
+.bio-sleepverg .bslot{min-width:0;padding:4px 7px;font-size:.88rem}
+.bio-sleepverg .pijl-l{transform:rotate(90deg)}
+@media (min-width:640px){.bio-sleepverg{flex-direction:row}.bio-sleepverg .pijl-l{transform:none}}
+.bio-sleepverg .bslot:not(.vol){min-width:64px}
 </style>
 </head>
 <body>
@@ -1194,6 +1226,18 @@ const TOPICS = {
     levels:[['ikub','Kubieke maten','m³, dm³ en cm³: elke stap is × 1000.'],['iliter','Liters','L, dL, cL en mL: elke stap is × 10.'],['ikop','Liters en kubieke maten','Met 1 L = 1 dm³ en 1 mL = 1 cm³.'],['iecht','In het echt','Omrekenen in een verhaaltje: pakken melk, emmers en zwembaden.']]},
   gev1:{klas:1,title:'Gevarensymbolen',goal:'Je kent de zes gevarensymbolen uit je boek, beide kanten op: van symbool naar betekenis en andersom.',kind:'r3',delen:['klas1'],tile:GEV_TEGEL,
     levels:[['gsym','Symbolen uit je boek','De zes gevarensymbolen uit je boek. Kies zelf de vraagrichting.'],['guit','Uitleg en voorbeelden','Welk symbool hoort bij een stof die snel brandt, ontploft of je huid aantast?'],['galle','Extra: alle symbolen en borden','Alle negen GHS-symbolen en de gele waarschuwingsborden uit BINAS tabel 97C, door elkaar.']]},
+  bbeg1:{klas:1,title:'Begrippen biologie',goal:'Je oefent de begrippen uit je biologieboekje, van Basis tot en met §9.',kind:'r3',delen:['bio1'],tile:'Aa',
+    levels:[['bg1','Basis tot en met §3','Wat is biologie, organen, cellen en weefsels, organen van planten.'],['bg2','§4 tot en met §6','Schimmels en bacteriën, indelen, microscopie.'],['bg3','§7 tot en met §9','Fotosynthese, groei en ontwikkeling, onderzoek doen.'],['bgall','Alles door elkaar','Alle begrippen uit het boekje.']]},
+  borg1:{klas:1,title:'Organen en orgaanstelsels',goal:'Je weet welke organen bij welk orgaanstelsel horen, wat elk stelsel doet, en je kent het verschil tussen cel, weefsel, orgaan en orgaanstelsel.',kind:'r3',delen:['bio1'],tile:'org',
+    levels:[['oorg','Orgaan bij stelsel','Bij welk orgaanstelsel hoort de maag, de luchtpijp of het ruggenmerg?'],['ofun','Functie van een stelsel','Wat doet het bloedvatenstelsel? En welk stelsel zorgt voor beweging?'],['ocwo','Cel, weefsel, orgaan of stelsel?','Is een dijbeenspier een cel, een weefsel of een orgaan?']]},
+  bcel1:{klas:1,title:'Cellen',goal:'Je benoemt de onderdelen van een dierlijke en een plantaardige cel, je weet wat ze doen, en je vergelijkt de cellen van de vier rijken.',kind:'r3',delen:['bio1'],tile:'cel',
+    levels:[['ccel','Onderdelen benoemen','Dierlijke en plantaardige cel door elkaar. Welk onderdeel staat bij het vraagteken? Plaatjes uit je boekje.'],['cfun','Wat doet het?','De functie van elk onderdeel, en: plant, dier of allebei?'],['crijk','De vier rijken','Planten, dieren, schimmels en bacteriën: celkern, celwand en bladgroenkorrels.']]},
+  bmic1:{klas:1,title:'De microscoop',goal:'Je kent de onderdelen van de microscoop en wat ze doen, en je rekent de totale vergroting uit.',kind:'r3',delen:['bio1'],tile:'40×',
+    levels:[['mond','Onderdelen benoemen','Welk onderdeel staat bij het vraagteken? Plaatje uit je boekje.'],['mfun','Wat doet het?','Oculair, objectief, diafragma, scherpstelschroeven: wat doen ze?'],['mreken','Vergroting berekenen','Door elkaar: de totale vergroting uitrekenen (oculair × objectief), en terugrekenen welk objectief of oculair erbij hoort.']]},
+  bbac1:{klas:1,title:'Groei van bacteriën',goal:'Je rekent uit hoeveel bacteriën er zijn als ze zich elke 20 minuten delen.',kind:'r3',delen:['bio1'],tile:'×2',
+    levels:[['bmix','Bacteriën tellen','Door elkaar: stap voor stap (× 2), langere tijd en terugrekenen.']]},
+  bfot1:{klas:1,title:'Fotosynthese',goal:'Je kent de woordvergelijking van fotosynthese, weet waar het gebeurt en waarom het belangrijk is.',kind:'r3',delen:['bio1'],tile:'CO2',
+    levels:[['fverg','De woordvergelijking bouwen','Sleep de woorden naar de goede vakjes.'],['fken','Kennisvragen','Waar, waarom en hoe, en welk deel van de plant eet je?']]},
   begr1:{klas:1,title:'Begrippentrainer',goal:'Je oefent de begrippen uit NOVA hoofdstuk 2 en uit WBDDU hoofdstuk 1. Klaar voor de toets?',kind:'begrip',tile:'Aa'},
   ion4:{klas:4,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
   ion5:{klas:5,title:'Ionen: namen en formules',goal:'Je kent de namen en formules van 24 positieve en 17 negatieve ionen, beide kanten op.',kind:'list',tile:'Fe^3+',overview:true,ionen:true,hk:'ion',delen:['ionen'],eenheid:'ionen',groepen:[['pos','Positief'],['neg','Negatief'],['alle','Allebei']],groepVraag:'Welke ionen?',groepTip:'Tip: begin met positief en meerkeuze. Gaat dat goed? Kies dan Typen of Allebei.',dirs:[['n2f','Naam → formule'],['f2n','Formule → naam']],ex:['ijzer(III)ion','Fe^3+'],forms:['mc','type']},
@@ -1232,7 +1276,8 @@ const TOPICS = {
     levels:[['celbouw','De cel bekijken','Negatieve pool, elektronen in de draad en de zoutbrug.'],['celreac','Reacties en bronspanning','Halfreacties, totaalreactie en ΔV = V₀(ox) − V₀(red).'],['bcel','Brandstofcellen','Waterstof en methanol, in zuur en basisch milieu.']]},
   begr3:{klas:3,title:'Begrippentrainer',goal:'Je oefent de begrippen uit je boek, per hoofdstuk. Klaar voor de toets?',kind:'begrip',tile:'Aa'}
 };
-const KLAS = {1:['elem','fasen','atoom','e118','reac1','dicht1','oml1','omo1','omi1','gev1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4','kws4','ener4','snel4'], 5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
+const BIO_KLAS1=['bbeg1','borg1','bcel1','bmic1','bbac1','bfot1'];   // biologie klas 1, periode 1 (testontwerp 10-12)
+const KLAS = {1:[...BIO_KLAS1,'elem','fasen','atoom','e118','reac1','dicht1','oml1','omo1','omi1','gev1','begr1'], 3:['dicht','ontl','niet','mix3','sys','mm','iso','reac3','mv','verbr','ontlr','pct','begr3'], 4:['ion4','zout4','kws4','ener4','snel4'], 5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
 const KLAS_NAME = {1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 
 
@@ -1770,19 +1815,21 @@ function vLessonMenu(t){
    ========================================================= */
 const PERIODE_STANDAARD=2;            // zolang de docent nog niets heeft gekozen (of de server niet bereikbaar is)
 const PERIODE_TOEKOMST_OP_SLOT=true;  // false: leerlingen kunnen ook alvast in latere periodes kijken
+const PERIODE_TERUG_OP_SLOT=[1];      // eerdere periodes waar leerlingen NIET naar terug kunnen (Devin 10-12-2026: P1). Open als de docent die periode zelf aanzet.
 // Welke onderwerpen en toetsen bij welke periode horen. null = nog leeg ("binnenkort").
 const PERIODE3_KLAS3=['pct','verbr','ontlr'];   // nieuw in periode 3
 const PERIODE3_BB={4:['kws4','ener4','snel4'], 5:['redox5','half5','elys5','cel5']};   // nieuw in periode 3 (4 en 5 vwo, testontwerp 6-12)
 const PERIODE_INHOUD={
-  1:{klassen:{3:['ontl','niet','mix3','sys']}, toetsen:[]},   // P1: alleen klas 3, ontleedbare stoffen t/m systematische naamgeving
-  2:{klassen:{...KLAS, 3:KLAS[3].filter(t=>!PERIODE3_KLAS3.includes(t)), 4:KLAS[4].filter(t=>!PERIODE3_BB[4].includes(t)), 5:KLAS[5].filter(t=>!PERIODE3_BB[5].includes(t))}, toetsen:['ot1','tp2']},   // P2: alles van vóór periode 3 (klas 3 neemt de P1-stof mee)
+  1:{klassen:{1:BIO_KLAS1, 3:['ontl','niet','mix3','sys']}, toetsen:[]},   // P1 klas 1: biologieboekje (testontwerp 10-12)   // P1: alleen klas 3, ontleedbare stoffen t/m systematische naamgeving
+  2:{klassen:{...KLAS, 1:KLAS[1].filter(t=>!BIO_KLAS1.includes(t)), 3:KLAS[3].filter(t=>!PERIODE3_KLAS3.includes(t)), 4:KLAS[4].filter(t=>!PERIODE3_BB[4].includes(t)), 5:KLAS[5].filter(t=>!PERIODE3_BB[5].includes(t))}, toetsen:['ot1','tp2']},   // P2: alles van vóór periode 3 (klas 3 neemt de P1-stof mee)
   3:{klassen:{3:['reac3','verbr','ontlr','pct'], ...PERIODE3_BB}, toetsen:[]},   // P3 (testontwerp 3-12): klas 3 percentages, verbranding, ontleding + kloppend maken
   4:null
 };
 const PERIODE_DKEY='stoftrainer-lesperiode';      // laatst bekende keuze van de docent (voor als de server even niet antwoordt)
 let periodeDocent=(()=>{ try{ const v=+localStorage.getItem(PERIODE_DKEY); return v>=1&&v<=4?v:PERIODE_STANDAARD; }catch(e){ return PERIODE_STANDAARD; } })();
 let periodeMelding='';
-function periodeOpSlot(p){ return PERIODE_TOEKOMST_OP_SLOT && p>periodeDocent; }
+function periodeOpSlot(p){ return (PERIODE_TOEKOMST_OP_SLOT && p>periodeDocent) || (PERIODE_TERUG_OP_SLOT.includes(p) && p!==periodeDocent); }
+function periodeMinI(){ let i=0; while(i<3 && periodeOpSlot(i+1)) i++; return i; }   // laagste open plek op de schuif (0 = P1)
 // De periode die de leerling nu ziet. Zet de docent een nieuwe periode aan, dan begint iedereen weer bij die periode.
 function periodeNu(){ const k=S.settings.periode; return k && k.d===periodeDocent && k.p>=1 && k.p<=4 && !periodeOpSlot(k.p) ? k.p : periodeDocent; }
 function periodeKies(p){
@@ -1813,13 +1860,13 @@ function periodeSleepBeweeg(e){
   const dx=e.clientX-s.x0;
   if(!s.bezig){ if(Math.abs(dx)<8) return; s.bezig=true; s.rij.classList.add('sleept'); try{ s.rij.setPointerCapture(s.id); }catch(_){} }
   const vak=s.rij.clientWidth/4, max=PERIODE_TOEKOMST_OP_SLOT?periodeDocent-1:3;
-  s.i=Math.max(0,Math.min(max+.25,s.i0+dx/vak));
+  s.i=Math.max(periodeMinI()-.25,Math.min(max+.25,s.i0+dx/vak));
   s.d.style.setProperty('--i',s.i);
 }
 function periodeSleepEind(e){
   const s=periodeSleep; periodeSleep=null; if(!s || !s.bezig) return;
   s.rij.classList.remove('sleept'); periodeSleepT=0;
-  const max=PERIODE_TOEKOMST_OP_SLOT?periodeDocent-1:3, i=Math.max(0,Math.min(max,Math.round(s.i)));
+  const max=PERIODE_TOEKOMST_OP_SLOT?periodeDocent-1:3, i=Math.max(periodeMinI(),Math.min(max,Math.round(s.i)));
   const oud=periodeNu();
   if(i+1===oud){ s.d.style.setProperty('--i',i); periodeSleepT=Date.now(); return; }
   periodeMelding=''; S.settings.periode={p:i+1,d:periodeDocent}; save(); render();
@@ -1876,7 +1923,7 @@ function vPeriodeLeeg(p){
    - go() in kern/navigatie.js vraagt eerst delenKlaar(). Is alles er al, dan gaat het scherm meteen open.
      Anders verschijnt na een kwart seconde "Even laden…", en bij een mislukking een melding met
      "Opnieuw proberen". */
-const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.65a50a4eb1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.d14573d21b.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]}};
+const DELEN = {"quiz":{"src":"js/quiz.8f1d845248.js","na":[]},"ionen":{"src":"js/ionen.5c8d81200b.js","na":["quiz"]},"zuren":{"src":"js/zuren.4a3a9f2734.js","na":["quiz","ionen"]},"zouten":{"src":"js/zouten.8fbfb1415b.js","na":[]},"zuurbase":{"src":"js/zuurbase.2b873857d2.js","na":["zouten"]},"lessen":{"src":"js/lessen.0ccedcdfb6.js","na":["quiz"]},"uitdaging":{"src":"js/uitdaging.1bcb16cca9.js","na":["quiz"]},"rekenen":{"src":"js/rekenen.07e15f7e0e.js","na":["quiz"]},"reacties3":{"src":"js/reacties3.65a50a4eb1.js","na":["rekenen"]},"bovenbouw":{"src":"js/bovenbouw.dad1b4c7f0.js","na":["reacties3"]},"klas1":{"src":"js/klas1.d14573d21b.js","na":["reacties3"]},"begrippen":{"src":"js/begrippen.0d71c3bbe5.js","na":[]},"zelftest":{"src":"js/zelftest.6e1d06116d.js","na":["quiz","rekenen"]},"oefentoets1":{"src":"js/oefentoets1.fa072313c6.js","na":["quiz","rekenen","begrippen"]},"bio1":{"src":"js/bio1.de966a94d0.js","na":["reacties3"]}};
 const NODIG_SOORT = {list:['quiz'], lesson:['lessen'], challenge:['uitdaging'], eq:['rekenen'], calc:['rekenen'], begrip:['begrippen'], zout:['zouten'], zbr:['zuurbase'], r3:['reacties3']};
 const NODIG_SCHERM = {quiz:['quiz'], results:['quiz'], lesson:['lessen'], ch:['uitdaging'], eq:['rekenen'], eqdone:['rekenen'],
   calc:['rekenen'], calcdone:['rekenen'], beg:['begrippen'], begdone:['begrippen'], beglist:['begrippen'],
