@@ -151,7 +151,7 @@ const TOETS3 = { vragen: 11, maxPerBatch: 2 };   // zelftest TP2 3e klas, zelfde
 
 // De onderwerpen per klas, zoals in de app
 const KLASSEN = {
-  "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1", "oml1", "omo1", "omi1", "gev1", "bbeg1", "borg1", "bcel1", "bmic1", "bbac1", "bfot1"],   // sinds 10-12-2026: biologie periode 1 (bbeg1 borg1 bcel1 bmic1 bbac1 bfot1), alleen nieuwe sleutels; sinds 8-12-2026: omrekenen (oml1 omo1 omi1) en gevarensymbolen (gev1), alleen nieuwe sleutels
+  "1": ["elem", "fasen", "atoom", "e118", "reac1", "dicht1", "begr1", "oml1", "omo1", "omi1", "gev1", "bbeg1", "borg1", "bcel1", "bmic1", "bbac1", "bfot1", "moef1"],   // moef1: Oefenen in 3D, nieuwe sleutel; sinds 10-12-2026: biologie periode 1 (bbeg1 borg1 bcel1 bmic1 bbac1 bfot1), alleen nieuwe sleutels; sinds 8-12-2026: omrekenen (oml1 omo1 omi1) en gevarensymbolen (gev1), alleen nieuwe sleutels
   "3": ["ontl", "niet", "sys", "reac3", "iso", "dicht", "mv", "begr3", "pct", "verbr", "ontlr", "mm", "opst"],   // mm: molecuulmassa, opst: reactievergelijkingen opstellen (P2, 3-12-2026, nieuwe sleutels); iso: periode 2 (3-12-2026); pct, verbr, ontlr: periode 3 (testontwerp 3-12-2026), alleen nieuwe sleutels
   "4": ["ion4", "zout4", "kws4", "ener4", "snel4"],   // sinds 29-11-2026: ionen (klas 4 en 5); sinds 30-11-2026: zouten. Alleen nieuwe sleutels, bestaande tellers veranderen niet.
   "5": ["ion5", "zb5", "zout5", "zbr5", "redox5", "half5", "elys5", "cel5"]   // sinds 30-11-2026: zuur-basereacties (zbr5); sinds 7-12-2026: periode 3 bovenbouw (kws4 ener4 snel4 / redox5 half5 elys5 cel5)

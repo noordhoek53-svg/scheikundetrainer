@@ -30,7 +30,7 @@
   --r-lg:24px; --r-md:16px; --r-sm:12px;
   --shadow:0 1px 0 rgba(13,59,39,.06),0 8px 24px -12px rgba(13,59,39,.25);
   /* Kleuren per onderwerp in de grafiek (vaste volgorde, getest op kleurenblindheid). --c0: onderwerp onbekend */
-  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c0:#A3B3AA; --c8:#b5179e; --c9:#8c5a2b; --c10:#0fa3b5; --c11:#d62839; --c12:#1d3f8f; --c13:#7f9400; --c14:#ff8a65; --c15:#3c6e47; --c16:#d9b800; --c17:#5a189a;
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c0:#A3B3AA; --c8:#b5179e; --c9:#8c5a2b; --c10:#0fa3b5; --c11:#d62839; --c12:#1d3f8f; --c13:#7f9400; --c14:#ff8a65; --c15:#3c6e47; --c16:#d9b800; --c17:#5a189a; --c18:#5f7d95;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
@@ -38,7 +38,7 @@
   --lime:#C8EB5C; --lime-ink:#1B2805;
   --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
   --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark;
-  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c0:#566B60; --c8:#d63bbf; --c9:#b07a45; --c10:#2fd0e3; --c11:#f0505f; --c12:#6b8fe6; --c13:#a8c21a; --c14:#ff9e80; --c15:#6aa87a; --c16:#f0d43a; --c17:#a77bea;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c0:#566B60; --c8:#d63bbf; --c9:#b07a45; --c10:#2fd0e3; --c11:#f0505f; --c12:#6b8fe6; --c13:#a8c21a; --c14:#ff9e80; --c15:#6aa87a; --c16:#f0d43a; --c17:#a77bea; --c18:#9db7cc;
 }}
 :root[data-theme="dark"]{
   --bg:#0B1611; --surface:#13221B; --surface-2:#1A2E24; --ink:#E3F0E8; --muted:#9AB3A7; --line:#284035;
@@ -46,7 +46,7 @@
   --lime:#C8EB5C; --lime-ink:#1B2805;
   --good:#4FCB8B; --good-soft:#143524; --bad:#FF8D76; --bad-soft:#3A1C16; --hint:#F2C55C; --hint-soft:#33290F;
   --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.7); color-scheme:dark;
-  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c0:#566B60; --c8:#d63bbf; --c9:#b07a45; --c10:#2fd0e3; --c11:#f0505f; --c12:#6b8fe6; --c13:#a8c21a; --c14:#ff9e80; --c15:#6aa87a; --c16:#f0d43a; --c17:#a77bea;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c0:#566B60; --c8:#d63bbf; --c9:#b07a45; --c10:#2fd0e3; --c11:#f0505f; --c12:#6b8fe6; --c13:#a8c21a; --c14:#ff9e80; --c15:#6aa87a; --c16:#f0d43a; --c17:#a77bea; --c18:#9db7cc;
 }
 
 *{box-sizing:border-box}
@@ -255,7 +255,7 @@ details.tbl .scroll{max-height:260px;overflow:auto}
    Is het tabblad verborgen, dan wordt er niet ververst. Kom je terug, dan alleen als de stand ouder is dan 2 minuten.
    De app stuurt antwoorden elke minuut in één keer, dus de cijfers lopen hooguit een paar minuten achter. */
 const API='/api/activiteit', VERVERS_MS=120000, LAAG_MIN=10; // "laagste score" pas vanaf 10 eerste antwoorden
-const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',oml1:'Afstanden omrekenen',omo1:'Oppervlaktes omrekenen',omi1:'Inhoudsmaten omrekenen',gev1:'Gevarensymbolen',bbeg1:'Begrippen biologie',borg1:'Organen en orgaanstelsels',bcel1:'Cellen',bmic1:'De microscoop',bbac1:'Groei van bacteriën',bfot1:'Fotosynthese',
+const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',atoom:'De bouw van een atoom',e118:'De 118-elementenuitdaging',reac1:'Reactievergelijkingen kloppend maken',dicht1:'Dichtheid berekenen',oml1:'Afstanden omrekenen',omo1:'Oppervlaktes omrekenen',omi1:'Inhoudsmaten omrekenen',gev1:'Gevarensymbolen',bbeg1:'Begrippen biologie',borg1:'Organen en orgaanstelsels',bcel1:'Cellen',bmic1:'De microscoop',bbac1:'Groei van bacteriën',bfot1:'Fotosynthese',moef1:'Oefenen in 3D',
   ontl:'Ontleedbare stoffen',niet:'Niet-ontleedbare stoffen',sys:'Systematische naamgeving',reac3:'Reactievergelijkingen kloppend maken',dicht:'Volume en massa omrekenen',begr3:'Begrippentrainer',begr1:'Begrippentrainer',mv:'Rekenen met massaverhoudingen',
   ion4:'Ionen: namen en formules',ion5:'Ionen: namen en formules',zb5:'Zuren en basen',
   zout4:'Zouten: oplosbaarheid en vergelijkingen',zout5:'Zouten: oplosbaarheid en vergelijkingen',
@@ -263,7 +263,7 @@ const TITEL={elem:'Elementnamen en symbolen',fasen:'Fasen en faseovergangen',ato
   kws4:'Naamgeving koolstofverbindingen',ener4:'Energiediagrammen en reactiewarmte',snel4:'Reactiesnelheid',
   redox5:'Redoxreacties opstellen',half5:'Halfreacties zelf opstellen',elys5:'Elektrolyse',cel5:'Elektrochemische cellen en brandstofcellen',
   iso:'Isotopen: protonen, neutronen en elektronen',pct:'Massa- en volumepercentage',verbr:'Volledige en onvolledige verbranding',ontlr:'Ontledingsreacties',mm:'Molecuulmassa en massapercentage',opst:'Reactievergelijkingen opstellen'};
-const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','oml1','omo1','omi1','gev1','begr1','bbeg1','borg1','bcel1','bmic1','bbac1','bfot1'],3:['ontl','niet','sys','reac3','iso','dicht','mv','begr3','pct','verbr','ontlr','mm','opst'],4:['ion4','zout4','kws4','ener4','snel4'],5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
+const KLAS={1:['elem','fasen','atoom','e118','reac1','dicht1','oml1','omo1','omi1','gev1','begr1','bbeg1','borg1','bcel1','bmic1','bbac1','bfot1','moef1'],3:['ontl','niet','sys','reac3','iso','dicht','mv','begr3','pct','verbr','ontlr','mm','opst'],4:['ion4','zout4','kws4','ener4','snel4'],5:['ion5','zb5','zout5','zbr5','redox5','half5','elys5','cel5']};
 const KLAS_NAME={1:'Eerste klas',3:'Derde klas',4:'Vierde klas',5:'Vijfde klas'};
 const ALLE_KLASSEN=Object.keys(KLAS).map(Number);   // 1, 3, 4, 5
 let KLASSEN=ALLE_KLASSEN.slice();   // de klassen die deze docent mag zien (komt van de server)
@@ -502,7 +502,7 @@ function klasCard(k,now){
    De server stuurt per klas en per onderwerp: uurnummer (ms / 3.600.000) → aantal eerste antwoorden,
    en voor het afgelopen uur per vijfminutenvak (ms / 300.000): onderwerp → aantal.
    Hier worden die uren in de tijdzone van deze computer samengevoegd per uur, dag of week.
-   Elk onderwerp heeft een vaste kleur (--c1 t/m --c17, in de volgorde van KLAS; sinds 10-12-2026 17 kleuren, klas 1 heeft 17 onderwerpen). Antwoorden van vóór
+   Elk onderwerp heeft een vaste kleur (--c1 t/m --c18, in de volgorde van KLAS; klas 1 heeft 18 onderwerpen). Antwoorden van vóór
    de telling per onderwerp tellen mee in grijs (--c0) als "onderwerp onbekend". */
 const UUR=3600000, VIJF=300000, VIJF_VAKKEN=12;
 const RANGES=[['uur','Afgelopen uur'],['dag','Vandaag'],['week','7 dagen'],['maand','30 dagen'],['jaar','Schooljaar'],['alles','Alles']];
